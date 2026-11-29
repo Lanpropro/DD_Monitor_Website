@@ -18,6 +18,14 @@ let observer
 let motion
 const pending = new Set()
 const running = new Set()
+
+function scrollToFeedback() {
+  const feedback = document.getElementById('qq-feedback')
+  if (!feedback) return
+  feedback.focus({ preventScroll: true })
+  feedback.scrollIntoView({ block: 'center' })
+}
+
 function showRemaining() {
   if (!motion.matches) return
   for (const target of pending) target.classList.remove('reveal-pending')
@@ -74,7 +82,7 @@ onUnmounted(() => {
         <p class="hero-description">把直播、声音和弹幕放进一面画面墙。横屏、竖屏，按你的方式观看。</p>
         <div class="hero-actions"><a class="action primary" :href="release.download">下载 DD 监控室 CE <span aria-hidden="true">↗</span></a>
           <a class="action secondary" href="#plugins">探索插件</a>
-          <a class="action secondary" href="#qq-feedback" target="_self">QQ 群反馈 <span aria-hidden="true">↓</span></a></div>
+          <button class="action secondary" type="button" aria-controls="qq-feedback" @click="scrollToFeedback">QQ 群反馈 <span aria-hidden="true">↓</span></button></div>
         <p class="hero-note">Windows 10 / 11 · 免费开源 · B 站原生支持</p>
       </div>
       <ScreenshotShowcase>
