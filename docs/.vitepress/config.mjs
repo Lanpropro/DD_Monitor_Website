@@ -12,7 +12,7 @@ export default defineConfig({
   cleanUrls: true,
   appearance: 'dark',
   head: [
-    ['link', { rel: 'icon', href: `${base}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}app-icon.png` }],
     ['meta', { name: 'msvalidate.01', content: 'D61A2B4684282295EBCEC08CE03541F6' }],
     ['meta', { name: 'google-site-verification', content: 'DcaYRcnYrK1c7coKJIsiQzx5su8JjqrCVy4jUXPM3uM' }]
   ],
@@ -28,7 +28,7 @@ export default defineConfig({
     return [['link', { rel: 'canonical', href: `${hostname}/${path}` }]]
   },
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/app-icon.png',
     siteTitle: 'DD 监控室 CE',
     sidebar: {
       '/plugins/': [{ text: '插件', items: [
