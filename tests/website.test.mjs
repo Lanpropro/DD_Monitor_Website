@@ -13,7 +13,7 @@ const plugins = JSON.parse(read('docs/data/plugins.json'))
 const dist = resolve(root, 'docs/.vitepress/dist')
 const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
 
-test('the homepage feedback link leads to the QQ group in the shared footer', () => {
+test('the homepage uses a button to reach the QQ group in the shared footer', () => {
   for (const page of ['index.html', 'download.html', 'software.html', 'guide.html', 'plugins/index.html']) {
     const html = readFileSync(resolve(dist, page), 'utf8')
     const footer = html.match(/<footer class="VPFooter[^"]*"[^>]*>[\s\S]*?<\/footer>/)?.[0]
@@ -25,7 +25,7 @@ test('the homepage feedback link leads to the QQ group in the shared footer', ()
     assert.ok(footer.includes('软件与插件分别维护'))
     if (page === 'index.html') {
       const actions = html.match(/<div class="hero-actions">[\s\S]*?<\/div>/)?.[0]
-      assert.match(actions, /href="#qq-feedback"[^>]*>QQ 群反馈 <span aria-hidden="true">↓<\/span>/)
+      assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-controls="qq-feedback"[^>]*>QQ 群反馈 <span aria-hidden="true">↓<\/span><\/button>/)
     }
   }
 })
