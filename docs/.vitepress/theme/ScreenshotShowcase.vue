@@ -76,7 +76,7 @@ onUnmounted(() => {
     <div ref="pin" class="screenshot-pin">
       <div class="product-wrap" :class="{ 'is-measured': enhanced && productHeight > 0 }" :style="enhanced && productHeight > 0 ? { height: productHeight * (1 - progress * .18) + 'px' } : undefined">
       <div ref="product" class="hero-product">
-        <div class="window-label"><img :src="withBase('/logo.svg')" width="24" height="24" alt="" /><span>DD 监控室 CE</span><span class="window-mode">多画面 · 自在观看</span></div>
+        <div class="window-label"><img :src="withBase('/app-icon.png')" width="24" height="24" alt="" /><span>DD 监控室 CE</span><span class="window-mode">多画面 · 自在观看</span></div>
         <div class="screenshot-stage">
           <Transition name="screenshot">
             <img :key="shots[active].file" class="hero-shot" :src="withBase('/screenshots/' + shots[active].file)"

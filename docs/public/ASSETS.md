@@ -1,6 +1,7 @@
 # 网站素材来源
 
-- `logo.svg`：软件仓库 `assets/logo.svg`，保留原标志。
+- `app-icon.png`：从软件仓库 `v1.0:assets/favicon.ico` 原样提取默认应用图标的 64×64 PNG，用于浏览器标签页、网站页头和软件演示。
+- `logo.svg`：旧站标，来自软件仓库 `assets/logo.svg`。
 - `screenshots/landscape.webp`：用户于2026-10-21替换的实际软件横屏截图，保留本地原图并转为1920×1064 WebP，裁去顶部16像素原生标题栏。
 - `screenshots/danmaku.webp`：软件 `docs/overview5_Landscape_mode.png` 转为1920×1064 WebP，裁去顶部16像素原生标题栏。
 - `screenshots/portrait.webp`：软件 `docs/overview2_Portrait_Mode.png` 转为1080×1702 WebP，裁去顶部26像素原生标题栏。
