@@ -41,12 +41,23 @@ test('deployment supports stable release synchronization and validates before pu
 
 test('custom-domain build uses root asset paths while local preview keeps its repository base', () => {
   const config = read('docs/.vitepress/config.mjs')
-  assert.ok(config.includes('href: `${base}logo.svg`'))
+  assert.ok(config.includes('href: `${base}app-icon.png`'))
   const workflow = read('.github/workflows/pages.yml')
   assert.ok(workflow.includes('SITE_BASE: /'))
   const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
   const home = read('docs/.vitepress/dist/index.html')
-  assert.ok(home.includes(`href="${base}logo.svg"`))
   assert.ok(home.includes(`data-source="${base}wall/56.webp"`))
   if (base === '/') assert.ok(!home.includes('/DD_Monitor_Website/assets/'))
+})
+
+test('the browser tab, header and software previews share the default app icon', () => {
+  const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
+  const home = read('docs/.vitepress/dist/index.html')
+  assert.ok(home.includes(`rel="icon" type="image/png" href="${base}app-icon.png"`))
+  for (const className of ['VPNavBarTitle', 'window-label', 'mini-brand']) {
+    const section = home.match(new RegExp(`class="[^"]*\\b${className}\\b[^"]*"[^>]*>[\\s\\S]*?<img[^>]+>`))?.[0]
+    assert.ok(section?.includes(`src="${base}app-icon.png"`), className)
+  }
+  const source = readFileSync(resolve(root, 'docs/public/app-icon.png'))
+  assert.deepEqual(readFileSync(resolve(root, 'docs/.vitepress/dist/app-icon.png')), source)
 })

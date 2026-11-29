@@ -235,7 +235,7 @@ function onCardUp(event) {
       <div class="demo-toolbar"><span>DD 监控室 CE · 可操作缩略预览</span><div><button v-if="(manual || held) && !reduced" @click="replayTour">观看演示</button><button v-if="!manual" @click="takeControl">自己试试</button><button @click="replayTour">重播</button></div></div>
       <div class="software-miniature" :class="{ 'is-light': light }" role="group" aria-label="软件外观缩略预览" @pointerdown.capture="takeControl" @keydown.capture="takeControl">
         <aside v-show="!pickerOpen" class="mini-sidebar">
-          <div class="mini-brand" aria-hidden="true"><img :src="withBase('/logo.svg')" alt="" /><span>DD监控室CE<small>多窗口直播监控</small></span><span>«</span></div>
+          <div class="mini-brand" aria-hidden="true"><img :src="withBase('/app-icon.png')" alt="" /><span>DD监控室CE<small>多窗口直播监控</small></span><span>«</span></div>
           <div class="mini-search" aria-hidden="true">搜索主播 / 房间号</div>
           <div class="mini-tools"><span aria-hidden="true">排序</span><button class="mini-theme" :aria-label="light ? '预览切换为深色' : '预览切换为浅色'" :aria-pressed="light" @click="light = !light"><span aria-hidden="true">◐</span></button><span aria-hidden="true">↻</span></div>
           <div class="mini-folder">关注 · {{ cards.length }}</div>
