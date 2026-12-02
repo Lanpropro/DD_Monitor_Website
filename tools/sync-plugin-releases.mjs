@@ -6,6 +6,9 @@ import { unzipSync } from 'fflate'
 const repository = 'https://github.com/Lanpropro/DD_Monitor_Plugins'
 const versionPattern = /^\d+\.\d+(?:\.\d+)?$/
 
+// Keep this compatibility download addressable on the website after it leaves the desktop store.
+const legacyGlobalBundle = { tag: 'global-live-v1.2', name: 'global_live-1.2-legacy.zip', id: 'global_live', version: '1.2' }
+
 function compareVersions(a, b) {
   const left = a.split('.').map(Number)
   const right = b.split('.').map(Number)
@@ -34,9 +37,11 @@ export function pluginData(catalog, current) {
     }
     if (compareVersions(item.version, plugin.version) < 0) throw new Error(`Plugin version would decrease: ${plugin.id}`)
     const url = new URL(item.url)
-    const assetName = `${plugin.id}-${item.version}.zip`
     const prefix = '/Lanpropro/DD_Monitor_Plugins/releases/download/'
     const parts = url.pathname.slice(prefix.length).split('/')
+    const legacyDownload = parts[0] === legacyGlobalBundle.tag && item.asset_name === legacyGlobalBundle.name
+      && plugin.id === legacyGlobalBundle.id && item.version === legacyGlobalBundle.version
+    const assetName = legacyDownload ? legacyGlobalBundle.name : `${plugin.id}-${item.version}.zip`
     if (url.origin !== 'https://github.com' || !url.pathname.startsWith(prefix) || parts.length !== 2 || !parts[0] || parts[1] !== assetName || item.asset_name !== assetName || url.search || url.hash) {
       throw new Error(`Unexpected plugin download: ${plugin.id}`)
     }
@@ -81,7 +86,9 @@ export async function catalogFromReleases(releases, request = fetch) {
   const selected = new Map()
   for (const release of stable) {
     for (const asset of release.assets || []) {
-      const match = /^([a-z][a-z0-9_]*)-(\d+\.\d+(?:\.\d+)?)\.zip$/.exec(asset.name)
+      const match = release.tag_name === legacyGlobalBundle.tag && asset.name === legacyGlobalBundle.name
+        ? [asset.name, legacyGlobalBundle.id, legacyGlobalBundle.version]
+        : /^([a-z][a-z0-9_]*)-(\d+\.\d+(?:\.\d+)?)\.zip$/.exec(asset.name)
       if (!match) continue
       const [, id, version] = match
       if (id === 'bili_live') continue // Built into DD Monitor CE.
@@ -100,8 +107,12 @@ export async function catalogFromReleases(releases, request = fetch) {
     const files = unzipSync(bytes, { filter: file => file.name === path })
     if (!files[path]) throw new Error(`Missing plugin manifest: ${id}`)
     const manifest = JSON.parse(new TextDecoder().decode(files[path]).replace(/^\uFEFF/, ''))
-    const matching = catalogEntries.filter(item => item.id === id && item.version === version && item.sha256 === sha256 && item.url === asset.browser_download_url)
-    const minimum = manifest.min_app_version ?? matching[0]?.min_app_version
+    // The historical catalog still identifies the same ZIP by its original URL and hash.
+    const catalogUrl = asset.name === legacyGlobalBundle.name
+      ? `${repository}/releases/download/${legacyGlobalBundle.tag}/${id}-${version}.zip`
+      : asset.browser_download_url
+    const matching = catalogEntries.find(item => item.id === id && item.version === version && item.sha256 === sha256 && item.url === catalogUrl)
+    const minimum = manifest.min_app_version ?? matching?.min_app_version
     if (manifest.id !== id || manifest.version !== version || !versionPattern.test(minimum)) {
       throw new Error(`Plugin manifest disagrees with release asset: ${id}`)
     }
