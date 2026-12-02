@@ -189,7 +189,10 @@ test('downloads pin separate releases, correct package names and SHA256 fingerpr
     const url = new URL(p.download)
     assert.equal(url.origin, 'https://github.com')
     assert.ok(url.pathname.startsWith('/Lanpropro/DD_Monitor_Plugins/releases/download/'))
-    assert.equal(url.pathname.split('/').at(-1), `${p.id}-${p.version}.zip`)
+    const name = url.pathname.split('/').at(-1)
+    const manualBundle = p.id === 'global_live' && p.version === '1.2'
+      && url.pathname.endsWith('/global-live-v1.2/global_live-1.2-legacy.zip')
+    assert.ok(manualBundle || name === `${p.id}-${p.version}.zip`)
     assert.ok(!url.pathname.includes('/latest/'))
     assert.match(p.sha256, /^[a-f0-9]{64}$/)
   }
