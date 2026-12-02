@@ -87,6 +87,35 @@ test('legacy manifests use only catalog requirements matching the exact verified
   await assert.rejects(catalogFromReleases([release], f.request), /manifest disagrees/)
 })
 
+test('the renamed overseas bundle synchronizes from its historical catalog without accepting other renamed ZIPs', async () => {
+  const releaseBase = 'https://github.com/Lanpropro/DD_Monitor_Plugins/releases'
+  const tag = 'global-live-v1.2'
+  const id = 'global_live'
+  const version = '1.2'
+  const original = `${releaseBase}/download/${tag}/global_live-1.2.zip`
+  const zip = zipSync({ 'global_live/plugin.json': strToU8(JSON.stringify({ id, version })) })
+  const sha256 = createHash('sha256').update(zip).digest('hex')
+  const catalog = Buffer.from(JSON.stringify({ plugins: [{ id, version, sha256, url: original, min_app_version: '0.3' }] }))
+  const data = new Map()
+  function asset(name, bytes) {
+    const href = `${releaseBase}/download/${tag}/${name}`
+    data.set(href, bytes)
+    return { name, state: 'uploaded', browser_download_url: href, digest: 'sha256:' + createHash('sha256').update(bytes).digest('hex') }
+  }
+  const manifest = asset('plugin-catalog.json', catalog)
+  const manual = asset('global_live-1.2-legacy.zip', zip)
+  const request = async url => new Response(data.get(url), { status: data.has(url) ? 200 : 404 })
+  const release = { tag_name: tag, html_url: `${releaseBase}/tag/${tag}`, assets: [manifest, manual] }
+  const before = [{ id, version }]
+  const result = pluginData(await catalogFromReleases([release], request), before)
+  assert.equal(result[0].download, manual.browser_download_url)
+  assert.equal(result[0].minAppVersion, '0.3')
+  assert.equal(result[0].sha256, sha256)
+
+  const unmatched = asset('global_live-1.2-alt.zip', zip)
+  await assert.rejects(catalogFromReleases([{ ...release, assets: [manifest, unmatched] }], request), /No stable plugin ZIP/)
+})
+
 test('legacy requirements survive a later catalog pointing to a different ZIP with the same version', async () => {
   const f = publishedFixture()
   const release = f.release('1.2', undefined)

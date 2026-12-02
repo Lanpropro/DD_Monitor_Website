@@ -54,7 +54,7 @@
       "聊天弹幕同步",
       "流畅度优化"
     ],
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/global-live-v1.2/global_live-1.2.zip",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/global-live-v1.2/global_live-1.2-legacy.zip",
     "sha256": "6d0203669f5ddf46240719531c74d0a722ead18876761606822beda5ed5aadfb",
     "minAppVersion": "0.3",
     "steps": [
