@@ -6,7 +6,7 @@ const hostname = 'https://ddmonitor.top'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'DD 监控室 CE',
+  title: '个人工具助手',
   description: 'DD 监控室 CE 是免费的 Windows 多平台直播同屏观看工具，支持多画面布局、独立音量控制、弹幕与平台插件扩展。提供软件下载、功能介绍和使用帮助。',
   base,
   cleanUrls: true,
@@ -29,7 +29,6 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/app-icon.png',
-    siteTitle: 'DD 监控室 CE',
     sidebar: {
       '/plugins/': [{ text: '插件', items: [
         { text: '所有插件', link: '/plugins/' },

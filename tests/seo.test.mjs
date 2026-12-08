@@ -17,8 +17,11 @@ test('the header GitHub icon opens the software repository on all content pages'
   }
 })
 
-test('the homepage uses the exact requested search title without a repeated site suffix', () => {
-  assert.equal(read('index.html').match(/<title>(.*?)<\/title>/)?.[1], 'DD 监控室 CE｜多平台直播同屏观看')
+test('the homepage title identifies the registered site and the software', () => {
+  const home = read('index.html')
+  const header = home.match(/<header[\s\S]*?<\/header>/)?.[0]
+  assert.equal(home.match(/<title>(.*?)<\/title>/)?.[1], '个人工具助手｜DD 监控室 CE · 多平台直播同屏观看')
+  assert.match(header, /<span[^>]*>个人工具助手<\/span>/)
   assert.match(read('index.html'), /<meta name="description" content="[^"]*多平台直播同屏观看[^"]*"/)
 })
 
