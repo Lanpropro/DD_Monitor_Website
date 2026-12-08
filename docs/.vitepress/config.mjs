@@ -6,7 +6,7 @@ const hostname = 'https://ddmonitor.top'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: 'DD 监控室 CE',
+  title: '个人工具助手',
   description: 'DD 监控室 CE 是免费的 Windows 多平台直播同屏观看工具，支持多画面布局、独立音量控制、弹幕与平台插件扩展。提供软件下载、功能介绍和使用帮助。',
   base,
   cleanUrls: true,
@@ -29,7 +29,6 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/app-icon.png',
-    siteTitle: 'DD 监控室 CE',
     sidebar: {
       '/plugins/': [{ text: '插件', items: [
         { text: '所有插件', link: '/plugins/' },
@@ -51,7 +50,7 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/Lanpropro/DD_Monitor_CE' }],
     footer: {
       message: '基于 DD监控室的二次开发 · LGPL-2.1 · 平台标识仅用于来源识别',
-      copyright: 'DD 监控室 CE · 软件与插件分别维护<span class="footer-contact"><a href="https://space.bilibili.com/193559518" target="_blank" rel="noopener noreferrer">B 站主页 ↗</a><span id="qq-feedback" tabindex="-1">QQ 群：1137444883</span></span>'
+      copyright: 'DD 监控室 CE · 软件与插件分别维护<span class="footer-contact"><a href="https://space.bilibili.com/193559518" target="_blank" rel="noopener noreferrer">B 站主页 ↗</a><span id="qq-feedback" tabindex="-1">QQ 群：1137444883</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">浙ICP备2026109212号-1</a></span>'
     }
   }
 })
