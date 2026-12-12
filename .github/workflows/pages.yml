@@ -29,6 +29,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
+      - name: Mirror verified signed store catalogs
+        run: node tools/mirror-store-catalog.mjs
       - run: npm test
       - uses: actions/upload-pages-artifact@v3
         with:

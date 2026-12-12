@@ -1,6 +1,6 @@
 # 发布流程
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-11-14 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-12 ｜ 读者：网站维护者
 
 本页说明网站从改动到上线的步骤、验证和回滚。站点内容与数据来源见[内容与数据同步](content-sync.md)。
 
@@ -21,6 +21,7 @@ node tools/sync-software-release.mjs
 node tools/sync-plugin-releases.mjs
 git diff --stat
 npm run build
+node tools/mirror-store-catalog.mjs
 npm test
 git diff --check
 ```
@@ -38,7 +39,7 @@ git diff --check
 | 工作流 | 触发 | 行为 |
 | --- | --- | --- |
 | `ci.yml` | 推送到 `main`/`develop`、面向两者的 PR、手动 | `npm ci` → 构建 → `npm test` |
-| `pages.yml` | 手动、每 6 小时定时 | 同步软件与插件 Release → 构建 → 测试 → 上传产物；仅 `main` 部署 |
+| `pages.yml` | 手动、每 6 小时定时 | 同步软件与插件 Release → 构建 → 镜像已签名商店目录 → 测试 → 上传产物；仅 `main` 部署 |
 
 Pages 工作流在构建前运行两个同步脚本，使用 Actions 只读 `GITHUB_TOKEN`，不需要额外跨仓库凭证。
 同步或测试失败时不会部署；定时任务可能延迟，需要立即更新时手动运行。
@@ -54,6 +55,7 @@ Pages 工作流在构建前运行两个同步脚本，使用 Actions 只读 `GIT
 4. `sitemap.xml`、`robots.txt` 和 canonical 指向正式域名；
 5. 移动端布局、图片和视频加载正常；
 6. 控制台和构建日志没有新增错误。
+7. 商店目录启用后，检查 `https://ddmonitor.top/catalog/stable.json` 和 `https://ddmonitor.top/catalog/preview.json` 的签名与生成批次。
 
 检查结果写进 PR 或提交说明，注明构建来源、检查范围和未覆盖环境。技术配置通过不等于搜索引擎已收录。
 
