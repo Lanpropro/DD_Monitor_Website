@@ -4,14 +4,14 @@
 
 ## GitHub Pages
 
-本地开发与预览默认使用 `/DD_Monitor_Website/` 基路径；Pages 部署工作流设置 `SITE_BASE: /`，按根路径构建正式域名站点。部署结果以工作流返回的地址和线上核对为准。
+GitHub Pages 部署在 [项目子目录](https://lanpropro.github.io/DD_Monitor_Website/)。工作流设置 `SITE_BASE: /DD_Monitor_Website/`，与本地开发和预览的默认路径相同。部署后从插件目录打开详情页，核对链接和样式资源均保留项目路径。
 
 1. 在网站仓库 Settings → Pages 中把 Source 选择为 GitHub Actions。
 2. 在 Actions 中打开 Deploy website to Pages，选择 `main` 并手动运行。
 3. 构建与测试通过后发布 `docs/.vitepress/dist/`。以工作流返回的网址及成功状态确认上线。
 
 迁移本身只创建源码仓库及部署配置，不自动执行公开发布。
-CI 对 main/develop 的推送与 PR 执行验证。Pages 工作流支持手动触发，并每 6 小时检查软件及插件仓库的正式 Release，更新构建中的版本数据后部署到正式域名。GitHub 定时任务可能延迟，长期无活动也可能停用；需要立即更新时可手动运行。
+CI 对 main/develop 的推送与 PR 执行验证。Pages 工作流支持手动触发，并每 6 小时检查软件及插件仓库的正式 Release，更新构建中的版本数据后部署到 GitHub Pages。GitHub 定时任务可能延迟，长期无活动也可能停用；需要立即更新时可手动运行。
 
 同步脚本为 `tools/sync-software-release.mjs`，使用 Actions 自带的只读 `GITHUB_TOKEN` 读取公开发布信息，不需要额外跨仓库凭证。Setup 安装器必须已上传并提供 SHA256，且地址属于官方软件仓库；缺少资产或校验值时失败并保留现有站点。同步只更新本次构建的数据，不提交回源码分支。版本专属功能介绍仍按 PR 流程维护。
 
@@ -25,7 +25,7 @@ CI 对 main/develop 的推送与 PR 执行验证。Pages 工作流支持手动�
 
 ## 自定义域名
 
-正式构建通过 Pages 工作流的 `SITE_BASE: /` 使用根路径；本地核对正式域名构建时可设置 `$env:SITE_BASE='/'`。`docs/.vitepress/config.mjs` 保留 `/DD_Monitor_Website/` 作为未设置环境变量时的本地预览默认值。域名、DNS 与 HTTPS 的实际状态以上线检查为准。
+独立域名以根路径部署时，在构建和测试前设置 `$env:SITE_BASE='/'`。此设置仅适用于该构建环境。域名、DNS 与 HTTPS 的实际状态以上线检查为准。
 
 ## 搜索引擎收录
 
