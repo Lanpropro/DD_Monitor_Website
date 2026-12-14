@@ -39,15 +39,26 @@ test('deployment supports stable release synchronization and validates before pu
   assert.ok(existsSync(resolve(root,'LICENSE')))
 })
 
-test('custom-domain build uses root asset paths while local preview keeps its repository base', () => {
+test('Pages uses the project base and plugin links follow the configured deployment path', () => {
   const config = read('docs/.vitepress/config.mjs')
   assert.ok(config.includes('href: `${base}app-icon.png`'))
   const workflow = read('.github/workflows/pages.yml')
-  assert.ok(workflow.includes('SITE_BASE: /'))
+  assert.match(workflow, /^\s*SITE_BASE: \/DD_Monitor_Website\/\s*$/m)
   const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
   const home = read('docs/.vitepress/dist/index.html')
   assert.ok(home.includes(`data-source="${base}wall/56.webp"`))
   if (base === '/') assert.ok(!home.includes('/DD_Monitor_Website/assets/'))
+  const catalog = read('docs/.vitepress/dist/plugins/index.html')
+  assert.ok(catalog.includes(`href="${base}plugins/bili_watchlater"`))
+  const detail = read('docs/.vitepress/dist/plugins/bili_watchlater.html')
+  for (const html of [catalog, detail]) {
+    const styles = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+\.css)"[^>]*>/g)]
+    assert.ok(styles.length > 0)
+    for (const [, href] of styles) {
+      assert.ok(href.startsWith(base), href)
+      assert.ok(existsSync(resolve(root, 'docs/.vitepress/dist', href.slice(base.length))), href)
+    }
+  }
 })
 
 test('the browser tab, header and software previews share the default app icon', () => {

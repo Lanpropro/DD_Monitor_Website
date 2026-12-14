@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     env:
-      SITE_BASE: /
+      SITE_BASE: /DD_Monitor_Website/
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
