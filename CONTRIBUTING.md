@@ -39,8 +39,9 @@ git diff --check
 
 ## 部署
 
-CI 对 `main`/`develop` 的推送与 PR 执行构建和测试；Pages 工作流支持手动触发，并每 6 小时同步最新正式
-Release 后构建、测试和发布。只有 `main` 会执行部署。上线后检查页面、下载地址、HTTPS、跳转和站点地图；
+CI 对 `main`/`develop` 的推送与 PR 执行构建和测试。Pages 每 30 分钟检测正式 Release 和签名目录变化，
+也支持手动触发和推送到 `main` 后发布。[腾讯云定时同步](development/tencent-sync.md)仅从正式 Pages 拉取。
+上线后检查页面、下载地址、HTTPS、跳转和站点地图，
 异常时 revert 对应提交并重新部署，不强推共享分支。
 
 网站不保存插件源码、账号配置、Cookie 或临时凭证；`node_modules/`、`work/`、缓存和本机产物不提交。

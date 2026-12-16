@@ -39,7 +39,7 @@ git diff --check
 | 工作流 | 触发 | 行为 |
 | --- | --- | --- |
 | `ci.yml` | 推送到 `main`/`develop`、面向两者的 PR、手动 | `npm ci` → 构建 → `npm test` |
-| `pages.yml` | 手动、每 6 小时定时 | 同步软件与插件 Release → 构建 → 镜像已签名商店目录 → 测试 → 上传产物；仅 `main` 部署 |
+| `pages.yml` | 手动、推送到 `main`、每 30 分钟检查 | 同步正式 Release → 构建并测试两个路径 → 验签并打包 → 发布 Pages → [腾讯云拉取](tencent-sync.md) |
 
 Pages 工作流在构建前运行两个同步脚本，使用 Actions 只读 `GITHUB_TOKEN`，不需要额外跨仓库凭证。
 同步或测试失败时不会部署；定时任务可能延迟，需要立即更新时手动运行。
