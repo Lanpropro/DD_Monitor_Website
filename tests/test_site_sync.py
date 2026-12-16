@@ -43,7 +43,7 @@ class SiteSync(unittest.TestCase):
     def test_retry_timeout_discards_partial_response(self):
         timeout = pull.subprocess.CalledProcessError(28, "curl", output=b"partial")
         with patch.object(pull.subprocess, "check_output", side_effect=[timeout, b"complete"]) as run:
-            self.assertEqual(pull.fetch("sync/site.zip", pull.LIMIT), b"complete")
+            self.assertEqual(pull.fetch("poster.webp", pull.LIMIT), b"complete")
             self.assertEqual(run.call_count, 2)
             self.assertIn("240", run.call_args.args[0])
         failure = pull.subprocess.CalledProcessError(22, "curl")
@@ -52,6 +52,29 @@ class SiteSync(unittest.TestCase):
                 pull.fetch("sync/current.json", 16384)
             self.assertEqual(run.call_count, 1)
             self.assertIn("30", run.call_args.args[0])
+
+    def test_resume_same_digest_across_timer_runs(self):
+        path = "sync/" + pull.sha(b"complete") + ".zip"
+        stale = self.state / ("b" * 64 + ".part")
+        stale.write_bytes(b"stale")
+
+        def transfer(args):
+            part = Path(args[args.index("--output") + 1])
+            self.assertEqual(args[args.index("--continue-at") + 1], "-")
+            self.assertFalse(stale.exists())
+            if not part.exists():
+                part.write_bytes(b"comp")
+            self.assertEqual(part.read_bytes(), b"comp")
+            if download.call_count == 7:
+                part.write_bytes(b"complete")
+                return pull.subprocess.CompletedProcess(args, 0)
+            return pull.subprocess.CompletedProcess(args, 28)
+
+        with patch.object(pull.subprocess, "run", side_effect=transfer) as download:
+            with self.assertRaises(pull.subprocess.CalledProcessError):
+                pull.fetch_archive(path, 100, self.state)
+            self.assertEqual(pull.fetch_archive(path, 100, self.state), b"complete")
+        self.assertEqual(list(self.state.glob("*.part")), [])
 
     def test_catalog_must_cover_downloads_except_legacy_bundles(self):
         plugin = dict(id="example", download="url", sha256="abc")

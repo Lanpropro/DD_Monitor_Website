@@ -31,7 +31,34 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def fetch_archive(path, limit, state=STATE):
+    digest = Path(path).stem
+    require(re.fullmatch(r"[a-f0-9]{64}", digest) and path == f"sync/{digest}.zip", "Bad archive path")
+    partial = state / (digest + ".part")
+    for stale in state.glob("*.part"):
+        if stale != partial and re.fullmatch(r"[a-f0-9]{64}", stale.stem):
+            stale.unlink()
+    for _ in range(6):
+        # A stalled connection must not discard bytes from previous timer runs.
+        result = subprocess.run(["curl", "-fsS", "--connect-timeout", "15", "--max-time", "40",
+                                 "--speed-limit", "2048", "--speed-time", "20", "--max-filesize", str(limit),
+                                 "--continue-at", "-", "--output", str(partial), BASE + path])
+        if partial.exists() and partial.stat().st_size > limit:
+            partial.unlink()
+            raise ValueError("Archive exceeds size limit")
+        if result.returncode == 0:
+            data = partial.read_bytes()
+            partial.unlink()
+            return data  # sync verifies the complete checksum before unpacking.
+        if result.returncode not in (6, 7, 18, 28, 35, 52, 56):
+            partial.unlink(missing_ok=True)
+            result.check_returncode()
+    result.check_returncode()
+
+
 def fetch(path, limit):
+    if path.endswith(".zip"):
+        return fetch_archive(path, limit)
     timeout = "30" if path == "sync/current.json" else "240"
     command = ["curl", "-fsS", "--connect-timeout", "20", "--max-time", timeout,
                "--max-filesize", str(limit), BASE + quote(path, safe="/@")]
