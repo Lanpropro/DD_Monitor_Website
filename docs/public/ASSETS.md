@@ -1,5 +1,7 @@
 # 网站素材来源
 
+- `gongan.png`：全国互联网安全管理服务平台「网站详情」下载的备案编号图标原件（36×40 PNG），用于 ddmonitor.top 公安联网备案链接。
+
 - `app-icon.png`：从软件仓库 `v1.0:assets/favicon.ico` 原样提取默认应用图标的 64×64 PNG，用于浏览器标签页、网站页头和软件演示。
 - `logo.svg`：旧站标，来自软件仓库 `assets/logo.svg`。
 - `screenshots/landscape.webp`：用户于2026-10-21替换的实际软件横屏截图，保留本地原图并转为1920×1064 WebP，裁去顶部16像素原生标题栏。

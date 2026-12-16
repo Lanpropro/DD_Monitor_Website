@@ -13,7 +13,8 @@ const plugins = JSON.parse(read('docs/data/plugins.json'))
 const dist = resolve(root, 'docs/.vitepress/dist')
 const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
 
-test('the homepage uses a button to reach the QQ group in the shared footer', () => {
+test('the shared footer shows both filing links and the homepage can reach the QQ group', () => {
+  assert.deepEqual(readFileSync(resolve(dist, 'gongan.png')), readFileSync(resolve(root, 'docs/public/gongan.png')))
   for (const page of ['index.html', 'download.html', 'software.html', 'guide.html', 'plugins/index.html']) {
     const html = readFileSync(resolve(dist, page), 'utf8')
     const footer = html.match(/<footer class="VPFooter[^"]*"[^>]*>[\s\S]*?<\/footer>/)?.[0]
@@ -21,6 +22,9 @@ test('the homepage uses a button to reach the QQ group in the shared footer', ()
     assert.match(footer, /href="https:\/\/space\.bilibili\.com\/193559518"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/)
     assert.ok(footer.includes('B 站主页'))
     assert.match(footer, /<span id="qq-feedback" tabindex="-1">QQ 群：1137444883<\/span>/)
+    assert.match(footer, /<a href="https:\/\/beian\.miit\.gov\.cn\/"[^>]*>浙ICP备2026109212号-1<\/a>/)
+    const police = footer.match(/<a href="https:\/\/beian\.mps\.gov\.cn\/#\/query\/webSearch\?code=33019202003453"[^>]*target="_blank"[^>]*rel="noopener noreferrer"><img src="([^"]+)"[^>]*>浙公网安备33019202003453号<\/a>/)
+    assert.equal(police?.[1], `${base}gongan.png`, page)
     assert.ok(!footer.includes('1328781988'))
     assert.ok(footer.includes('软件与插件分别维护'))
     if (page === 'index.html') {
