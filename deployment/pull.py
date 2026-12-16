@@ -32,8 +32,16 @@ def sha(data):
 
 
 def fetch(path, limit):
-    return subprocess.check_output(["curl", "-fsS", "--connect-timeout", "10", "--max-time", "90",
-                                    "--max-filesize", str(limit), BASE + quote(path, safe="/@")])
+    timeout = "30" if path == "sync/current.json" else "240"
+    command = ["curl", "-fsS", "--connect-timeout", "20", "--max-time", timeout,
+               "--max-filesize", str(limit), BASE + quote(path, safe="/@")]
+    try:
+        return subprocess.check_output(command)
+    except subprocess.CalledProcessError as error:
+        if error.returncode not in (6, 7, 18, 28, 35, 52, 56):
+            raise
+    # A fresh pipe discards the previous partial body before retrying.
+    return subprocess.check_output(command)
 
 
 def validate_name(name):
