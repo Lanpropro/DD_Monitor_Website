@@ -1,0 +1,22 @@
+[Unit]
+Description=Synchronize verified ddmonitor.top static website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ddmonitor-sync
+StateDirectory=ddmonitor-sync
+StateDirectoryMode=0755
+WorkingDirectory=/var/lib/ddmonitor-sync
+ExecStart=/usr/bin/python3 -I /usr/local/lib/ddmonitor-sync/pull.py
+TimeoutStartSec=10min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+CapabilityBoundingSet=

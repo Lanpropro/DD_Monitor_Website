@@ -2,5 +2,8 @@ node_modules/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 work/
+work-pages/
+work-root/
+__pycache__/
 .vscode/
 .idea/

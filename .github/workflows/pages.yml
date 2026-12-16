@@ -1,8 +1,10 @@
 name: Deploy website to Pages
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
   schedule:
-    - cron: '17 */6 * * *'
+    - cron: '17,47 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -10,33 +12,63 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      publish: ${{ steps.inputs.outputs.publish }}
+    timeout-minutes: 20
     env:
       SITE_BASE: /DD_Monitor_Website/
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - id: inputs
+        run: node tools/publication.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.inputs.outputs.publish == 'true'
+        run: npm ci
       - name: Synchronize latest stable software release
+        if: steps.inputs.outputs.publish == 'true'
         run: node tools/sync-software-release.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - name: Synchronize published plugin catalog
+        if: steps.inputs.outputs.publish == 'true'
         run: node tools/sync-plugin-releases.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - run: npm run build
+      - if: steps.inputs.outputs.publish == 'true'
+        run: npm run build
       - name: Mirror verified signed store catalogs
+        if: steps.inputs.outputs.publish == 'true'
         run: node tools/mirror-store-catalog.mjs
-      - run: npm test
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.inputs.outputs.publish == 'true'
+        run: npm test
+      - name: Build and test the Tencent Cloud domain root
+        if: steps.inputs.outputs.publish == 'true'
+        env:
+          SITE_BASE: /
+        run: |
+          mv docs/.vitepress/dist work-pages
+          npm run build
+          cp -r work-pages/catalog docs/.vitepress/dist/
+          npm test
+          python3 -m unittest discover -s tests -p 'test_*.py'
+          python3 tools/tencent-bundle.py
+          mv docs/.vitepress/dist work-root
+          mv work-pages docs/.vitepress/dist
+      - if: steps.inputs.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: needs.build.outputs.publish == 'true' && github.ref == 'refs/heads/main'
     needs: build
     permissions:
       pages: write
