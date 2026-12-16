@@ -13,6 +13,7 @@
 | 提交改动 | [贡献指南](../CONTRIBUTING.md) |
 | 更新软件/插件下载数据与商店签名目录镜像 | [内容与数据同步](content-sync.md) |
 | 构建、测试、部署与回滚 | [发布流程](release.md) |
+| 检查腾讯云同步和恢复旧版本 | [腾讯云定时同步](tencent-sync.md) |
 | 新增或整理文档 | [文档规范](documentation.md) |
 
 ## 仓库边界

@@ -41,7 +41,7 @@ npm test
 
 ## 部署
 
-CI 自动构建并运行测试；GitHub Pages 支持手动发布，并每 6 小时同步软件及插件的正式 Release 后构建、测试和发布，具体见 [部署说明](WEBSITE.md)。
+CI 自动构建并运行测试。GitHub 每 30 分钟检查软件、插件正式 Release 和签名目录，变化时发布到 Pages。腾讯云每 5 分钟检查并部署通过校验的官网包，具体见[部署说明](development/tencent-sync.md)。
 插件和软件安装包继续从原仓库 Releases 下载，本仓库不保存插件源码和账号配置。
 
 迁移记录见 [MIGRATION.md](MIGRATION.md)，开发文档入口见 [development/](development/README.md)，开发流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，素材来源见 [ASSETS.md](docs/public/ASSETS.md)。
