@@ -40,6 +40,19 @@ class SiteSync(unittest.TestCase):
         self.assertGreater(pull.version("v1.10"), pull.version("v1.9.8"))
         self.assertGreater(pull.version("v1.1.2-hotfix.1"), pull.version("v1.1.2"))
 
+    def test_retry_timeout_discards_partial_response(self):
+        timeout = pull.subprocess.CalledProcessError(28, "curl", output=b"partial")
+        with patch.object(pull.subprocess, "check_output", side_effect=[timeout, b"complete"]) as run:
+            self.assertEqual(pull.fetch("sync/site.zip", pull.LIMIT), b"complete")
+            self.assertEqual(run.call_count, 2)
+            self.assertIn("240", run.call_args.args[0])
+        failure = pull.subprocess.CalledProcessError(22, "curl")
+        with patch.object(pull.subprocess, "check_output", side_effect=failure) as run:
+            with self.assertRaises(pull.subprocess.CalledProcessError):
+                pull.fetch("sync/current.json", 16384)
+            self.assertEqual(run.call_count, 1)
+            self.assertIn("30", run.call_args.args[0])
+
     def test_catalog_must_cover_downloads_except_legacy_bundles(self):
         plugin = dict(id="example", download="url", sha256="abc")
         releases = [dict(assets=[dict(browser_download_url="url", digest="sha256:abc")])]
