@@ -15,7 +15,8 @@ import { withBase } from 'vitepress'
 支持 Windows 10 / 11 64 位。下载安装器，按提示安装后启动，无需另外安装 Python 或播放器运行库。
 
 <div class="card-actions">
-  <a class="action primary" :href="release.download">下载 {{ release.tag }} 安装器</a>
+  <a class="action primary" :href="release.mirror || release.download">下载 {{ release.tag }} 安装器</a>
+  <a v-if="release.mirror" class="action secondary" :href="release.download">GitHub 备用下载</a>
   <a class="action secondary" :href="release.release">查看 {{ release.tag }} 发布说明</a>
 </div>
 

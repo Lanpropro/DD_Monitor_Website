@@ -982,7 +982,11 @@ test('plugin carousel renders downloads and keeps duplicate copies out of keyboa
     assert.equal(cards.length, displayPlugins.length)
     for (const card of cards) for (const control of card.match(/<(?:a|button)\b[^>]*>/g)) assert.ok(control.includes('tabindex="-1"'))
   }
-  for (const p of displayPlugins.filter(p => !p.platformPlugins)) assert.equal((home.match(new RegExp('href="' + p.download.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g')) || []).length, 3)
+  for (const p of displayPlugins.filter(p => !p.platformPlugins)) {
+    const primary = p.mirror || p.download
+    assert.equal((home.match(new RegExp('href="' + primary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g')) || []).length, 3)
+    if (p.mirror) assert.equal((home.match(new RegExp('href="' + p.download.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g')) || []).length, 3)
+  }
 })
 
 
