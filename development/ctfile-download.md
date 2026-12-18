@@ -16,17 +16,19 @@ https://ddmonitor.top/dl/<资产文件名>
 
 | 位置 | 作用 |
 | --- | --- |
-| `deployment/ctfile_dl.py` | 跳转服务：资产白名单、登录 Cookie、v4 接口取地址、307/回退、脱敏日志 |
+| `deployment/ctfile_dl.py` | 跳转服务：资产白名单、v4 取地址、altcha 自动重登、Cookie 滚动、307/回退、脱敏日志 |
 | `deployment/ddmonitor-dl.service` | systemd 单元，独立用户 `ddmonitor-dl`，监听 `127.0.0.1:18080` |
 | `deployment/ctfile-nginx.py` | 给现有 Nginx 站点补充 `/dl/` 反向代理的一次性脚本 |
 | `deployment/ctfile-files.example.json` | 服务端映射文件示例 |
+| `deployment/ctfile-login.example.json` | 服务端网站账号登录凭据示例 |
 | `docs/data/ctfile-mirrors.json` | 官网允许展示城通镜像的资产名清单 |
 
 服务端路径（上海实例）：
 
 - `/usr/local/lib/ddmonitor-dl/ctfile_dl.py`
 - `/etc/ddmonitor-dl/files.json`
-- `/var/lib/ddmonitor-dl/ctfile-session.json`（`0600`，属主 `ddmonitor-dl`）
+- `/var/lib/ddmonitor-dl/ctfile-session.json`（`0600`，属主 `ddmonitor-dl`；当前 v4 会话）
+- `/var/lib/ddmonitor-dl/ctfile-login.json`（`0600`，属主 `ddmonitor-dl`；网站账号登录凭据，用于自动重登）
 - `/etc/systemd/system/ddmonitor-dl.service`
 - Nginx `/etc/nginx/sites-available/ddmonitor` 中的 `location ^~ /dl/`，反代到 `http://127.0.0.1:18080`
 
@@ -44,17 +46,18 @@ https://ddmonitor.top/dl/<资产文件名>
    ```
 
 2. 写入服务脚本、映射和 systemd 单元，确认 root 只写权限，脚本和映射为 `0644`。
-3. 写入 `/var/lib/ddmonitor-dl/ctfile-session.json`，属主 `ddmonitor-dl`，模式 `0600`。这是登录态凭据，不是仓库文件；优先通过控制台文件管理或加密传输写入，不要把它留在命令历史或临时文件中。
+3. 写入 `/var/lib/ddmonitor-dl/ctfile-login.json`（网站账号邮箱和密码）与 `/var/lib/ddmonitor-dl/ctfile-session.json`（当前 v4 会话），属主 `ddmonitor-dl`，模式 `0600`。这两个都是凭据，不是仓库文件；优先通过控制台文件管理或临时 RSA 加密传输，传输后删除明文副本和临时密钥，不要留在命令历史或临时文件中。凭据文件必须使用拥有 `/dl/` 文件（workspace `3868646`）的网站账号；其他城通账号会得到 403，不能混用。会话文件可以为空或缺失，服务会从凭据文件自动登录并生成新会话；没有凭据文件时服务只依赖会话文件，仍需人工续期。
 4. 运行 `systemd-analyze verify`、`systemctl daemon-reload`、`systemctl enable --now ddmonitor-dl.service`。
 5. 首次配置 Nginx 时运行 `python3 /root/ctfile-nginx.py`，在 `nginx -t` 成功后才 `systemctl reload nginx`。脚本会先备份原配置；`nginx -t` 失败时必须恢复备份。
-6. 修改服务脚本、映射或 Cookie 后重启 `ddmonitor-dl.service`，再检查公网入口。
+6. 修改服务脚本、映射、凭据或 Cookie 后重启 `ddmonitor-dl.service`，再检查公网入口和自动登录日志。
 
 ## 映射与登录态
 
 - `/etc/ddmonitor-dl/files.json` 是白名单。键是官网使用的资产文件名，值是 `fid`、实际 `name`、`size` 和 `fallback`（GitHub 原始地址），顶层是 `workspace_id`。未知路径返回 404，不会把任意文件 id 当作跳转目标。
 - 服务先请求 v4 `file/browse/stream`，核对返回文件名和大小与映射一致后再返回 307；不一致或上游失败时跳转 `fallback`，没有回退时返回 503。
-- 登录 Cookie 在调用 v4 `refresh-token` 后按 `Set-Cookie` 滚动更新，原子写回状态文件；刷新失败会重读一次文件。登录态失效后需要从浏览器重新取得会话并替换文件（必要时重启服务）。
-- 日志只记录时间、路径、状态、目标主机和来源（ctfile/fallback/error），不记录临时地址、Cookie 或地址参数。
+- 登录 Cookie 在调用 v4 `refresh-token` 后按 `Set-Cookie` 滚动更新，原子写回状态文件；刷新失败会重读一次文件。会话无效或缺失时，服务使用 `/var/lib/ddmonitor-dl/ctfile-login.json` 中的网站账号执行 altcha 登录（当前接口 `https://api.ctfile.com/public/captcha/altcha?act=login` 和 `/public/login/login`），保存新 Cookie 后重试。登录逻辑与 Backend 的自动重登一致，入口使用当前前端所用的 `/public` 接口。登录失败后冷却 300 秒，期间请求回退 GitHub，避免反复撞登录接口。浏览器不需要保持城通登录。
+- 凭据账号必须拥有映射文件所在的工作空间（当前 `3868646`）。服务用错误账号时会收到 `403 无权访问该工作空间`；不要复用 Backend 仓库 `.env` 的账号（其工作空间不同）。
+- 日志只记录时间、路径、状态、目标主机和来源（ctfile/fallback/error），以及不带账号信息的 `ctfile-login` 成功/失败事件；不记录临时地址、Cookie、邮箱、密码、altcha 令牌或地址参数。
 
 ## 官网接入
 
@@ -66,12 +69,14 @@ https://ddmonitor.top/dl/<资产文件名>
 ## 验证
 
 - 服务端：`systemctl is-active ddmonitor-dl`、`journalctl -u ddmonitor-dl -n 20 --no-pager`、`ss -lntp | grep 18080`、`nginx -t`。
+- 自动登录：删除或置空 `/var/lib/ddmonitor-dl/ctfile-session.json`，或使用失效 Cookie 后请求 `/dl/chzzk_live-1.0.zip`，确认服务日志出现 `{"event":"ctfile-login","ok":true}`，随后 307 的 Location 主机为城通；不需要浏览器登录。
 - 公网：对 `https://ddmonitor.top/dl/<资产名>` 检查 307 和 Location 主机；未登录下载并核对大小与完整 SHA-256；带 `Range` 的请求应返回 206。
 - 回退：让上游取地址失败，确认页面/服务仍回到 GitHub 备用地址（没有回退时为 503），并检查日志不含地址和 Cookie。
-- 网站：`npm run build`、`npm test`、`python3 -m unittest discover -s tests -p 'test_*.py'`、`git diff --check`。
+- 网站：`npm run build`、`npm test`、`python3 -m unittest discover -s tests -p 'test_*.py'`、`git diff --check`。`test_ctfile_download` 覆盖 altcha 求解、自动登录触发、登录失败冷却和 Cookie 持久化。
 
 ## 回退
 
 - 官网回退：从 `docs/data/ctfile-mirrors.json` 移除资产名或整份清单，重新同步构建后页面回到 GitHub 链接；紧急情况下可回退相关提交。GitHub Releases 仍保留。
 - 服务回退：停止并禁用 `ddmonitor-dl.service`，在 Nginx 中移除 `/dl/` 反代并 reload。删除 `/etc/ddmonitor-dl`、`/var/lib/ddmonitor-dl` 前确认不再需要登录态。
+- 凭据泄露或需要停用自动重登：删除 `/var/lib/ddmonitor-dl/ctfile-login.json` 并修改城通账号密码；服务将只依赖现有 Cookie，失效后回退 GitHub。
 - 不要删除 GitHub Release 资产，它们仍是回退来源。
