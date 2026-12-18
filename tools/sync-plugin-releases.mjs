@@ -2,6 +2,7 @@ import { readFile, writeFile, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { unzipSync } from 'fflate'
+import { EMPTY_MIRRORS, loadMirrors, mirrorUrl } from './ctfile-mirrors.mjs'
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_Plugins'
 const versionPattern = /^\d+\.\d+(?:\.\d+)?$/
@@ -19,7 +20,7 @@ function compareVersions(a, b) {
   return 0
 }
 
-export function pluginData(catalog, current) {
+export function pluginData(catalog, current, mirrors = EMPTY_MIRRORS) {
   if (!Array.isArray(catalog.plugins)) throw new Error('Missing plugin catalog entries')
   const additions = catalog.plugins.filter(item => !current.some(plugin => plugin.id === item.id)).map(item => {
     if (!/^[a-z][a-z0-9_]*$/.test(item.id) || typeof item.name !== 'string' || !item.name.trim() || typeof item.description !== 'string' || !item.description.trim()) {
@@ -45,7 +46,7 @@ export function pluginData(catalog, current) {
     if (url.origin !== 'https://github.com' || !url.pathname.startsWith(prefix) || parts.length !== 2 || !parts[0] || parts[1] !== assetName || item.asset_name !== assetName || url.search || url.hash) {
       throw new Error(`Unexpected plugin download: ${plugin.id}`)
     }
-    return {
+    const updated = {
       ...plugin,
       version: item.version,
       download: item.url,
@@ -53,6 +54,10 @@ export function pluginData(catalog, current) {
       minAppVersion: item.min_app_version,
       release: `${repository}/releases/tag/${parts[0]}`
     }
+    const mirror = mirrorUrl(assetName, mirrors)
+    if (mirror) updated.mirror = mirror
+    else delete updated.mirror
+    return updated
   })
 }
 
@@ -137,7 +142,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const catalog = await catalogFromReleases(releases)
   const file = new URL('../docs/data/plugins.json', import.meta.url)
-  const result = pluginData(catalog, JSON.parse(await readFile(file, 'utf8')))
+  const mirrors = await loadMirrors()
+  const result = pluginData(catalog, JSON.parse(await readFile(file, 'utf8')), mirrors)
   await ensurePluginPages(result)
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
   console.log(`Plugin releases synchronized: ${result.map(plugin => `${plugin.id} ${plugin.version}`).join(', ')}`)

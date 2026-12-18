@@ -1,0 +1,31 @@
+[Unit]
+Description=Redirect ddmonitor.top download links to ctfile temporary addresses
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ddmonitor-dl
+Group=ddmonitor-dl
+StateDirectory=ddmonitor-dl
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/ddmonitor-dl
+ExecStart=/usr/bin/python3 -I /usr/local/lib/ddmonitor-dl/ctfile_dl.py
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=10
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

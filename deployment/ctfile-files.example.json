@@ -1,0 +1,11 @@
+{
+  "workspace_id": 0,
+  "files": {
+    "example-asset.zip": {
+      "fid": "f00000000000000",
+      "name": "example-asset.zip",
+      "size": 0,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/example/example-asset.zip"
+    }
+  }
+}

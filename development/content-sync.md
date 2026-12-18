@@ -1,6 +1,6 @@
 # 内容与数据同步
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-12 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-18 ｜ 读者：网站维护者
 
 网站的下载版本、插件目录和校验值来自软件与插件仓库的**正式 Release**。本页说明哪些内容自动同步、
 哪些必须人工维护，以及失败时如何处理。
@@ -52,6 +52,12 @@ node tools/sync-plugin-releases.mjs
 
 首页、目录与侧栏通过 `docs/data/plugin-display.mjs` 将六个独立平台归入国内／海外两组；真实版本和包地址仍由 `plugins.json` 同步维护。汇总详情页的下载选择区直接读取独立包数据，不能用旧组合包版本代表整组平台。
 
+### 城通镜像
+
+`docs/data/ctfile-mirrors.json` 是人工维护的已验证镜像清单。同步工具读取它，为匹配的软件安装器和插件数据增加 `mirror`；原来的 GitHub `download` 地址不变，页面同时保留 GitHub 备用链接。首页和下载页仍保留 GitHub 安装器链接，`deployment/pull.py` 的校验因此不需要放宽。
+
+清单中的资产必须已经在城通上传并通过完整 SHA-256 回读核对；未列入的新版本继续使用 GitHub。服务端跳转、登录态和服务器安装步骤见[城通网盘下载跳转](ctfile-download.md)。不要把城通登录 Cookie、文件 ID 或临时地址写进仓库。
+
 ### 商店签名目录镜像
 
 官网每次执行 Pages 工作流时，在 VitePress 构建完成后运行 `node tools/mirror-store-catalog.mjs`。
@@ -72,6 +78,7 @@ node tools/sync-plugin-releases.mjs
 
 - `docs/*.md`、`docs/plugins/*.md` 的页面正文和手写更新记录；
 - `docs/.vitepress/theme/` 的首页、卡片、预览与交互；
+- `docs/data/ctfile-mirrors.json` 的已验证镜像资产名清单；
 - `docs/public/` 的截图、视频、平台图标与素材说明；
 - 插件详情页的人工介绍、功能列表和更新记录。
 

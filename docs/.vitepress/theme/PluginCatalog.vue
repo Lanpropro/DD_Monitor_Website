@@ -34,7 +34,8 @@ const filtered = computed(() => plugins.filter(p =>
       <div class="platform-tags"><span v-for="platform in p.platforms" :key="platform">{{ platform }}</span></div>
       <ul><li v-for="feature in p.features" :key="feature">{{ feature }}</li></ul>
       <p class="requirement">需配套更新的软件 · <a :href="withBase('/download#插件兼容性')">查看兼容要求</a></p>
-      <div class="card-actions"><a class="action primary" :href="p.platformPlugins ? withBase('/plugins/' + p.id + '#下载选择') : p.download">{{ p.platformPlugins ? '选择平台下载' : '下载 ZIP' }}</a>
+      <div class="card-actions"><a class="action primary" :href="p.platformPlugins ? withBase('/plugins/' + p.id + '#下载选择') : (p.mirror || p.download)">{{ p.platformPlugins ? '选择平台下载' : '下载 ZIP' }}</a>
+        <a v-if="!p.platformPlugins && p.mirror" class="detail-link" :href="p.download">GitHub 备用下载 ↗</a>
         <a class="detail-link" :href="withBase('/plugins/' + p.id + (p.platformPlugins ? '#下载选择' : ''))">查看详情 ↗</a></div>
     </article>
   </div>

@@ -1,6 +1,6 @@
 # 网站开发文档
 
-> 类型：索引 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-12 ｜ 读者：网站维护者、贡献者
+> 类型：索引 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-18 ｜ 读者：网站维护者、贡献者
 
 本目录放网站仓库的开发文档。`docs/` 是 VitePress 的**公开站点内容**，会被构建和部署；
 内部开发说明放在本目录，不进入站点构建。
@@ -14,6 +14,7 @@
 | 更新软件/插件下载数据与商店签名目录镜像 | [内容与数据同步](content-sync.md) |
 | 构建、测试、部署与回滚 | [发布流程](release.md) |
 | 检查腾讯云同步和恢复旧版本 | [腾讯云定时同步](tencent-sync.md) |
+| 配置城通下载跳转与 GitHub 备用链接 | [城通网盘下载跳转](ctfile-download.md) |
 | 新增或整理文档 | [文档规范](documentation.md) |
 
 ## 仓库边界
@@ -23,6 +24,7 @@
 | 公开页面 | `docs/*.md`、`docs/plugins/*.md` | 会被 VitePress 构建；面向用户 |
 | 主题与组件 | `docs/.vitepress/theme/` | 首页、插件卡片、预览与交互 |
 | 构建数据 | `docs/data/software-release.json`、`docs/data/plugins.json` | 来自已发布 Release，由同步工具生成 |
+| 镜像清单 | `docs/data/ctfile-mirrors.json` | 人工维护的已验证城通镜像资产名；修改后需同步、构建和测试 |
 | 站点静态资源 | `docs/public/` | 截图、视频、平台图标与素材说明 |
 | 开发文档 | `development/` | 不进入站点构建 |
 | 构建输出 | `docs/.vitepress/dist/` | 构建产物；不手工编辑 |
