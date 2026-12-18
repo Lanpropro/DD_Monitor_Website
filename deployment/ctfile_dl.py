@@ -1,12 +1,16 @@
 """Redirect public /dl/<asset> links to temporary ctfile download URLs.
 
-Only assets listed in the server-side mapping are served.  The owner's ctfile
-session cookie is read from a private state file and rolled forward when the
-v4 token endpoint rotates it.  The actual file transfer happens on ctfile's
-hosts; this service never reads the download body.
+Only assets listed in the server-side mapping are served.  The service keeps a
+private ctfile v4 session cookie file and, when that session is invalid, logs
+in again with the website account credentials in a separate private file.  The
+login follows the ctfile altcha flow used by the existing Backend service.  The
+actual file transfer happens on ctfile's hosts; this service never reads the
+download body.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import re
@@ -18,6 +22,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from http.cookiejar import CookieJar
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -37,6 +42,26 @@ REQUEST_TIMEOUT = 20
 MAX_RESPONSE_BYTES = 2_000_000
 SLUG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 ALLOWED_DOWNLOAD_SUFFIXES = (".ctcontents.com", ".ctfile.com", ".ctfile.net", ".ctfile.cn")
+DEFAULT_CREDENTIALS_FILE = Path("/var/lib/ddmonitor-dl/ctfile-login.json")
+LOGIN_CAPTCHA_URL = API_BASE + "/public/captcha/altcha?act=login"
+LOGIN_URL = API_BASE + "/public/login/login"
+LOGIN_REF = "https://app.ctfile.com/#/public/all"
+LOGIN_COOLDOWN_SECONDS = 300
+LOGIN_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+)
+LOGIN_HEADERS = {
+    "User-Agent": LOGIN_USER_AGENT,
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "zh-CN,zh;q=0.9",
+    "Content-Type": "application/json",
+    "Origin": "https://www.ctfile.com",
+    "Referer": "https://www.ctfile.com/login",
+    "Connection": "keep-alive",
+}
+ALTCHA_MAX_COUNTER = 500_000
+ALTCHA_TIME_BUDGET = 120.0
 
 
 class UpstreamError(Exception):
@@ -45,6 +70,73 @@ class UpstreamError(Exception):
     def __init__(self, message: str, code: int | None = None):
         super().__init__(message)
         self.code = code
+
+
+@dataclass(frozen=True)
+class LoginCredentials:
+    email: str
+    password: str
+
+
+def load_credentials(path: Path | str) -> LoginCredentials | None:
+    """Load the website ctfile login credentials; missing file disables auto-login."""
+    file = Path(path)
+    if not file.exists():
+        return None
+    try:
+        raw = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError("ctfile login credentials file is invalid") from error
+    if not isinstance(raw, dict):
+        raise ValueError("ctfile login credentials file is invalid")
+    email = str(raw.get("email") or "").strip()
+    password = str(raw.get("password") or "")
+    if not email or not password:
+        raise ValueError("ctfile login credentials are incomplete")
+    return LoginCredentials(email=email, password=password)
+
+
+def solve_altcha(
+    challenge: dict,
+    max_counter: int = ALTCHA_MAX_COUNTER,
+    time_budget: float = ALTCHA_TIME_BUDGET,
+) -> dict:
+    """Solve the same PBKDF2 altcha challenge used by the Backend service."""
+    if not isinstance(challenge, dict) or not isinstance(challenge.get("parameters"), dict):
+        raise UpstreamError("ctfile login challenge is invalid")
+    parameters = challenge["parameters"]
+    try:
+        nonce = bytes.fromhex(str(parameters["nonce"]))
+        salt = bytes.fromhex(str(parameters["salt"]))
+        key_prefix = str(parameters["keyPrefix"]).lower()
+        cost = int(parameters["cost"])
+        key_length = int(parameters.get("keyLength") or 32)
+    except (KeyError, TypeError, ValueError) as error:
+        raise UpstreamError("ctfile login challenge is invalid") from error
+    if not nonce or not salt or not key_prefix or cost <= 0 or key_length <= 0:
+        raise UpstreamError("ctfile login challenge is invalid")
+    probe_length = min(key_length, max(1, (len(key_prefix) + 1) // 2))
+    started = time.time()
+    for counter in range(max_counter):
+        if counter and counter % 2000 == 0 and time.time() - started > time_budget:
+            raise UpstreamError("ctfile login challenge timed out")
+        message = nonce + counter.to_bytes(4, "big")
+        if hashlib.pbkdf2_hmac("sha256", message, salt, cost, probe_length).hex().startswith(key_prefix):
+            derived = hashlib.pbkdf2_hmac("sha256", message, salt, cost, key_length).hex()
+            return {"counter": counter, "derivedKey": derived, "time": round((time.time() - started) * 1000)}
+    raise UpstreamError("ctfile login challenge was not solved")
+
+
+def build_altcha_token(challenge: dict) -> str:
+    solution = solve_altcha(challenge)
+    payload = {
+        "challenge": {
+            "parameters": challenge.get("parameters") or {},
+            "signature": challenge.get("signature") or "",
+        },
+        "solution": solution,
+    }
+    return base64.b64encode(json.dumps(payload, separators=(",", ":")).encode("utf-8")).decode("ascii")
 
 
 @dataclass(frozen=True)
@@ -123,22 +215,41 @@ def validate_metadata(entry: FileEntry, name: str, size: int) -> None:
 class CookieStore:
     """Private cookie jar that follows Set-Cookie rotation from the v4 API."""
 
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, allow_empty: bool = False):
         self.path = Path(path)
+        self.allow_empty = allow_empty
         self._lock = threading.RLock()
         self._cookies: dict[str, str] = {}
         self.reload()
 
-    def reload(self) -> None:
+    def reload(self, allow_empty: bool | None = None) -> None:
+        allow = self.allow_empty if allow_empty is None else allow_empty
         with self._lock:
-            with self.path.open("r", encoding="utf-8") as handle:
-                raw = json.load(handle)
-            if not isinstance(raw, dict):
-                raise ValueError("cookie file must be an object")
-            cookies = {str(name): str(value) for name, value in raw.items() if isinstance(value, str) and value}
-            if not cookies.get("ctfile_session"):
-                raise ValueError("cookie file has no ctfile_session")
+            try:
+                with self.path.open("r", encoding="utf-8") as handle:
+                    raw = json.load(handle)
+                if not isinstance(raw, dict):
+                    raise ValueError("cookie file must be an object")
+                cookies = {str(name): str(value) for name, value in raw.items() if isinstance(value, str) and value}
+                if not cookies.get("ctfile_session"):
+                    raise ValueError("cookie file has no ctfile_session")
+            except (OSError, ValueError):
+                if not allow:
+                    raise
+                cookies = {}
             self._cookies = cookies
+
+    def has_session(self) -> bool:
+        with self._lock:
+            return bool(self._cookies.get("ctfile_session"))
+
+    def replace(self, cookies: dict[str, str]) -> None:
+        filtered = {str(name): str(value) for name, value in (cookies or {}).items() if isinstance(name, str) and isinstance(value, str) and value}
+        if not filtered.get("ctfile_session"):
+            raise ValueError("ctfile login did not return ctfile_session")
+        with self._lock:
+            self._cookies = filtered
+            self._save()
 
     def header(self) -> str:
         with self._lock:
@@ -181,13 +292,22 @@ class CookieStore:
 class CtfileClient:
     """Small v4 client used only to resolve a file id to a temporary address."""
 
-    def __init__(self, cookies: CookieStore, workspace_id: int = 0, cache_seconds: int = CACHE_SECONDS):
+    def __init__(
+        self,
+        cookies: CookieStore,
+        workspace_id: int = 0,
+        cache_seconds: int = CACHE_SECONDS,
+        credentials: LoginCredentials | None = None,
+    ):
         self.cookies = cookies
         self.workspace_id = int(workspace_id or 0)
         self.cache_seconds = cache_seconds
+        self.credentials = credentials
         self._lock = threading.RLock()
         self._token = ""
         self._token_expires = 0.0
+        self._login_blocked_until = 0.0
+        self._logging_in = False
         self._cache: dict[str, dict[str, object]] = {}
         self._ssl = ssl.create_default_context()
 
@@ -238,19 +358,125 @@ class CtfileClient:
             raise UpstreamError("ctfile response has no data")
         return data
 
-    def _access_token(self, force: bool = False) -> str:
+    def _can_auto_login(self) -> bool:
+        return bool(self.credentials and self.credentials.email and self.credentials.password) and not self._logging_in and time.time() >= self._login_blocked_until
+
+    def _login_flow(self, credentials: LoginCredentials) -> dict[str, str]:
+        jar = CookieJar()
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(jar),
+            urllib.request.HTTPSHandler(context=self._ssl),
+        )
+        challenge_request = urllib.request.Request(LOGIN_CAPTCHA_URL, headers=dict(LOGIN_HEADERS), method="GET")
+        try:
+            with opener.open(challenge_request, timeout=REQUEST_TIMEOUT) as response:
+                challenge = json.loads(response.read(MAX_RESPONSE_BYTES))
+        except urllib.error.HTTPError as error:
+            raise UpstreamError("ctfile login challenge failed", error.code) from error
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+            raise UpstreamError("ctfile login challenge failed") from error
+        token = build_altcha_token(challenge)
+        payload = {
+            "email": credentials.email,
+            "password": credentials.password,
+            "altcha_token": token,
+            "ref": LOGIN_REF,
+        }
+        login_request = urllib.request.Request(
+            LOGIN_URL,
+            data=json.dumps(payload).encode("utf-8"),
+            headers=dict(LOGIN_HEADERS),
+            method="POST",
+        )
+        try:
+            with opener.open(login_request, timeout=REQUEST_TIMEOUT) as response:
+                body = json.loads(response.read(MAX_RESPONSE_BYTES))
+        except urllib.error.HTTPError as error:
+            if error.code == 429:
+                try:
+                    retry_after = int(json.loads(error.read(MAX_RESPONSE_BYTES)).get("retry_after") or 0)
+                except (ValueError, AttributeError, OSError):
+                    retry_after = 0
+                self._login_blocked_until = max(
+                    self._login_blocked_until,
+                    time.time() + max(LOGIN_COOLDOWN_SECONDS, retry_after),
+                )
+            raise UpstreamError("ctfile login rejected", error.code) from error
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+            raise UpstreamError("ctfile login failed") from error
+        if not isinstance(body, dict) or body.get("code") != 200:
+            raise UpstreamError("ctfile login rejected")
+        cookies = {cookie.name: cookie.value for cookie in jar}
+        if not cookies.get("ctfile_session"):
+            raise UpstreamError("ctfile login did not return a session")
+        return cookies
+
+    def _login(self) -> None:
+        if not self.credentials or not self.credentials.email or not self.credentials.password:
+            raise UpstreamError("ctfile credentials are not configured")
+        if time.time() < self._login_blocked_until:
+            raise UpstreamError("ctfile login is cooling down")
+        self._logging_in = True
+        try:
+            try:
+                cookies = self._login_flow(self.credentials)
+            except UpstreamError:
+                self._login_blocked_until = max(self._login_blocked_until, time.time() + LOGIN_COOLDOWN_SECONDS)
+                print(json.dumps({"event": "ctfile-login", "ok": False}), flush=True)
+                raise
+            try:
+                self.cookies.replace(cookies)
+            except ValueError as error:
+                self._login_blocked_until = max(self._login_blocked_until, time.time() + LOGIN_COOLDOWN_SECONDS)
+                print(json.dumps({"event": "ctfile-login", "ok": False}), flush=True)
+                raise UpstreamError("ctfile login did not return a usable session") from error
+            self._token = ""
+            self._token_expires = 0.0
+            print(json.dumps({"event": "ctfile-login", "ok": True}), flush=True)
+        finally:
+            self._logging_in = False
+
+    @staticmethod
+    def _auth_failure(error: UpstreamError) -> bool:
+        return error.code in (401, 403)
+
+    def _access_token(self, force: bool = False, allow_relogin: bool = True) -> str:
         with self._lock:
             now = time.time()
             if not force and self._token and now < self._token_expires - 60:
                 return self._token
-            try:
-                data = self._post("/v4/user/auth/refresh-token", {}, None)
-            except UpstreamError:
-                self.cookies.reload()
-                data = self._post("/v4/user/auth/refresh-token", {}, None)
+            if not self.cookies.has_session():
+                if allow_relogin and self._can_auto_login():
+                    self._login()
+                else:
+                    raise UpstreamError("ctfile session is missing", 401)
+            data = None
+            for attempt in range(2):
+                try:
+                    data = self._post("/v4/user/auth/refresh-token", {}, None)
+                    break
+                except UpstreamError as error:
+                    if attempt == 0:
+                        try:
+                            self.cookies.reload(allow_empty=True)
+                        except (OSError, ValueError):
+                            pass
+                        continue
+                    if allow_relogin and self._can_auto_login() and self._auth_failure(error):
+                        self._login()
+                        data = self._post("/v4/user/auth/refresh-token", {}, None)
+                        break
+                    raise
+            if not isinstance(data, dict):
+                raise UpstreamError("ctfile did not return token data")
             token = data.get("token")
             if not isinstance(token, str) or not token:
-                raise UpstreamError("ctfile did not return a token")
+                if allow_relogin and self._can_auto_login():
+                    self._login()
+                    data = self._post("/v4/user/auth/refresh-token", {}, None)
+                    token = data.get("token") if isinstance(data, dict) else None
+                if not isinstance(token, str) or not token:
+                    raise UpstreamError("ctfile did not return a token")
             self._token = token
             self._token_expires = now + float(data.get("expires_in") or 900)
             return token
@@ -408,10 +634,12 @@ def build_server(
     port: int = DEFAULT_PORT,
     files_file: Path | str = DEFAULT_FILES_FILE,
     cookie_file: Path | str = DEFAULT_COOKIE_FILE,
+    credentials_file: Path | str = DEFAULT_CREDENTIALS_FILE,
 ) -> DownloadServer:
     config = load_config(files_file)
-    cookies = CookieStore(cookie_file)
-    client = CtfileClient(cookies, config.workspace_id)
+    credentials = load_credentials(credentials_file)
+    cookies = CookieStore(cookie_file, allow_empty=credentials is not None)
+    client = CtfileClient(cookies, config.workspace_id, credentials=credentials)
     return DownloadServer(("127.0.0.1", port), config.files, client)
 
 
@@ -419,7 +647,8 @@ def main() -> None:
     port = int(os.environ.get("CTFILE_DL_PORT", DEFAULT_PORT))
     files_file = os.environ.get("CTFILE_DL_FILES", DEFAULT_FILES_FILE)
     cookie_file = os.environ.get("CTFILE_DL_COOKIES", DEFAULT_COOKIE_FILE)
-    server = build_server(port, files_file, cookie_file)
+    credentials_file = os.environ.get("CTFILE_DL_CREDENTIALS", DEFAULT_CREDENTIALS_FILE)
+    server = build_server(port, files_file, cookie_file, credentials_file)
     print(json.dumps({"event": "listening", "address": "127.0.0.1", "port": server.server_address[1],
                       "files": len(server.files)}, ensure_ascii=False), flush=True)
     try:
