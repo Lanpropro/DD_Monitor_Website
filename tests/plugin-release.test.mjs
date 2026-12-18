@@ -178,6 +178,15 @@ test('published plugin metadata updates all release fields while preserving webs
   assert.equal(current[0].version, '1.2')
 })
 
+test('configured ctfile mirrors are attached without replacing the GitHub fallback', () => {
+  const mirrors = { base: 'https://ddmonitor.top/dl/', assets: ['match_sync-1.4.zip'] }
+  const result = pluginData(fixture(), current, mirrors)
+  assert.equal(result[0].download, fixture().plugins[0].url)
+  assert.equal(result[0].mirror, 'https://ddmonitor.top/dl/match_sync-1.4.zip')
+  const stale = pluginData(fixture(), [{ ...current[0], mirror: 'https://ddmonitor.top/dl/old.zip' }], { base: 'https://ddmonitor.top/dl/', assets: [] })
+  assert.equal('mirror' in stale[0], false)
+})
+
 test('missing, duplicate, stale or unsafe catalog entries fail without a partial update', () => {
   for (const mutate of [
     data => { data.plugins = [] },

@@ -80,10 +80,10 @@ onUnmounted(() => {
       <div class="hero-intro" data-reveal data-reveal-delay="120">
         <a class="release-badge" :href="release.release">{{ release.tag }} 正式版 <span aria-hidden="true">↗</span></a>
         <p class="hero-description">把直播、声音和弹幕放进一面画面墙。横屏、竖屏，按你的方式观看。</p>
-        <div class="hero-actions"><a class="action primary" :href="release.download">下载 DD 监控室 CE <span aria-hidden="true">↗</span></a>
+        <div class="hero-actions"><a class="action primary" :href="release.mirror || release.download">下载 DD 监控室 CE <span aria-hidden="true">↗</span></a>
           <a class="action secondary" href="#plugins">探索插件</a>
           <button class="action secondary" type="button" aria-controls="qq-feedback" @click="scrollToFeedback">QQ 群反馈 <span aria-hidden="true">↓</span></button></div>
-        <p class="hero-note">Windows 10 / 11 · 免费开源 · B 站原生支持</p>
+        <p class="hero-note">Windows 10 / 11 · 免费开源 · B 站原生支持<span v-if="release.mirror"> · <a :href="release.download">GitHub 备用下载</a></span></p>
       </div>
       <ScreenshotShowcase>
         <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ plugins.length }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
@@ -105,7 +105,7 @@ onUnmounted(() => {
         <ul><li v-for="feature in plugin.features" :key="feature">{{ feature }}</li></ul>
         <a v-if="plugin.platformPlugins" :tabindex="duplicate ? -1 : undefined" class="plugin-demo-trigger" :href="withBase('/plugins/' + plugin.id + '#下载选择')" :aria-label="'选择' + plugin.name + '下载'"></a>
         <button v-else :tabindex="duplicate ? -1 : undefined" class="plugin-demo-trigger" :aria-pressed="previewPlugin === i" aria-controls="plugin-demo" :aria-label="'查看' + plugin.name + '的具体功能'" @click="previewPlugin = i"></button>
-        <div class="card-actions"><a :tabindex="duplicate ? -1 : undefined" class="action primary" :href="plugin.platformPlugins ? withBase('/plugins/' + plugin.id + '#下载选择') : plugin.download">{{ plugin.platformPlugins ? '选择平台下载' : '下载 ZIP' }}</a><a :tabindex="duplicate ? -1 : undefined" class="detail-link" :href="withBase('/plugins/' + plugin.id + (plugin.platformPlugins ? '#下载选择' : ''))">查看详情 ↗</a></div>
+        <div class="card-actions"><a :tabindex="duplicate ? -1 : undefined" class="action primary" :href="plugin.platformPlugins ? withBase('/plugins/' + plugin.id + '#下载选择') : (plugin.mirror || plugin.download)">{{ plugin.platformPlugins ? '选择平台下载' : '下载 ZIP' }}</a><a v-if="!plugin.platformPlugins && plugin.mirror" :tabindex="duplicate ? -1 : undefined" class="detail-link" :href="plugin.download">GitHub 备用下载 ↗</a><a :tabindex="duplicate ? -1 : undefined" class="detail-link" :href="withBase('/plugins/' + plugin.id + (plugin.platformPlugins ? '#下载选择' : ''))">查看详情 ↗</a></div>
       </article></PluginCarousel>
       <div id="plugin-demo" class="plugin-demo-panel">
         <div class="plugin-demo-heading" data-reveal aria-live="polite"><p class="eyebrow">插件功能</p><h3>{{ plugins[previewPlugin].name }}</h3><p class="plugin-detail-description">{{ plugins[previewPlugin].description }}</p><a :href="withBase('/plugins/' + plugins[previewPlugin].id)">阅读完整说明 ↗</a></div>

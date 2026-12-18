@@ -1,9 +1,10 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
+import { EMPTY_MIRRORS, loadMirrors, mirrorUrl } from './ctfile-mirrors.mjs'
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_CE'
 
-export function releaseData(latest, current) {
+export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
   const tag = latest.tag_name
   if (latest.draft || latest.prerelease || !/^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/.test(tag)) throw new Error('Expected a stable software release')
   if (latest.html_url !== `${repository}/releases/tag/${tag}`) throw new Error('Unexpected release repository')
@@ -17,7 +18,7 @@ export function releaseData(latest, current) {
     return { name, download: value.browser_download_url, sha256: value.digest.slice(7) }
   }
   const installer = asset('DDMonitorSetup.exe')
-  return {
+  const result = {
     ...current,
     verifiedOn: publishedOn,
     publishedOn,
@@ -27,6 +28,10 @@ export function releaseData(latest, current) {
     release: latest.html_url,
     sha256: installer.sha256
   }
+  const mirror = mirrorUrl(installer.name, mirrors)
+  if (mirror) result.mirror = mirror
+  else delete result.mirror
+  return result
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -38,7 +43,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!response.ok) throw new Error(`Release lookup failed: HTTP ${response.status}`)
   const file = new URL('../docs/data/software-release.json', import.meta.url)
   const current = JSON.parse(await readFile(file, 'utf8'))
-  const result = releaseData(await response.json(), current)
+  const mirrors = await loadMirrors()
+  const result = releaseData(await response.json(), current, mirrors)
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
   console.log(`Software release synchronized: ${result.tag}`)
 }

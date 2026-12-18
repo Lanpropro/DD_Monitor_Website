@@ -14,7 +14,7 @@ const platforms = computed(() => platformGroups[props.group].map(id => plugins.f
       <h3>{{ plugin.name }}</h3>
       <p>{{ plugin.description }}</p>
       <p>最低软件版本 v{{ plugin.minAppVersion }}，建议先升级至 0.8 热修复 1。</p>
-      <div class="card-actions"><a class="action primary" :href="plugin.download">下载 {{ plugin.name }} ZIP</a><a class="detail-link" :href="plugin.release">发布说明 ↗</a></div>
+      <div class="card-actions"><a class="action primary" :href="plugin.mirror || plugin.download">下载 {{ plugin.name }} ZIP</a><a v-if="plugin.mirror" class="detail-link" :href="plugin.download">GitHub 备用下载 ↗</a><a class="detail-link" :href="plugin.release">发布说明 ↗</a></div>
       <details><summary>安装包 SHA256</summary><code class="checksum">{{ plugin.sha256 }}</code></details>
     </article>
   </div>

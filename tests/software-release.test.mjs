@@ -43,6 +43,15 @@ test('a new stable release needs only the installer and updates its date and che
   assert.deepEqual(result.legacyPackage, legacyPackage)
 })
 
+test('configured ctfile installer mirror keeps the GitHub download as fallback', () => {
+  const mirrors = { base: 'https://ddmonitor.top/dl/', assets: ['DDMonitorSetup.exe'] }
+  const result = releaseData(fixture(), {}, mirrors)
+  assert.equal(result.download, `${repository}/releases/download/v0.6/DDMonitorSetup.exe`)
+  assert.equal(result.mirror, 'https://ddmonitor.top/dl/DDMonitorSetup.exe')
+  const stale = releaseData(fixture(), { mirror: 'https://ddmonitor.top/dl/old.exe' }, { base: 'https://ddmonitor.top/dl/', assets: [] })
+  assert.equal('mirror' in stale, false)
+})
+
 test('a published hotfix release synchronizes its exact installer URL', () => {
   const data = fixture()
   const tag = 'v0.7.2-hotfix.2'
