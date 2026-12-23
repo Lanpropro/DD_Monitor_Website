@@ -26,7 +26,7 @@ test('deployment supports stable release synchronization and validates before pu
   const workflow = read('.github/workflows/pages.yml')
   assert.ok(workflow.includes('workflow_dispatch:'))
   assert.match(workflow, /push:\s+branches: \[main\]/)
-  assert.ok(workflow.includes("cron: '17,47 * * * *'"))
+  assert.ok(workflow.includes("cron: '0,30 * * * *'"))
   assert.ok(workflow.includes('node tools/sync-software-release.mjs'))
   assert.ok(workflow.indexOf('node tools/sync-software-release.mjs') < workflow.indexOf('npm run build'))
   assert.ok(workflow.includes('node tools/sync-plugin-releases.mjs'))
