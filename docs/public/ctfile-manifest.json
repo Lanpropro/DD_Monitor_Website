@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-23T08:16:47.645516+00:00",
+  "generated_at": "2026-12-23T13:07:28.847326+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -356,6 +356,12 @@
       "name": "chzzk_live-1.0.zip",
       "size": 22594,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.0/chzzk_live-1.0.zip"
+    },
+    "ddtracker-1.0.2.zip": {
+      "fid": "f17569923152837",
+      "name": "ddtracker-1.0.2.zip",
+      "size": 118391,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/ddtracker-v1.0.2/ddtracker-1.0.2.zip"
     },
     "domestic_live-2.0.zip": {
       "fid": "f17569922879889",
