@@ -81,6 +81,31 @@ class CtfileDownload(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ctfile_dl.load_config(path)
 
+    def test_manifest_overlays_seed_mapping(self):
+        manifest = self.base / "ctfile-manifest.json"
+        manifest.write_text(json.dumps({
+            "workspace_id": 3868646,
+            "files": {
+                "sample.zip": {
+                    "fid": "f999",
+                    "name": "sample.zip",
+                    "size": 3,
+                    "fallback": "https://github.com/example/sample-v2.zip",
+                },
+                "DDMonitorSetup.exe": {
+                    "fid": "f123",
+                    "name": "DDMonitorSetup.exe",
+                    "size": 42,
+                    "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorSetup.exe",
+                },
+            },
+        }), encoding="utf-8")
+        merged = ctfile_dl.merge_configs(self.config, ctfile_dl.load_config(manifest))
+        self.assertEqual(merged.files["sample.zip"].fid, "999")
+        self.assertEqual(merged.files["sample.zip"].fallback, "https://github.com/example/sample-v2.zip")
+        self.assertEqual(merged.files["DDMonitorSetup.exe"].fid, "123")
+        self.assertEqual(merged.workspace_id, 3868646)
+
     def test_download_url_must_use_platform_host(self):
         self.assertEqual(ctfile_dl.validate_download_url("https://a.ctcontents.com/file"), "https://a.ctcontents.com/file")
         for value in ("http://a.ctcontents.com/file", "https://example.com/file", "https://evil-ctcontents.com/file"):

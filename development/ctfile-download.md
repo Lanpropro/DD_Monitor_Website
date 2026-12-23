@@ -1,6 +1,6 @@
 # 城通网盘下载跳转
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-18 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-23 ｜ 读者：网站维护者
 
 ## 目的与边界
 
@@ -22,11 +22,14 @@ https://ddmonitor.top/dl/<资产文件名>
 | `deployment/ctfile-files.example.json` | 服务端映射文件示例 |
 | `deployment/ctfile-login.example.json` | 服务端网站账号登录凭据示例 |
 | `docs/data/ctfile-mirrors.json` | 官网允许展示城通镜像的资产名清单 |
+| `docs/public/ctfile-manifest.json` | 由发布归档任务生成并发布的已验证文件映射；服务启动后覆盖种子映射 |
+| 本机 `work/ctfile-release-archive/` | 下载/校验正式 Release 附件并发布上述清单的独立工具（勿当临时目录清理） |
 
 服务端路径（上海实例）：
 
 - `/usr/local/lib/ddmonitor-dl/ctfile_dl.py`
 - `/etc/ddmonitor-dl/files.json`
+- `/var/lib/ddmonitor-sync/live/ctfile-manifest.json`（由官网同步包发布的公开映射；服务只读并覆盖种子映射）
 - `/var/lib/ddmonitor-dl/ctfile-session.json`（`0600`，属主 `ddmonitor-dl`；当前 v4 会话）
 - `/var/lib/ddmonitor-dl/ctfile-login.json`（`0600`，属主 `ddmonitor-dl`；网站账号登录凭据，用于自动重登）
 - `/etc/systemd/system/ddmonitor-dl.service`
@@ -53,7 +56,7 @@ https://ddmonitor.top/dl/<资产文件名>
 
 ## 映射与登录态
 
-- `/etc/ddmonitor-dl/files.json` 是白名单。键是官网使用的资产文件名，值是 `fid`、实际 `name`、`size` 和 `fallback`（GitHub 原始地址），顶层是 `workspace_id`。未知路径返回 404，不会把任意文件 id 当作跳转目标。
+- `/etc/ddmonitor-dl/files.json` 是白名单种子。键是官网使用的资产文件名，值是 `fid`、实际 `name`、`size` 和 `fallback`（GitHub 原始地址），顶层是 `workspace_id`。`/var/lib/ddmonitor-sync/live/ctfile-manifest.json` 存在时，服务把其中的已验证条目叠加到种子映射上；清单每分钟检查一次文件变化，更新后不需要重启。未知路径返回 404，不会把任意文件 id 当作跳转目标。
 - 服务先请求 v4 `file/browse/stream`，核对返回文件名和大小与映射一致后再返回 307；不一致或上游失败时跳转 `fallback`，没有回退时返回 503。
 - 登录 Cookie 在调用 v4 `refresh-token` 后按 `Set-Cookie` 滚动更新，原子写回状态文件；刷新失败会重读一次文件。会话无效或缺失时，服务使用 `/var/lib/ddmonitor-dl/ctfile-login.json` 中的网站账号执行 altcha 登录（当前接口 `https://api.ctfile.com/public/captcha/altcha?act=login` 和 `/public/login/login`），保存新 Cookie 后重试。登录逻辑与 Backend 的自动重登一致，入口使用当前前端所用的 `/public` 接口。登录失败后冷却 300 秒，期间请求回退 GitHub，避免反复撞登录接口。浏览器不需要保持城通登录。
 - 凭据账号必须拥有映射文件所在的工作空间（当前 `3868646`）。服务用错误账号时会收到 `403 无权访问该工作空间`；不要复用 Backend 仓库 `.env` 的账号（其工作空间不同）。
@@ -63,13 +66,15 @@ https://ddmonitor.top/dl/<资产文件名>
 
 - `docs/data/ctfile-mirrors.json` 只列已经上传并回读核对过的资产名和基础地址。`tools/sync-software-release.mjs` 与 `tools/sync-plugin-releases.mjs` 读取清单，为匹配的软件或插件数据增加 `mirror` 字段；原来的 GitHub `download` 保持不变。
 - 页面优先使用 `mirror`，并在按钮旁保留 GitHub 备用链接。`deployment/pull.py` 对首页和下载页的官方安装器链接检查因此仍然成立，不需要放宽校验。
-- 未列入清单的新版本继续使用 GitHub。不要手工编辑同步生成的 `mirror` 字段；把资产名加入清单后由同步工具生成。
-- 新资产流程：上传正式附件到城通 → 从平台临时地址完整回读并核对 SHA-256 → 更新服务端映射 → 把资产名加入 `docs/data/ctfile-mirrors.json` → 重启服务 → 运行同步、构建和测试 → 发布。
+- 未列入清单的新版本继续使用 GitHub。不要手工编辑同步生成的 `mirror` 字段；由归档任务把已验证资产名写入清单后，网站同步工具生成。
+- 新资产流程现由本机归档任务自动完成：GitHub Release 发布 → 上传并完整回读 SHA-256 → 发布 `docs/public/ctfile-manifest.json` 与更新 `docs/data/ctfile-mirrors.json` 到网站 `main` → Pages 构建 → 上海静态站同步 → 下载服务自动读取新清单。新增的版本化 CE 更新包、插件包和增量包也会进入映射，供客户端 GitHub 下载失败后回退。
+- 手动兜底仍为：上传正式附件到城通 → 回读并核对 SHA-256 → 更新映射 → 更新镜像清单 → 重启服务/发布网站。上线前必须确认服务快照与清单中的 `fid`、`name`、`size` 一致。
 
 ## 验证
 
 - 服务端：`systemctl is-active ddmonitor-dl`、`journalctl -u ddmonitor-dl -n 20 --no-pager`、`ss -lntp | grep 18080`、`nginx -t`。
 - 自动登录：删除或置空 `/var/lib/ddmonitor-dl/ctfile-session.json`，或使用失效 Cookie 后请求 `/dl/chzzk_live-1.0.zip`，确认服务日志出现 `{"event":"ctfile-login","ok":true}`，随后 307 的 Location 主机为城通；不需要浏览器登录。
+- 清单刷新：发布新版本后确认网站 `ctfile-manifest.json` 已更新、Tencent 同步已部署；服务日志应出现 `{"event":"mapping","files":...}`，随后 `/dl/<新资产名>` 可取 307。种子 `/etc/ddmonitor-dl/files.json` 仍保留 `proxy_control` 等旧条目，清单只覆盖清单内条目。
 - 公网：对 `https://ddmonitor.top/dl/<资产名>` 检查 307 和 Location 主机；未登录下载并核对大小与完整 SHA-256；带 `Range` 的请求应返回 206。
 - 回退：让上游取地址失败，确认页面/服务仍回到 GitHub 备用地址（没有回退时为 503），并检查日志不含地址和 Cookie。
 - 网站：`npm run build`、`npm test`、`python3 -m unittest discover -s tests -p 'test_*.py'`、`git diff --check`。`test_ctfile_download` 覆盖 altcha 求解、自动登录触发、登录失败冷却和 Cookie 持久化。
