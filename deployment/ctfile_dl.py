@@ -36,6 +36,8 @@ USER_AGENT = (
 )
 DEFAULT_COOKIE_FILE = Path("/var/lib/ddmonitor-dl/ctfile-session.json")
 DEFAULT_FILES_FILE = Path("/etc/ddmonitor-dl/files.json")
+DEFAULT_MANIFEST_FILE = Path("/var/lib/ddmonitor-sync/live/ctfile-manifest.json")
+MAPPING_REFRESH_SECONDS = 60
 DEFAULT_PORT = 18080
 CACHE_SECONDS = 300
 REQUEST_TIMEOUT = 20
@@ -205,6 +207,66 @@ def load_config(path: Path | str) -> FileConfig:
     return FileConfig(files=files, workspace_id=int(raw.get("workspace_id") or 0))
 
 
+def merge_configs(base: FileConfig, layer: FileConfig) -> FileConfig:
+    """Overlay a verified public manifest on the server's seed mapping."""
+    files = dict(base.files)
+    files.update(layer.files)
+    return FileConfig(files=files, workspace_id=layer.workspace_id or base.workspace_id)
+
+
+def _merged_mapping(base: FileConfig, manifest_file: Path | str | None) -> FileConfig:
+    if not manifest_file:
+        return base
+    try:
+        layer = load_config(manifest_file)
+    except (OSError, ValueError, TypeError):
+        return base
+    return merge_configs(base, layer)
+
+
+def _manifest_signature(manifest_file: Path | str | None):
+    if not manifest_file:
+        return None
+    path = Path(manifest_file)
+    try:
+        status = path.stat()
+        return (str(path.resolve()), status.st_mtime_ns, status.st_size)
+    except OSError:
+        return None
+
+
+def _start_mapping_refresh(
+    server: DownloadServer,
+    base: FileConfig,
+    manifest_file: Path | str | None,
+    interval: int,
+) -> None:
+    if not manifest_file or interval <= 0:
+        return
+    path = Path(manifest_file)
+    seen = _manifest_signature(path)
+
+    def refresh() -> None:
+        nonlocal seen
+        while True:
+            time.sleep(interval)
+            signature = _manifest_signature(path)
+            if signature == seen:
+                continue
+            seen = signature
+            if signature is None:
+                continue
+            merged = _merged_mapping(base, path)
+            if not merged.files:
+                continue
+            server.files = merged.files
+            if merged.workspace_id:
+                server.client.set_workspace(merged.workspace_id)
+            print(json.dumps({"event": "mapping", "files": len(merged.files)}, ensure_ascii=False), flush=True)
+
+    threading.Thread(target=refresh, name="ctfile-mapping-refresh", daemon=True).start()
+
+
 def validate_metadata(entry: FileEntry, name: str, size: int) -> None:
     if entry.name and name and name != entry.name:
         raise UpstreamError("ctfile returned an unexpected name")
@@ -357,6 +419,13 @@ class CtfileClient:
         if not isinstance(data, dict):
             raise UpstreamError("ctfile response has no data")
         return data
+
+    def set_workspace(self, workspace_id: int) -> None:
+        with self._lock:
+            workspace_id = int(workspace_id or 0)
+            if workspace_id and workspace_id != self.workspace_id:
+                self.workspace_id = workspace_id
+                self._cache.clear()
 
     def _can_auto_login(self) -> bool:
         return bool(self.credentials and self.credentials.email and self.credentials.password) and not self._logging_in and time.time() >= self._login_blocked_until
@@ -635,12 +704,17 @@ def build_server(
     files_file: Path | str = DEFAULT_FILES_FILE,
     cookie_file: Path | str = DEFAULT_COOKIE_FILE,
     credentials_file: Path | str = DEFAULT_CREDENTIALS_FILE,
+    manifest_file: Path | str | None = DEFAULT_MANIFEST_FILE,
+    refresh_seconds: int = MAPPING_REFRESH_SECONDS,
 ) -> DownloadServer:
-    config = load_config(files_file)
+    base = load_config(files_file)
+    config = _merged_mapping(base, manifest_file)
     credentials = load_credentials(credentials_file)
     cookies = CookieStore(cookie_file, allow_empty=credentials is not None)
     client = CtfileClient(cookies, config.workspace_id, credentials=credentials)
-    return DownloadServer(("127.0.0.1", port), config.files, client)
+    server = DownloadServer(("127.0.0.1", port), config.files, client)
+    _start_mapping_refresh(server, base, manifest_file, refresh_seconds)
+    return server
 
 
 def main() -> None:
@@ -648,7 +722,8 @@ def main() -> None:
     files_file = os.environ.get("CTFILE_DL_FILES", DEFAULT_FILES_FILE)
     cookie_file = os.environ.get("CTFILE_DL_COOKIES", DEFAULT_COOKIE_FILE)
     credentials_file = os.environ.get("CTFILE_DL_CREDENTIALS", DEFAULT_CREDENTIALS_FILE)
-    server = build_server(port, files_file, cookie_file, credentials_file)
+    manifest_file = os.environ.get("CTFILE_DL_MANIFEST", DEFAULT_MANIFEST_FILE)
+    server = build_server(port, files_file, cookie_file, credentials_file, manifest_file)
     print(json.dumps({"event": "listening", "address": "127.0.0.1", "port": server.server_address[1],
                       "files": len(server.files)}, ensure_ascii=False), flush=True)
     try:
