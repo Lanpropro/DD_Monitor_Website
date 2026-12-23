@@ -1,0 +1,445 @@
+{
+  "schema": 1,
+  "workspace_id": 3868646,
+  "generated_at": "2026-12-23T08:16:47.645516+00:00",
+  "files": {
+    "DDMointorCE-v0.7.3.zip": {
+      "fid": "f17569922880793",
+      "name": "DDMointorCE-v0.7.3.zip",
+      "size": 173200783,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.3/DDMointorCE-v0.7.3.zip"
+    },
+    "DDMonitorCE-MCP-v1.0-win64.zip": {
+      "fid": "f17569922880197",
+      "name": "DDMonitorCE-MCP-v1.0-win64.zip",
+      "size": 17662210,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/mcp-v1.0/DDMonitorCE-MCP-v1.0-win64.zip"
+    },
+    "DDMonitorCE-MCP-v1.0-win64.zip.sha256": {
+      "fid": "f17569922878446",
+      "name": "DDMonitorCE-MCP-v1.0-win64.zip.sha256",
+      "size": 98,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/mcp-v1.0/DDMonitorCE-MCP-v1.0-win64.zip.sha256"
+    },
+    "DDMonitorCE-v0.1-exe.zip": {
+      "fid": "f17569922881777",
+      "name": "DDMonitorCE-v0.1-exe.zip",
+      "size": 252365960,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.1/DDMonitorCE-v0.1-exe.zip"
+    },
+    "DDMonitorCE-v0.2-exe.zip": {
+      "fid": "f17569922881884",
+      "name": "DDMonitorCE-v0.2-exe.zip",
+      "size": 331339180,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.2/DDMonitorCE-v0.2-exe.zip"
+    },
+    "DDMonitorCE-v0.3.1-exe.zip": {
+      "fid": "f17569922884422",
+      "name": "DDMonitorCE-v0.3.1-exe.zip",
+      "size": 396297024,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.3.1/DDMonitorCE-v0.3.1-exe.zip"
+    },
+    "DDMonitorCE-v0.3.1.zip": {
+      "fid": "f17569922894524",
+      "name": "DDMonitorCE-v0.3.1.zip",
+      "size": 109098089,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.3.1/DDMonitorCE-v0.3.1.zip"
+    },
+    "DDMonitorCE-v0.4-exe.zip": {
+      "fid": "f17569922883920",
+      "name": "DDMonitorCE-v0.4-exe.zip",
+      "size": 386636764,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.4/DDMonitorCE-v0.4-exe.zip"
+    },
+    "DDMonitorCE-v0.4.zip": {
+      "fid": "f17569922896006",
+      "name": "DDMonitorCE-v0.4.zip",
+      "size": 111551108,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.4/DDMonitorCE-v0.4.zip"
+    },
+    "DDMonitorCE-v0.5-exe.zip": {
+      "fid": "f17569922885089",
+      "name": "DDMonitorCE-v0.5-exe.zip",
+      "size": 399901374,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5/DDMonitorCE-v0.5-exe.zip"
+    },
+    "DDMonitorCE-v0.5.1-exe.zip": {
+      "fid": "f17569922885259",
+      "name": "DDMonitorCE-v0.5.1-exe.zip",
+      "size": 409472034,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5.1/DDMonitorCE-v0.5.1-exe.zip"
+    },
+    "DDMonitorCE-v0.5.1-source.zip": {
+      "fid": "f17569922898422",
+      "name": "DDMonitorCE-v0.5.1-source.zip",
+      "size": 139566414,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5.1/DDMonitorCE-v0.5.1-source.zip"
+    },
+    "DDMonitorCE-v0.5.2-exe.zip": {
+      "fid": "f17569922885476",
+      "name": "DDMonitorCE-v0.5.2-exe.zip",
+      "size": 409486749,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5.2/DDMonitorCE-v0.5.2-exe.zip"
+    },
+    "DDMonitorCE-v0.5.2-source.zip": {
+      "fid": "f17569922899246",
+      "name": "DDMonitorCE-v0.5.2-source.zip",
+      "size": 139590323,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5.2/DDMonitorCE-v0.5.2-source.zip"
+    },
+    "DDMonitorCE-v0.5.zip": {
+      "fid": "f17569922897328",
+      "name": "DDMonitorCE-v0.5.zip",
+      "size": 139319380,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.5/DDMonitorCE-v0.5.zip"
+    },
+    "DDMonitorCE-v0.6-exe.zip": {
+      "fid": "f17569922885543",
+      "name": "DDMonitorCE-v0.6-exe.zip",
+      "size": 448908542,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.6/DDMonitorCE-v0.6-exe.zip"
+    },
+    "DDMonitorCE-v0.6-source.zip": {
+      "fid": "f17569922901540",
+      "name": "DDMonitorCE-v0.6-source.zip",
+      "size": 171676520,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.6/DDMonitorCE-v0.6-source.zip"
+    },
+    "DDMonitorCE-v0.7-exe.zip": {
+      "fid": "f17569922885869",
+      "name": "DDMonitorCE-v0.7-exe.zip",
+      "size": 449123450,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7/DDMonitorCE-v0.7-exe.zip"
+    },
+    "DDMonitorCE-v0.7-source.zip": {
+      "fid": "f17569922902388",
+      "name": "DDMonitorCE-v0.7-source.zip",
+      "size": 171883612,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7/DDMonitorCE-v0.7-source.zip"
+    },
+    "DDMonitorCE-v0.7.1-exe.zip": {
+      "fid": "f17569922886160",
+      "name": "DDMonitorCE-v0.7.1-exe.zip",
+      "size": 450155052,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.1/DDMonitorCE-v0.7.1-exe.zip"
+    },
+    "DDMonitorCE-v0.7.1-source.zip": {
+      "fid": "f17569922902539",
+      "name": "DDMonitorCE-v0.7.1-source.zip",
+      "size": 171960787,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.1/DDMonitorCE-v0.7.1-source.zip"
+    },
+    "DDMonitorCE-v0.7.2-exe.zip": {
+      "fid": "f17569922914003",
+      "name": "DDMonitorCE-v0.7.2-exe.zip",
+      "size": 450367905,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.2/DDMonitorCE-v0.7.2-exe.zip"
+    },
+    "DDMonitorCE-v0.7.2-source.zip": {
+      "fid": "f17569922903309",
+      "name": "DDMonitorCE-v0.7.2-source.zip",
+      "size": 172618146,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.2-hotfix.2/DDMonitorCE-v0.7.2-source.zip"
+    },
+    "DDMonitorCE-v0.7.3-exe.zip": {
+      "fid": "f17569922886770",
+      "name": "DDMonitorCE-v0.7.3-exe.zip",
+      "size": 450979367,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.7.3/DDMonitorCE-v0.7.3-exe.zip"
+    },
+    "DDMonitorCE-v0.8-exe.zip": {
+      "fid": "f17569922889033",
+      "name": "DDMonitorCE-v0.8-exe.zip",
+      "size": 462817324,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.8/DDMonitorCE-v0.8-exe.zip"
+    },
+    "DDMonitorCE-v0.8-source.zip": {
+      "fid": "f17569922880690",
+      "name": "DDMonitorCE-v0.8-source.zip",
+      "size": 172706137,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.8/DDMonitorCE-v0.8-source.zip"
+    },
+    "DDMonitorCE-v0.9-exe.zip": {
+      "fid": "f17569922887072",
+      "name": "DDMonitorCE-v0.9-exe.zip",
+      "size": 451764037,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.9/DDMonitorCE-v0.9-exe.zip"
+    },
+    "DDMonitorCE-v0.9-source.zip": {
+      "fid": "f17569922880542",
+      "name": "DDMonitorCE-v0.9-source.zip",
+      "size": 170158397,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.9/DDMonitorCE-v0.9-source.zip"
+    },
+    "DDMonitorCE-v0.9.1-exe.zip": {
+      "fid": "f17569922887811",
+      "name": "DDMonitorCE-v0.9.1-exe.zip",
+      "size": 451824885,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.9.1/DDMonitorCE-v0.9.1-exe.zip"
+    },
+    "DDMonitorCE-v0.9.1-source.zip": {
+      "fid": "f17569922880616",
+      "name": "DDMonitorCE-v0.9.1-source.zip",
+      "size": 170206296,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.9.1/DDMonitorCE-v0.9.1-source.zip"
+    },
+    "DDMonitorCE-v1.0-exe.zip": {
+      "fid": "f17569922888040",
+      "name": "DDMonitorCE-v1.0-exe.zip",
+      "size": 452380542,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.0/DDMonitorCE-v1.0-exe.zip"
+    },
+    "DDMonitorCE-v1.0-source.zip": {
+      "fid": "f17569922880925",
+      "name": "DDMonitorCE-v1.0-source.zip",
+      "size": 187188278,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.0/DDMonitorCE-v1.0-source.zip"
+    },
+    "DDMonitorCE-v1.0.1-exe.zip": {
+      "fid": "f17569922889538",
+      "name": "DDMonitorCE-v1.0.1-exe.zip",
+      "size": 490928773,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.0.1/DDMonitorCE-v1.0.1-exe.zip"
+    },
+    "DDMonitorCE-v1.0.1-r0-to-v1.1-r0-delta.zip": {
+      "fid": "f17569922880295",
+      "name": "DDMonitorCE-v1.0.1-r0-to-v1.1-r0-delta.zip",
+      "size": 52931579,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1/DDMonitorCE-v1.0.1-r0-to-v1.1-r0-delta.zip"
+    },
+    "DDMonitorCE-v1.0.1-source.zip": {
+      "fid": "f17569922880946",
+      "name": "DDMonitorCE-v1.0.1-source.zip",
+      "size": 187263484,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.0.1/DDMonitorCE-v1.0.1-source.zip"
+    },
+    "DDMonitorCE-v1.1-exe.zip": {
+      "fid": "f17569922889857",
+      "name": "DDMonitorCE-v1.1-exe.zip",
+      "size": 491652814,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1/DDMonitorCE-v1.1-exe.zip"
+    },
+    "DDMonitorCE-v1.1-source.zip": {
+      "fid": "f17569922881012",
+      "name": "DDMonitorCE-v1.1-source.zip",
+      "size": 187424420,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1/DDMonitorCE-v1.1-source.zip"
+    },
+    "DDMonitorCE-v1.1.1-exe.zip": {
+      "fid": "f17569922890037",
+      "name": "DDMonitorCE-v1.1.1-exe.zip",
+      "size": 503374352,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.1/DDMonitorCE-v1.1.1-exe.zip"
+    },
+    "DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-delta.zip": {
+      "fid": "f17569922880313",
+      "name": "DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-delta.zip",
+      "size": 53119210,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.1/DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-delta.zip"
+    },
+    "DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-setup-compatible-delta.zip": {
+      "fid": "f17569922880333",
+      "name": "DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-setup-compatible-delta.zip",
+      "size": 53119834,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.1/DDMonitorCE-v1.1.1-r0-to-v1.1.1-r1-setup-compatible-delta.zip"
+    },
+    "DDMonitorCE-v1.1.1-r1-to-v1.1.2-r0-delta.zip": {
+      "fid": "f17569922880352",
+      "name": "DDMonitorCE-v1.1.1-r1-to-v1.1.2-r0-delta.zip",
+      "size": 53912813,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.2/DDMonitorCE-v1.1.1-r1-to-v1.1.2-r0-delta.zip"
+    },
+    "DDMonitorCE-v1.1.1-source.zip": {
+      "fid": "f17569922880426",
+      "name": "DDMonitorCE-v1.1.1-source.zip",
+      "size": 127800868,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.1/DDMonitorCE-v1.1.1-source.zip"
+    },
+    "DDMonitorCE-v1.1.2-exe.zip": {
+      "fid": "f17569922890723",
+      "name": "DDMonitorCE-v1.1.2-exe.zip",
+      "size": 504135091,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.2/DDMonitorCE-v1.1.2-exe.zip"
+    },
+    "DDMonitorCE-v1.1.2-r0-to-v1.1.3-r0-delta.zip": {
+      "fid": "f17569922880366",
+      "name": "DDMonitorCE-v1.1.2-r0-to-v1.1.3-r0-delta.zip",
+      "size": 55129433,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.3/DDMonitorCE-v1.1.2-r0-to-v1.1.3-r0-delta.zip"
+    },
+    "DDMonitorCE-v1.1.2-source.zip": {
+      "fid": "f17569922881158",
+      "name": "DDMonitorCE-v1.1.2-source.zip",
+      "size": 190820236,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.2/DDMonitorCE-v1.1.2-source.zip"
+    },
+    "DDMonitorCE-v1.1.3-exe.zip": {
+      "fid": "f17569922892128",
+      "name": "DDMonitorCE-v1.1.3-exe.zip",
+      "size": 505372507,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.3/DDMonitorCE-v1.1.3-exe.zip"
+    },
+    "DDMonitorCE-v1.1.3-r0-to-v1.1.4-r0-delta.zip": {
+      "fid": "f17569922880381",
+      "name": "DDMonitorCE-v1.1.3-r0-to-v1.1.4-r0-delta.zip",
+      "size": 55533780,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.4/DDMonitorCE-v1.1.3-r0-to-v1.1.4-r0-delta.zip"
+    },
+    "DDMonitorCE-v1.1.3-source.zip": {
+      "fid": "f17569922881327",
+      "name": "DDMonitorCE-v1.1.3-source.zip",
+      "size": 191134560,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.3/DDMonitorCE-v1.1.3-source.zip"
+    },
+    "DDMonitorCE-v1.1.4-exe.zip": {
+      "fid": "f17569922892493",
+      "name": "DDMonitorCE-v1.1.4-exe.zip",
+      "size": 505781506,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.4/DDMonitorCE-v1.1.4-exe.zip"
+    },
+    "DDMonitorCE-v1.1.4-r0-to-v1.1.5-r0-delta.zip": {
+      "fid": "f17569922933899",
+      "name": "DDMonitorCE-v1.1.4-r0-to-v1.1.5-r0-delta.zip",
+      "size": 56013599,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorCE-v1.1.4-r0-to-v1.1.5-r0-delta.zip"
+    },
+    "DDMonitorCE-v1.1.4-source.zip": {
+      "fid": "f17569922881661",
+      "name": "DDMonitorCE-v1.1.4-source.zip",
+      "size": 191284931,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.4/DDMonitorCE-v1.1.4-source.zip"
+    },
+    "DDMonitorCE-v1.1.5-exe.zip": {
+      "fid": "f17569922934080",
+      "name": "DDMonitorCE-v1.1.5-exe.zip",
+      "size": 506260709,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorCE-v1.1.5-exe.zip"
+    },
+    "DDMonitorCE-v1.1.5-source.zip": {
+      "fid": "f17569922933988",
+      "name": "DDMonitorCE-v1.1.5-source.zip",
+      "size": 191441808,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorCE-v1.1.5-source.zip"
+    },
+    "DDMonitorSetup.exe": {
+      "fid": "f17569922934030",
+      "name": "DDMonitorSetup.exe",
+      "size": 372001752,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorSetup.exe"
+    },
+    "SHA256SUMS.txt": {
+      "fid": "f17569922933852",
+      "name": "SHA256SUMS.txt",
+      "size": 467,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/SHA256SUMS.txt"
+    },
+    "app-update.json": {
+      "fid": "f17569923081770",
+      "name": "app-update.json",
+      "size": 9081,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v0.8/app-update.json"
+    },
+    "bili_watchlater-1.5.1.zip": {
+      "fid": "f17569922918617",
+      "name": "bili_watchlater-1.5.1.zip",
+      "size": 363496,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5.1/bili_watchlater-1.5.1.zip"
+    },
+    "bili_watchlater-1.5.zip": {
+      "fid": "f17569922880122",
+      "name": "bili_watchlater-1.5.zip",
+      "size": 355100,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5/bili_watchlater-1.5.zip"
+    },
+    "chzzk_live-1.0.zip": {
+      "fid": "f17569922878414",
+      "name": "chzzk_live-1.0.zip",
+      "size": 22594,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.0/chzzk_live-1.0.zip"
+    },
+    "domestic_live-2.0.zip": {
+      "fid": "f17569922879889",
+      "name": "domestic_live-2.0.zip",
+      "size": 100528,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/domestic-live-v2.0/domestic_live-2.0.zip"
+    },
+    "douyin_live-1.1.zip": {
+      "fid": "f17569922879870",
+      "name": "douyin_live-1.1.zip",
+      "size": 83901,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyin-live-v1.1/douyin_live-1.1.zip"
+    },
+    "douyu_live-1.0.zip": {
+      "fid": "f17569922879688",
+      "name": "douyu_live-1.0.zip",
+      "size": 54830,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyu-live-v1.0/douyu_live-1.0.zip"
+    },
+    "global_live-1.2-legacy.zip": {
+      "fid": "f17569922879367",
+      "name": "global_live-1.2-legacy.zip",
+      "size": 23177,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/global-live-v1.2/global_live-1.2-legacy.zip"
+    },
+    "huya_live-1.0.zip": {
+      "fid": "f17569922879667",
+      "name": "huya_live-1.0.zip",
+      "size": 52146,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/huya-live-v1.0/huya_live-1.0.zip"
+    },
+    "live_translate-1.1.zip": {
+      "fid": "f17569922879911",
+      "name": "live_translate-1.1.zip",
+      "size": 119409,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/live-translate-v1.1/live_translate-1.1.zip"
+    },
+    "m3u_live-1.2.zip": {
+      "fid": "f17569922879856",
+      "name": "m3u_live-1.2.zip",
+      "size": 75034,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/m3u-live-v1.2/m3u_live-1.2.zip"
+    },
+    "match_sync-2.2.2.zip": {
+      "fid": "f17569922880282",
+      "name": "match_sync-2.2.2.zip",
+      "size": 19330724,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/match-sync-v2.2.2/match_sync-2.2.2.zip"
+    },
+    "plugin-catalog.json": {
+      "fid": "f17569923081707",
+      "name": "plugin-catalog.json",
+      "size": 8921,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/domestic-live-v2.0/plugin-catalog.json"
+    },
+    "proxy_control-1.0.zip": {
+      "fid": "f17569922880088",
+      "name": "proxy_control-1.0.zip",
+      "size": 131101,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.0/proxy_control-1.0.zip"
+    },
+    "qie_live-1.1.zip": {
+      "fid": "f17569922879636",
+      "name": "qie_live-1.1.zip",
+      "size": 37432,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/qie-live-v1.1/qie_live-1.1.zip"
+    },
+    "tencent_video_live-1.1.zip": {
+      "fid": "f17569922879649",
+      "name": "tencent_video_live-1.1.zip",
+      "size": 48613,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/tencent-video-live-v1.1/tencent_video_live-1.1.zip"
+    },
+    "twitch_live-1.0.zip": {
+      "fid": "f17569922879291",
+      "name": "twitch_live-1.0.zip",
+      "size": 22637,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0/twitch_live-1.0.zip"
+    },
+    "youtube_live-1.1.zip": {
+      "fid": "f17569922880179",
+      "name": "youtube_live-1.1.zip",
+      "size": 12163157,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/youtube-live-v1.1/youtube_live-1.1.zip"
+    }
+  }
+}
