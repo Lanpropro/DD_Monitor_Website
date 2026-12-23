@@ -1,9 +1,11 @@
 {
   "base": "https://ddmonitor.top/dl/",
   "assets": [
-    "bili_watchlater-1.4.zip",
-    "chzzk_live-1.0.zip",
     "DDMonitorSetup.exe",
+    "bili_watchlater-1.4.zip",
+    "bili_watchlater-1.5.1.zip",
+    "bili_watchlater-1.5.zip",
+    "chzzk_live-1.0.zip",
     "domestic_live-2.0.zip",
     "douyin_live-1.1.zip",
     "douyu_live-1.0.zip",
