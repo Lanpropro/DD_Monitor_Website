@@ -6,7 +6,7 @@
 
 ## 发布与验收
 
-1. GitHub 每小时第 17 和 47 分钟检查软件与插件的正式 Release、两个签名目录和 main 提交。输入不变就跳过构建。推送到 main 或手动运行 Deploy website to Pages 会强制构建。调度和缓存可能延迟。
+1. GitHub 每小时的 00 分和 30 分检查软件与插件的正式 Release、两个签名目录和 main 提交。输入不变就跳过构建。推送到 main 或手动运行 Deploy website to Pages 会强制构建。调度和缓存可能延迟。
 2. 按[发布流程](release.md)校验下载信息和插件 ZIP，分别构建并测试 Pages 子路径和正式域名根路径。正式商店须包含每个独立插件的下载地址和摘要。旧组合包仅保留网站兼容下载。若插件先于签名目录发布，等待下轮重试。
 3. Pages 公开分发 [发布清单](https://lanpropro.github.io/DD_Monitor_Website/sync/current.json) 和以 SHA-256 命名的静态 ZIP。安装程序和插件的 GitHub Releases 地址仍是数据源和备用链接；已在 `docs/data/ctfile-mirrors.json` 登记的资产会额外显示城通跳转地址，服务不可用时页面仍保留 GitHub 链接。只有商店目录带独立 Ed25519 签名，官网包的信任来源是 Pages HTTPS 和发布仓库权限。
 4. 每 5 分钟拉取清单，按摘要复用本机媒体。检查包摘要、站点根路径、双备案、下载地址、目录签名、批次和时效后切换 live。通过本机 HTTPS 逐字节核对首页、下载页、插件目录、两个签名目录与公安图标。失败时恢复旧链接。成功后保留上一个版本。
