@@ -23,7 +23,8 @@
 | --- | --- | --- |
 | 公开页面 | `docs/*.md`、`docs/plugins/*.md` | 会被 VitePress 构建；面向用户 |
 | 主题与组件 | `docs/.vitepress/theme/` | 首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，主题变量在 `style.css`。顶栏当前页与选中标记由 `DockNav.vue` 管理，标记移动和窄屏双行布局在 `dock.css` |
-| 首页交互 | `docs/.vitepress/theme/HomePage.vue` | 首屏热点调用 `ScreenshotShowcase.vue` 与 `FeatureDemo.vue` 的切换方法。画廊的选项、说明、截图和放大预览共用选中项。观看演示按 `viewing-tour.mjs` 的时间轴同步步骤、光标和画面，手动操作时停止自动演示。插件卡片与下方说明共用选中项 |
+| 首页交互 | `docs/.vitepress/theme/HomePage.vue` | 首屏热点调用 `ScreenshotShowcase.vue` 与 `FeatureDemo.vue` 的切换方法。画廊的选项、说明、截图和放大预览共用选中项。观看演示按 `viewing-tour.mjs` 的时间轴同步步骤、光标和画面，手动操作时停止自动演示 |
+| 插件展示 | `docs/.vitepress/theme/PluginShowcase.vue` | 选项、介绍、下载与演示共用选中项。比赛录屏由 `MatchSyncDemo.vue` 标注，国内外平台截图由 `PlatformPreview.vue` 标注。首页与目录共用 `PluginSubmission.vue` 的投稿表单及仓库入口 |
 | 构建数据 | `docs/data/software-release.json`、`docs/data/plugins.json` | 来自已发布 Release，由同步工具生成 |
 | 镜像清单 | `docs/data/ctfile-mirrors.json` | 人工维护的已验证城通镜像资产名；修改后需同步、构建和测试 |
 | 站点静态资源 | `docs/public/` | 截图、视频、平台图标与素材说明 |

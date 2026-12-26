@@ -26,7 +26,7 @@ const rectStyle = rect => ({ left:rect[0] + '%', top:rect[1] + '%', width:rect[2
         <img :src="withBase('/previews/' + preview.image)" :alt="plugin.name + '真实软件截图'" width="1920" height="1080" loading="lazy" />
         <button v-for="(cell,i) in preview.cells" :key="i" class="capture-hotspot" :style="rectStyle(cell.rect)" :aria-label="`画面 ${i + 1}，${cell.name}，${cell.platform || '平台待确认'}`" :aria-pressed="active === i" @click="select(i)"><span>{{ String(i + 1).padStart(2,'0') }}</span></button>
       </div>
-      <svg class="platform-leaders" viewBox="0 0 1400 780" fill="none" aria-hidden="true"><polyline :points="line(active)" /><circle :cx="anchor(active).x" :cy="anchor(active).y" r="5" /></svg>
+      <svg class="platform-leaders" viewBox="0 0 1400 780" fill="none" aria-hidden="true"><polyline :key="active" pathLength="1" :points="line(active)" /><circle :cx="anchor(active).x" :cy="anchor(active).y" r="5" /></svg>
       <button v-for="(cell,i) in preview.cells" :key="i" class="platform-callout" :style="{ top:labelTop(i) + '%' }" :aria-pressed="active === i" @click="select(i)">
         <img v-if="cell.avatar" class="callout-avatar" :src="withBase('/previews/avatars/' + cell.avatar)" alt="" width="32" height="32" loading="lazy" /><span class="callout-number">{{ String(i + 1).padStart(2,'0') }}</span><span class="callout-text"><strong>{{ cell.name }}</strong><span><img v-if="cell.icon" :src="withBase('/platforms/' + cell.icon)" alt="" />{{ cell.platform || '平台待确认' }}</span></span>
       </button>
@@ -56,6 +56,12 @@ const rectStyle = rect => ({ left:rect[0] + '%', top:rect[1] + '%', width:rect[2
 .callout-text img { width:13px; height:13px; object-fit:contain; }
 .platform-preview figcaption { margin-top:14px; font-size:12px; line-height:1.8; color:var(--vp-c-text-2); }
 .capture-hotspot:focus-visible,.platform-callout:focus-visible { outline:2px solid var(--vp-c-brand-1); outline-offset:2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .capture-hotspot, .platform-callout { transition: border-color 180ms, background-color 180ms, color 180ms, scale 150ms var(--ease-out); }
+  .platform-callout:active { scale: .97; }
+  .platform-leaders polyline { stroke-dasharray: 1; animation: draw-line 350ms var(--ease-out); }
+  @keyframes draw-line { from { stroke-dashoffset: 1; } }
+}
 @media (max-width:700px) {
   .platform-diagram { aspect-ratio:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
   .diagram-capture { position:relative; top:auto; width:100%; grid-column:1/-1; margin-bottom:14px; }

@@ -165,7 +165,7 @@ test('shared theme and scroll entrances cover the page beyond the facts row', ()
   const css = read('docs/.vitepress/theme/style.css')
   for (const token of ['--vp-c-bg: #f8fbff', '--vp-c-bg: #101217', '--vp-c-brand-1: #095fbb', '--vp-c-brand-1: #62ccff', '--button-primary-bg: #51c9ff', '--button-radius: 999px']) assert.ok(css.includes(token), token)
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-demo-heading', 'match-capture', 'match-step-tabs', 'bottom-actions']) {
+  for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-heading', 'plugin-tabs', 'plugin-deck', 'match-capture', 'match-step-tabs', 'bottom-actions']) {
     assert.ok(home.match(/<[^>]+>/g).some(tag => tag.includes('data-reveal') && new RegExp('class="' + className + '(?: [^"]*)?"').test(tag)), className + ' has its own scroll entrance')
   }
   const timeline = read('docs/.vitepress/theme/MatchSyncDemo.vue')
@@ -190,9 +190,8 @@ test('the header fades into the desktop hero only at the top and respects reduce
 test('plugin filters and cards use shared theme colours and radii', () => {
   const css = read('docs/.vitepress/theme/style.css')
   assert.match(css, /\.filters button\[aria-pressed=true\][^}]+var\(--selected-surface\)/)
-  for (const selector of ['.home-plugin-card {', '.plugin-card, .plugin-info {']) {
-    assert.ok(css.split(selector)[1].split('}')[0].includes('var(--card-radius)'))
-  }
+  assert.ok(css.split('.plugin-card, .plugin-info {')[1].split('}')[0].includes('var(--card-radius)'))
+  assert.match(read('docs/.vitepress/theme/PluginShowcase.vue'), /\.plugin-tabs::before\s*\{[^}]*var\(--vp-c-brand-soft\)/)
 })
 
 function luminance(hex) {
@@ -818,8 +817,6 @@ test('hero links choose the matching demo and motion leaves the actual miniature
   assert.match(demo, /class="demo-scenes".*'--step': sceneIndex/)
   assert.match(demo, /class="demo-scene" :aria-pressed="scene === item.id"/)
   assert.match(demo, /@click.capture="takeControl" @input.capture="takeControl"/)
-  assert.match(home, /class="plugin-demo-heading"[^>]*data-reveal.*:key="previewPlugin"/)
-  assert.match(home, /v-else :key="previewPlugin" class="plugin-card"/)
   assert.doesNotMatch(demo, /<div[^>]*class="software-miniature"[^>]*:key/)
   assert.match(demo, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.demo-scenes::before \{ transition: transform/)
 })
@@ -966,7 +963,7 @@ test('viewing and plugin demos restore the pre-fusion presentation without layou
   assert.ok(home.includes('aria-label="二路演示进度"'))
   const css = read('docs/.vitepress/theme/style.css')
   assert.ok(!css.includes('max-width: 880px'))
-  assert.ok(css.includes('.plugin-demo-panel { display:block;'))
+  assert.ok(home.includes('id="plugin-demo" class="plugin-deck"'))
 })
 
 test('follow cards support pointer dragging, tap placement, cancellation and outside drops', () => {
@@ -1009,183 +1006,102 @@ test('preset secondary page opens inside the preview and returns focus on close 
   s.closePicker(); assert.equal(returned, 2, 'closing an already closed page must not move focus')
 })
 
-function mountPluginCarousel({ reduced = false, intersection = true, initialIndex = 0 } = {}) {
-  const frames = new Map(), timers = new Map(), listeners = new Map()
-  let mount, unmount, notify, next = 0, disconnected = 0
-  const media = { matches: reduced, addEventListener: (name, fn) => listeners.set('media:' + name, fn), removeEventListener: name => listeners.delete('media:' + name) }
-  const group = { offsetWidth: 1008, firstElementChild: { offsetWidth: 320 } }
-  const element = { scrollLeft: 0, querySelector: () => group, scrollBy({ left }) { this.scrollLeft += left }, setPointerCapture() {}, releasePointerCapture() {} }
-  const doc = { hidden: false, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) }
-  class Observer { constructor(fn) { notify = fn } observe() {} disconnect() { disconnected++ } }
-  class SizeObserver { observe() {} disconnect() { disconnected++ } }
-  const script = read('docs/.vitepress/theme/PluginCarousel.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ paused, sync, normalize, measure, togglePlayback, step, onPointerEnter, onPointerLeave, onFocusIn, onFocusOut, onPointerDown, onPointerMove, onPointerUp, onClickCapture })', {
-    defineProps: () => ({ initialIndex }),
-    ref: value => ({ value: value === null ? element : value }),
-    onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
-    window: { matchMedia: () => media, ...(intersection ? { IntersectionObserver: Observer } : {}), ResizeObserver: SizeObserver, addEventListener() {}, removeEventListener() {} },
-    document: doc, IntersectionObserver: Observer, ResizeObserver: SizeObserver,
-    getComputedStyle: () => ({ columnGap: '24px' }),
-    requestAnimationFrame: fn => { frames.set(++next, fn); return next }, cancelAnimationFrame: id => frames.delete(id),
-    setTimeout: fn => { timers.set(++next, fn); return next }, clearTimeout: id => timers.delete(id)
+function mountPluginShowcase() {
+  const script = read('docs/.vitepress/theme/PluginShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
+  const state = runInNewContext(script + '\n;({ plugins, active, selected, move, dialog, openPreview, closePreview, showMap })', {
+    displayPlugins, computed: fn => ({ get value() { return fn() } }), ref: value => ({ value })
   })
-  mount()
-  return { state, element, group, media, doc, frames, timers, listeners, unmount,
-    visible(value) { notify?.([{ isIntersecting: value }]) },
-    frame(time) { const [id, fn] = frames.entries().next().value; frames.delete(id); fn(time) },
-    settle() { const [id, fn] = timers.entries().next().value; timers.delete(id); fn() },
-    get disconnected() { return disconnected }
-  }
+  return state
 }
 
-test('plugin rail loops seamlessly and keeps its phase after resize', () => {
-  const page = mountPluginCarousel(), s = page.state, element = page.element
-  assert.equal(element.scrollLeft, 1032, 'start in the middle copy')
-  page.visible(true)
-  page.frame(100)
-  for (let time = 116; time <= 1100; time += 16) page.frame(time)
-  assert.ok(element.scrollLeft >= 1058 && element.scrollLeft <= 1061, 'automatic speed is about 28px per second')
-  element.scrollLeft = 2064 + 17; s.normalize(); assert.equal(element.scrollLeft, 1032 + 17)
-  element.scrollLeft = 1032 - 17; s.normalize(); assert.equal(element.scrollLeft, 2064 - 17)
-  element.scrollLeft = 1032 * 1.25; page.group.offsetWidth = 1200; s.measure()
-  assert.equal(element.scrollLeft, 1224 * 1.25)
-  page.unmount(); assert.equal(page.frames.size, 0); assert.equal(page.disconnected, 2)
-  assert.equal(page.listeners.size, 0)
+test('the showcase has one accessible tab and panel per plugin with match sync selected at first', () => {
+  const html = read('docs/.vitepress/dist/index.html')
+  const tabs = html.match(/<button [^>]*role="tab"[^>]*>/g)
+  const panels = html.match(/<article [^>]*role="tabpanel"[^>]*>[\s\S]*?<\/article>/g)
+  assert.equal(tabs.length, displayPlugins.length)
+  assert.equal(panels.length, tabs.length)
+  assert.equal(tabs.filter(tag => tag.includes('aria-selected="true"')).length, 1)
+  assert.ok(tabs[0].includes('id="tab-match_sync"'))
+  for (const [i, tab] of tabs.entries()) {
+    const id = tab.match(/id="tab-([^"]+)"/)[1]
+    assert.ok(tab.includes('aria-controls="panel-' + id + '"'))
+    assert.ok(tab.includes('tabindex="' + (i ? -1 : 0) + '"'))
+    assert.ok(panels[i].includes('id="panel-' + id + '"'))
+    assert.ok(panels[i].includes('aria-labelledby="tab-' + id + '"'))
+    assert.equal(panels[i].includes('aria-hidden="true" inert'), i !== 0)
+  }
+  assert.ok(!html.includes('carousel-group'))
+  assert.ok(html.includes('aria-label="返回首页介绍"'))
 })
 
-test('plugin rail pauses for reading, manual navigation, background and reduced motion', () => {
-  const page = mountPluginCarousel(), s = page.state
-  page.visible(true); assert.equal(page.frames.size, 1)
-  s.onPointerEnter({ pointerType: 'mouse' }); assert.equal(page.frames.size, 0)
-  s.onPointerLeave(); assert.equal(page.frames.size, 1)
-  s.onFocusIn({ target: { matches: () => true } }); assert.equal(page.frames.size, 0)
-  s.onFocusOut({ currentTarget: { contains: () => false } }); assert.equal(page.frames.size, 1)
-  s.onFocusIn({ target: { matches: () => false } }); assert.equal(page.frames.size, 1, 'mouse focus must not trap autoplay after resume')
-  s.togglePlayback(); assert.equal(page.frames.size, 0)
-  s.togglePlayback(); assert.equal(page.frames.size, 1)
-  s.step(1); assert.equal(page.frames.size, 0); assert.equal(page.element.scrollLeft, 1376)
-  page.settle(); assert.equal(page.frames.size, 1)
-  page.doc.hidden = true; page.listeners.get('visibilitychange')(); assert.equal(page.frames.size, 0)
-  page.doc.hidden = false; s.sync(); assert.equal(page.frames.size, 1)
-  page.visible(false); assert.equal(page.frames.size, 0)
-  page.visible(true); page.media.matches = true; page.listeners.get('media:change')(); assert.equal(page.frames.size, 0)
-  s.step(-1); page.settle(); assert.equal(page.frames.size, 0, 'manual navigation remains available without autoplay')
-  page.unmount(); assert.equal(page.timers.size, 0)
-  for (const options of [{ reduced: true }, { intersection: false }]) {
-    const fallback = mountPluginCarousel(options); fallback.visible(true)
-    assert.equal(fallback.frames.size, 0); fallback.state.step(1); fallback.settle(); fallback.unmount()
+test('plugin selection never separates a description from its per-platform or ZIP download', () => {
+  const html = read('docs/.vitepress/dist/index.html')
+  for (const plugin of displayPlugins) {
+    const panel = html.split('id="panel-' + plugin.id + '"')[1].split('</article>')[0]
+    const info = base + 'plugins/' + plugin.id
+    assert.ok(panel.includes(plugin.name) && panel.includes(plugin.description), plugin.id)
+    assert.ok(panel.includes('href="' + info + '"'))
+    const primary = plugin.platformPlugins ? info + '#下载选择' : plugin.mirror || plugin.download
+    assert.ok(panel.includes('href="' + primary + '"'))
+    if (plugin.mirror && !plugin.platformPlugins) assert.ok(panel.includes('href="' + plugin.download + '"'))
+    assert.equal(panel.includes('aria-haspopup="dialog"'), ['domestic_live', 'global_live', 'match_sync'].includes(plugin.id))
+  }
+  assert.ok(html.includes('href="' + base + 'download#插件兼容性"'))
+})
+
+test('the plugin selector wraps keyboard focus and leaves the catalog order untouched', () => {
+  const before = displayPlugins.map(item => item.id)
+  const s = mountPluginShowcase()
+  assert.equal(s.selected.value.id, 'match_sync')
+  assert.deepEqual(displayPlugins.map(item => item.id), before)
+  let focused = -1, handled = 0
+  const parentElement = { querySelectorAll: () => s.plugins.map((_, i) => ({ focus() { focused = i } })) }
+  const key = (key, ctrlKey = false) => s.move({ key, ctrlKey, currentTarget: { parentElement }, preventDefault() { handled++ } }, s.active.value)
+  for (const [name, target] of [['ArrowLeft', before.length - 1], ['ArrowRight', 0], ['End', before.length - 1], ['Home', 0], ['ArrowRight', 1]]) {
+    key(name)
+    assert.equal(focused, target)
+    assert.equal(s.selected.value, s.plugins[target])
+  }
+  key('ArrowLeft', true); key('Tab')
+  assert.equal(handled, 5)
+  assert.equal(s.active.value, 1)
+})
+
+test('the preview stops playback on close and returns to the recording after annotations', () => {
+  const s = mountPluginShowcase()
+  let open = false, paused = true
+  const player = { play() { paused = false; return Promise.resolve() }, pause() { paused = true } }
+  s.dialog.value = { showModal() { open = true }, querySelector: () => player }
+  s.openPreview()
+  assert.ok(open && !paused)
+  s.showMap.value = true
+  s.closePreview()
+  assert.ok(paused && !s.showMap.value)
+  for (const item of Object.values(platformPreviews)) {
+    assert.ok(existsSync(resolve(root, 'docs/public/videos', item.image.replace('.webp', '-recording.mp4'))))
   }
 })
 
-test('plugin rail drags horizontally without hijacking links or touch page scrolling', () => {
-  const page = mountPluginCarousel(), s = page.state
-  const pointer = { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500, target: { closest: () => null } }
-  page.visible(true); s.onPointerDown(pointer); assert.equal(page.frames.size, 0)
-  s.onPointerMove({ pointerId: 1, clientX: 400 }); assert.equal(page.element.scrollLeft, 1132)
-  s.onPointerUp(pointer); assert.equal(page.frames.size, 1)
-  s.onPointerDown({ ...pointer, pointerType: 'touch' }); assert.equal(page.frames.size, 0)
-  s.onPointerUp(pointer); assert.equal(page.frames.size, 1)
-  s.onPointerDown({ ...pointer, target: { closest: () => ({}) } }); assert.equal(page.frames.size, 1)
-  page.unmount()
+test('the plugin highlight follows a single grid cell and only animates when motion is allowed', () => {
+  const source = read('docs/.vitepress/theme/PluginShowcase.vue')
+  const [base, motion] = source.split('@media (prefers-reduced-motion: no-preference)')
+  assert.match(base, /\.plugin-tabs::before\s*\{[^}]*grid-area: 1 \/ 1 \/ 2 \/ 2;/)
+  assert.match(base, /'--column': active % 4, '--row': Math.floor\(active \/ 4\)/)
+  assert.doesNotMatch(base, /\b(?:animation|transition):/)
+  assert.match(motion, /\.plugin-tabs::before\s*\{ transition: transform/)
+  assert.match(motion, /\.plugin-copy, \.plugin-art \{ transition: transform/)
+  assert.match(motion, /translateX\(calc\(var\(--shift\)/)
 })
 
-test('plugin carousel renders downloads and keeps duplicate copies out of keyboard navigation', () => {
-  const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  assert.ok(home.includes('aria-label="插件横向循环展示"'))
-  assert.ok(home.includes('aria-label="暂停插件自动滚动"'))
-  assert.ok(home.includes('aria-label="上一个插件"'))
-  assert.ok(home.includes('aria-label="下一个插件"'))
-  assert.equal((home.match(/class="carousel-group"/g) || []).length, 3)
-  assert.equal((home.match(/class="carousel-group" aria-hidden="true"/g) || []).length, 2)
-  assert.equal((home.match(/class="[^"]*\bhome-plugin-card\b[^"]*"/g) || []).length, displayPlugins.length * 3)
-  for (const copy of home.split('<div class="carousel-group"').slice(1)) {
-    if (!copy.startsWith(' aria-hidden="true"')) continue
-    const cards = copy.match(/<article class="[^"]*\bhome-plugin-card\b[^"]*"[\s\S]*?<\/article>/g)
-    assert.equal(cards.length, displayPlugins.length)
-    for (const card of cards) for (const control of card.match(/<(?:a|button)\b[^>]*>/g)) assert.ok(control.includes('tabindex="-1"'))
+test('the hero stays left aligned and only subsequent section headlines are centered', () => {
+  const html = read('docs/.vitepress/dist/index.html')
+  const hero = html.split('id="home-intro"')[1].split('id="layouts"')[0]
+  assert.ok(!hero.includes('showcase-title'))
+  assert.ok(read('docs/.vitepress/theme/opening.css').includes('margin-left: var(--copy-inset)'))
+  assert.match(read('docs/.vitepress/theme/style.css'), /\.showcase-title \{ text-align: center;/)
+  for (const text of ['把直播墙，', '让直播墙，', '打开软件，']) {
+    assert.ok(html.match(/<h2 class="showcase-title"[^>]*>[^<]*/g).some(title => title.includes(text)))
   }
-  for (const p of displayPlugins.filter(p => !p.platformPlugins)) {
-    const primary = p.mirror || p.download
-    assert.equal((home.match(new RegExp('href="' + primary.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g')) || []).length, 3)
-    if (p.mirror) assert.equal((home.match(new RegExp('href="' + p.download.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g')) || []).length, 3)
-  }
-})
-
-
-test('dragging the full-card selection button does not activate a plugin', () => {
-  const page = mountPluginCarousel(), s = page.state
-  const event = { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500, target: { closest: selector => {
-    assert.equal(selector, 'a:not(.plugin-demo-trigger),button:not(.plugin-demo-trigger)')
-    return null
-  } } }
-  let prevented = 0, stopped = 0
-  const click = { preventDefault() { prevented++ }, stopPropagation() { stopped++ } }
-  s.onPointerDown(event); s.onPointerMove({ pointerId: 1, clientX: 400 }); s.onPointerUp(event)
-  s.onClickCapture(click)
-  assert.equal(prevented, 1); assert.equal(stopped, 1)
-  s.onPointerDown(event); s.onPointerUp(event); s.onClickCapture(click)
-  assert.equal(prevented, 1, 'a tap or click must reach the actual selection button')
-  s.onClickCapture(click); assert.equal(prevented, 1, 'keyboard activation must remain available')
-  s.onPointerDown(event); s.onPointerMove({ pointerId: 1, clientX: 400 }); s.onPointerUp({ ...event, type: 'pointercancel' })
-  s.onClickCapture(click); assert.equal(prevented, 1, 'a canceled gesture must not block the next keyboard activation')
-  page.unmount()
-})
-
-test('platform card links remain draggable after the carousel wraps and clicks still navigate', () => {
-  const page = mountPluginCarousel(), s = page.state
-  const overlayLink = { closest: selector => {
-    // A full-card anchor must be allowed to start a drag, unlike action links.
-    assert.equal(selector, 'a:not(.plugin-demo-trigger),button:not(.plugin-demo-trigger)')
-    return null
-  } }
-  const pointer = { pointerType: 'mouse', button: 0, pointerId: 1, clientX: 500, target: overlayLink }
-  for (let turn = 0; turn < 2; turn++) {
-    page.element.scrollLeft = 2064 + 20
-    s.normalize()
-    const before = page.element.scrollLeft
-    s.onPointerDown(pointer)
-    s.onPointerMove({ pointerId: 1, clientX: 350 })
-    assert.equal(page.element.scrollLeft, before + 150)
-    s.onPointerUp(pointer)
-    let blocked = false
-    s.onClickCapture({ preventDefault() { blocked = true }, stopPropagation() {} })
-    assert.ok(blocked, 'dragging the full-card link must not open its download page')
-  }
-  let blocked = false
-  s.onPointerDown(pointer); s.onPointerUp(pointer)
-  s.onClickCapture({ preventDefault() { blocked = true }, stopPropagation() {} })
-  assert.equal(blocked, false, 'a simple click must still open the platform selection page')
-  page.unmount()
-})
-
-test('plugin cards expose full-card selection and render concrete feature details below', () => {
-  const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  const panel = home.split('id="plugin-demo"')[1].split('plugin-compatibility')[0]
-  for (const p of displayPlugins) {
-    assert.ok(p.features.length > 0)
-    const label = p.platformPlugins ? '选择' + p.name + '下载' : '查看' + p.name + '的具体功能'
-    assert.ok(home.includes('aria-label="' + label + '"'))
-  }
-  assert.ok(panel.includes('比赛二路同步自动演示'))
-  assert.ok(panel.includes('match-sync-demo'))
-  assert.ok(panel.includes('aria-label="二路演示进度"'))
-  assert.ok(panel.includes('videos/match-sync-recording.mp4'))
-  assert.ok(panel.includes('合并弹幕'))
-  assert.ok(!home.includes('已选中 · 功能在下方'))
-  assert.ok(!home.includes('点击查看具体功能'))
-  const selected = home.match(/<article class="[^"]*is-selected[^"]*"[\s\S]*?<\/article>/g)
-  assert.equal(selected.length, 3)
-  for (const card of selected) assert.ok(card.includes('比赛二路同步'))
-  assert.ok(home.includes('id="home-intro"'))
-  assert.ok(home.includes('aria-label="返回首页介绍"'))
-  assert.ok(home.includes('aria-controls="plugin-demo"'))
-})
-
-
-test('plugin carousel initially shows the selected match-sync card', () => {
-  const page = mountPluginCarousel({ initialIndex: 2 })
-  assert.equal(page.element.scrollLeft, 1720)
-  page.unmount()
 })
 
 const platformPreviews = JSON.parse(read('docs/data/platform-previews.json'))
@@ -1213,11 +1129,13 @@ test('every platform screenshot region has a selectable numbered label and a mat
 })
 
 test('platform previews preserve unconfirmed identities and load screenshots instead of videos', () => {
-  const source = read('docs/.vitepress/theme/PlatformPreview.vue'), home = read('docs/.vitepress/theme/HomePage.vue')
+  const source = read('docs/.vitepress/theme/PlatformPreview.vue'), home = read('docs/.vitepress/theme/PluginShowcase.vue')
   assert.ok(source.includes("cell.platform || '平台待确认'"))
   assert.ok(source.includes('class="platform-leaders"'))
+  assert.match(source, /<polyline :key="active" pathLength="1"/)
+  assert.match(source, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?animation: draw-line/)
   assert.ok(!source.includes('<video')); assert.ok(!source.includes('requestAnimationFrame'))
-  assert.ok(home.includes('<PlatformPreview v-else-if="platformPreviews[plugins[previewPlugin].id]" :key="plugins[previewPlugin].id"'))
+  assert.ok(home.includes('<PlatformPreview v-else-if="showMap && previews[selected.id]" :plugin="selected"'))
   assert.ok(!home.includes('PluginRecording'))
   assert.ok(source.includes('grid-template-columns:repeat(2,minmax(0,1fr))'))
 })
@@ -1314,7 +1232,7 @@ test('recording pauses offscreen, in background and for reduced motion and guard
 
 test('passive match preview combines real recording and overlay without simulated controls or screenshot stand-ins', () => {
   const home = readFileSync(resolve(dist,'index.html'),'utf8')
-  const panel = home.split('id="plugin-demo"')[1].split('plugin-compatibility')[0]
+  const panel = home.split('class="match-sync-demo"')[1].split('</section>')[0]
   for (const item of ['<video','videos/match-sync-recording.mp4','class="match-spotlight"','二路演示进度']) assert.ok(panel.includes(item),item)
   for (const removed of ['<button','<input','<select','previews/match-sync.webp','match-detail','match-cursor','match-comments']) assert.ok(!panel.includes(removed),removed)
   const source = read('docs/.vitepress/theme/MatchSyncDemo.vue')

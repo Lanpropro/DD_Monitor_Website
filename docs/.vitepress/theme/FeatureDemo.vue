@@ -207,7 +207,7 @@ onMounted(() => {
   } else { manual.value = true; seekTour(sceneDuration.value - 1500) }
   if ('ResizeObserver' in window) {
     cursorObserver = new ResizeObserver(() => {
-      if (held.value && !manual.value) positionCursor()
+      if (!manual.value && (held.value || !tourVisible)) positionCursor()
     })
     cursorObserver.observe(root.value.querySelector('.software-miniature'))
   }
@@ -291,9 +291,8 @@ function onCardUp(event) {
 
 <template>
   <div ref="root" class="feature-demo" :data-scene="scene" :data-tour-time="Math.round(tourTime)" :data-manual="manual" @keydown.esc="cancelCard(); closePicker()">
-    <div class="demo-selector" data-reveal>
-      <p class="eyebrow">01 / 观看体验</p>
-      <h2>把直播墙，<br />调成你的样子。</h2>
+    <h2 class="showcase-title" data-reveal>把直播墙，<span>调成你的样子。</span></h2>
+    <div class="demo-selector" data-reveal data-reveal-delay="60">
       <p v-if="!reduced" class="demo-tip">看光标演示，也可以亲手试试。</p>
       <div class="demo-scenes" role="group" aria-label="观看体验演示" :style="{ '--step': sceneIndex }">
         <button v-for="item in scenes" :key="item.id" class="demo-scene" :aria-pressed="scene === item.id"
@@ -305,7 +304,7 @@ function onCardUp(event) {
       </div>
       <a class="demo-more" :href="withBase('/software')">了解全部软件功能 <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="demo-preview" id="viewing-player" data-reveal data-reveal-delay="90">
+    <div class="demo-preview" id="viewing-player" data-reveal data-reveal-delay="120">
       <div class="demo-toolbar">
         <strong title="可操作缩略预览"><img :src="withBase('/app-icon.png')" width="22" height="22" alt="" />DD 监控室 CE</strong>
         <button v-if="!reduced" class="demo-mode" @click="manual ? replayTour() : takeControl()">
@@ -377,11 +376,17 @@ function onCardUp(event) {
 </template>
 
 <style scoped>
-.feature-demo { display: grid; grid-template-columns: minmax(292px, .95fr) minmax(0, 2fr); gap: clamp(32px, 5vw, 86px); align-items: center; }
-.demo-selector .eyebrow { margin-bottom: 14px; }
-.demo-tip { margin-top: 14px; color: var(--vp-c-text-2); font-size: 14px; }
-.demo-selector h2 { font-size: clamp(32px, 3.3vw, 48px); font-weight: 720; line-height: 1.3; letter-spacing: -.04em; }
-.demo-scenes { margin-block: clamp(22px, 2.6vw, 42px) 24px; display: grid; grid-auto-rows: 1fr; position: relative; isolation: isolate; }
+.feature-demo {
+  display: grid;
+  grid-template-columns: minmax(292px, 1fr) minmax(0, 2fr);
+  gap: clamp(24px, 2.5vw, 42px) clamp(28px, 4vw, 84px);
+  align-items: center;
+  max-width: 1360px;
+  margin-inline: auto;
+}
+.showcase-title { grid-column: 1 / -1; }
+.demo-tip { color: var(--vp-c-text-2); font-size: 16px; }
+.demo-scenes { margin-block: 20px; display: grid; grid-auto-rows: 1fr; position: relative; isolation: isolate; }
 .demo-scenes::before {
   content: "";
   position: absolute;
@@ -529,13 +534,11 @@ function onCardUp(event) {
   @keyframes stream-in { from { opacity: .35; transform: scale(.96); } }
 }
 @media (max-width: 900px) {
-  .feature-demo { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .demo-selector { display: grid; grid-template-columns: 1fr auto; align-items: center; }
-  .demo-selector .eyebrow { grid-area: 1 / 1; margin: 0; }
-  .demo-more { grid-area: 1 / 2; font-size: 13px; }
-  .demo-selector h2 { grid-column: 1 / -1; font-size: clamp(20px, 5.7vw, 36px); margin-block: 14px 20px; }
-  .demo-selector br, .demo-tip, .demo-scene small, .demo-scene .scene-arrow { display: none; }
-  .demo-scenes { margin: 0; grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .feature-demo { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .demo-selector { display: grid; gap: 14px; }
+  .demo-more { grid-row: 1; justify-self: center; font-size: 13px; }
+  .demo-tip, .demo-scene small, .demo-scene .scene-arrow { display: none; }
+  .demo-scenes { margin: 0; grid-template-columns: repeat(3,minmax(0,1fr)); }
   .demo-scenes::before { width: calc(100% / 3); height: 100%; transform: translateX(calc(var(--step) * 100%)); border-radius: 12px; }
   .demo-scene { padding: 12px 0; justify-content: center; gap: 6px; font-size: 14px; }
   .demo-scenes .demo-scene .scene-icon { width: 18px; height: 18px; color: inherit; background: none; box-shadow: none; }
