@@ -139,9 +139,9 @@ test('scroll entrances wait for visibility, stagger without flashing and cancel 
   assert.ok(leaving.active[0].cancelled)
 })
 
-test('prototype palette and scroll entrances cover the page beyond the facts row', () => {
+test('shared theme and scroll entrances cover the page beyond the facts row', () => {
   const css = read('docs/.vitepress/theme/style.css')
-  for (const token of ['--vp-c-bg: #f5f2ea', '--vp-c-bg: #070c16', '--vp-c-brand-1: #087a9e', '--vp-c-brand-1: #5cd6ff', '--button-primary-bg: #f5f2ea', '--button-radius: 999px']) assert.ok(css.includes(token), token)
+  for (const token of ['--vp-c-bg: #f5f7fa', '--vp-c-bg: #101217', '--vp-c-brand-1: #006f9e', '--vp-c-brand-1: #62ccff', '--button-primary-bg: #51c9ff', '--button-radius: 999px']) assert.ok(css.includes(token), token)
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
   for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-demo-heading', 'match-capture', 'match-step-tabs', 'bottom-actions']) {
     assert.ok(home.match(/<[^>]+>/g).some(tag => tag.includes('data-reveal') && new RegExp('class="' + className + '(?: [^"]*)?"').test(tag)), className + ' has its own scroll entrance')
@@ -149,6 +149,17 @@ test('prototype palette and scroll entrances cover the page beyond the facts row
   const timeline = read('docs/.vitepress/theme/MatchSyncDemo.vue')
   assert.ok(timeline.includes('var(--vp-c-brand-1)'))
   assert.ok(!timeline.includes('#9881ff'))
+})
+
+test('navigation and plugin filters share selection colours and support opaque navigation', () => {
+  const dock = read('docs/.vitepress/theme/dock.css')
+  const css = read('docs/.vitepress/theme/style.css')
+  assert.match(dock, /\.dock-item\[aria-current="page"\][^}]+var\(--selected-surface\)/)
+  assert.match(css, /\.filters button\[aria-pressed=true\][^}]+var\(--selected-surface\)/)
+  assert.match(dock, /prefers-reduced-transparency: reduce[^}]+backdrop-filter: none/)
+  for (const selector of ['.home-plugin-card {', '.plugin-card, .plugin-info {']) {
+    assert.ok(css.split(selector)[1].split('}')[0].includes('var(--card-radius)'))
+  }
 })
 
 test('dark surfaces separate content from the page and software imagery stays at full opacity', () => {
