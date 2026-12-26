@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-26T11:33:20.559110+00:00",
+  "generated_at": "2026-12-26T12:00:46.598256+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -345,11 +345,11 @@
       "size": 363496,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5.1/bili_watchlater-1.5.1.zip"
     },
-    "bili_watchlater-1.5.2.zip": {
-      "fid": "f17569923728870",
-      "name": "bili_watchlater-1.5.2.zip",
-      "size": 366939,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5.2/bili_watchlater-1.5.2.zip"
+    "bili_watchlater-1.5.3.zip": {
+      "fid": "f17569923829694",
+      "name": "bili_watchlater-1.5.3.zip",
+      "size": 368859,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5.3/bili_watchlater-1.5.3.zip"
     },
     "bili_watchlater-1.5.zip": {
       "fid": "f17569922880122",
