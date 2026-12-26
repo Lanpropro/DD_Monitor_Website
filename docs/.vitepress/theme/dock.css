@@ -8,7 +8,7 @@
   --dock-ink: var(--vp-c-text-1);
   --dock-marker: var(--accent-dot);
   --dock-glow: #f4539166;
-  --dock-ring: #f99ac1;
+  --dock-ring: #a9d1ff;
 }
 .dark .VPNav .VPNavBar {
   --dock-bg: #0d192b;

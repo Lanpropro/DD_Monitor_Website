@@ -108,8 +108,8 @@ onUnmounted(() => {
 
 <style scoped>
 .gallery {
-  --blue-light: #54beff45;
-  --side-light: #ff8fbe50;
+  --blue-light: #58b7ff26;
+  --side-light: var(--blue-light);
   padding: clamp(50px, 6svh, 90px) 0 clamp(36px, 5vw, 94px);
   text-align: center;
   overflow: clip;
@@ -119,13 +119,12 @@ onUnmounted(() => {
 }
 .dark .gallery { --blue-light: #087cba59; --side-light: #6639d661; }
 .gallery h2 { font-size: clamp(34px, 3.25vw, 74px); line-height: 1.26; font-weight: 750; letter-spacing: -.045em; }
-.gallery h2 span {
-  color: var(--vp-c-brand-1);
-  background: linear-gradient(110deg, var(--vp-c-brand-1) 5%, var(--accent-ink) 88%);
+.gallery h2 span { color: var(--vp-c-brand-1); }
+.dark .gallery h2 span {
+  background: linear-gradient(110deg, #71daff, #84afff 60%, #c7b4ff);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.dark .gallery h2 span { background-image: linear-gradient(110deg, #71daff, #84afff 60%, #c7b4ff); }
 .gallery svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .gallery-tabs {
   display: inline-flex;

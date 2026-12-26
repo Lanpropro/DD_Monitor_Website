@@ -201,24 +201,36 @@ function luminance(hex) {
   return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
 }
 
-test('blue actions and pink accents stay readable on light surfaces', () => {
+test('the light theme limits pink to the navigation and release dots', () => {
+  const css = read('docs/.vitepress/theme/style.css')
+  const dock = read('docs/.vitepress/theme/dock.css')
+  const hero = read('docs/.vitepress/theme/opening.css')
+  const gallery = read('docs/.vitepress/theme/ScreenshotShowcase.vue')
+  assert.match(css, /--accent-dot: #f45391;/)
+  assert.match(dock, /--dock-marker: var\(--accent-dot\);/)
+  assert.match(hero, /\.release-badge i\s*\{[^}]*background: var\(--accent-dot\)/)
+  const styles = [css, dock, hero, gallery].join('\n')
+  assert.equal(styles.match(/var\(--accent-dot\)/g).length, 2)
+  assert.doesNotMatch(styles, /--accent-(ink|soft)|#ffdaeb|#ff8fbe|#ffe8f2|#f99ac1/)
+  assert.match(hero, /\.hero h1 span\s*\{[^}]*var\(--vp-c-brand-1\)/)
+  assert.match(gallery, /\.gallery h2 span\s*\{[^}]*var\(--vp-c-brand-1\)/)
+  assert.doesNotMatch(hero, /\[aria-controls="qq-feedback"\]/, 'feedback uses the standard secondary button')
+})
+
+test('blue actions and text stay readable on light surfaces', () => {
   const light = read('docs/.vitepress/theme/style.css').split('.dark {')[0]
   const token = name => light.match(new RegExp('--' + name + ': (#[a-f0-9]{6});'))[1]
-  assert.equal(token('accent-ink'), '#b72864')
+  assert.match(light, /--selected-text: var\(--vp-c-brand-1\)/)
   assert.equal(token('primary-text'), '#ffffff')
   for (const [ink, surface] of [
     ['vp-c-text-1', 'vp-c-bg'], ['vp-c-text-2', 'vp-c-bg'], ['vp-c-text-3', 'vp-c-bg'],
     ['vp-c-brand-1', 'vp-c-bg-alt'], ['primary-text', 'button-primary-bg'],
-    ['primary-text', 'button-primary-hover'], ['selected-text', 'selected-surface'],
-    ['accent-ink', 'accent-soft'], ['accent-ink', 'vp-c-bg']
+    ['primary-text', 'button-primary-hover'], ['vp-c-brand-1', 'selected-surface']
   ]) {
     const a = luminance(token(ink))
     const b = luminance(token(surface))
     assert.ok((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 4.5, ink + ' on ' + surface)
   }
-  const hero = read('docs/.vitepress/theme/opening.css')
-  assert.match(hero, /\.hero h1 span\s*\{[^}]*var\(--accent-ink\)/)
-  assert.match(hero, /:root:not\(\.dark\) \.hero \[aria-controls="qq-feedback"\]\s*\{[^}]*var\(--accent-soft\)/)
 })
 
 test('dark surfaces separate content from the page and software imagery stays at full opacity', () => {
