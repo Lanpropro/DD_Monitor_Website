@@ -34,10 +34,30 @@ test('the shared footer shows both filing links and the homepage can reach the Q
   }
 })
 
+test('one hero pairs an unobstructed download area with the fading recording wall', () => {
+  const css = read('docs/.vitepress/theme/opening.css')
+  const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
+  const release = JSON.parse(read('docs/data/software-release.json'))
+  const intro = home.slice(home.indexOf('id="home-intro"'), home.indexOf('id="layouts"'))
+  assert.equal((home.match(/class="splash"/g) || []).length, 1)
+  assert.ok(intro.includes('class="splash"') && intro.includes('id="hero-title"'))
+  assert.ok(intro.includes('href="' + (release.mirror || release.download) + '"'))
+  assert.ok(!home.includes('href="#qq-feedback"'))
+  for (const target of ['layouts', 'viewing', 'plugins']) {
+    assert.ok(intro.includes('href="#' + target + '"') && home.includes('id="' + target + '"'))
+  }
+  assert.ok(!intro.includes('href="#recordings"'))
+  assert.match(css, /\.hero-body\s*\{[^}]*grid-area: 1 \/ 1/)
+  assert.match(css, /\.hero \.splash\s*\{[^}]*grid-area: 1 \/ 2;[^}]*mask-image: linear-gradient\(to right, transparent,[^)]+#000 /)
+  const mobile = css.split('@media (max-width: 840px)')[1]
+  assert.match(mobile, /\.hero \.splash\s*\{[^}]*grid-area: 1 \/ 1;[^}]*mask-image: linear-gradient\(to bottom,[^)]+transparent\)/)
+  assert.match(mobile, /\.hero-body\s*\{[^}]*grid-area: 2 \/ 1/)
+})
+
 test('homepage uses the approved product name and viewing copy', () => {
   const source = read('docs/.vitepress/theme/HomePage.vue')
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  for (const text of ['DD_Monitor_CE', '横屏、竖屏，按你的方式观看。', '准备好你的下一场观看']) {
+  for (const text of ['DD 监控室 <span>CE</span>', '横屏、竖屏，按你的方式观看。', '准备好你的下一场观看']) {
     assert.ok(source.includes(text))
     assert.ok(home.includes(text))
   }
@@ -296,7 +316,7 @@ test('Dock navigation renders all destinations and exactly one current page on e
   }
 })
 
-test('opening screen shows the recorded tiles in the placeholder wall before any page content', () => {
+test('homepage keeps all recordings available in the draggable wall', () => {
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
   const wall = home.match(/<section class="splash"[^>]*>/)
   const wallContent = home.match(/<section class="splash"[\s\S]*?<\/section>/)?.[0]
@@ -313,12 +333,11 @@ test('opening screen shows the recorded tiles in the placeholder wall before any
   }
   assert.equal((wallContent.match(/data-source="[^\"]*\/wall\/\d{2}\.webp"/g) || []).length, 224, 'only the supplied recordings replace placeholders')
   assert.ok(home.includes('拖动查看'), 'the opening screen must say it can be dragged')
-  assert.ok(home.indexOf('class="splash"') < home.indexOf('class="showcase"'), 'the wall comes before the page content')
 })
 
-test('the full-screen wall leaves vertical touch gestures to page scrolling', () => {
+test('the hero wall leaves vertical touch gestures to page scrolling', () => {
   const splash = read('docs/.vitepress/theme/SplashWall.vue')
-  // touch-action:none 会让手机停在开屏墙，而顶栏此时是隐藏的，等于没有导航入口。
+  // 手机应能纵向滑过画面墙。
   assert.match(splash, /touch-action:\s*pan-y/, 'vertical swipes must scroll the page')
   assert.ok(!/touch-action:\s*none/.test(splash), 'the wall must not swallow touch scrolling')
   // 触摸拖动要等横向位移超过阈值才接管，否则纵向手势会被拖墙抢走。
@@ -326,19 +345,11 @@ test('the full-screen wall leaves vertical touch gestures to page scrolling', ()
   assert.match(splash, /dx\s*<\s*dy/, 'a mostly vertical gesture must not become a wall drag')
 })
 
-test('the wall hint uses the site palette without an icon and remains safe with reduced motion', () => {
+test('the drag hint does not intercept the pointer, and only the grid moves', () => {
   const source = read('docs/.vitepress/theme/SplashWall.vue')
-  const hint = source.match(/\.splash-hint \{([^}]+)\}/)[1]
-  assert.ok(hint.includes('border-radius: 18px'))
-  assert.ok(hint.includes('pointer-events: none'), 'the hint must not block wall dragging or scrolling')
-  assert.ok(hint.includes('max-width: calc(100% - 32px)'))
-  assert.ok(!source.includes('hint-envelope'))
-  assert.ok(hint.includes('background: var(--vp-c-bg-soft)'))
-  assert.ok(hint.includes('border: 1px solid var(--vp-c-divider)'))
-  assert.ok(hint.includes('color: var(--vp-c-text-1)'))
-  assert.ok(source.includes('class="hint-copy"'))
-  assert.ok(source.includes('拖动查看')); assert.ok(source.includes('向下滚动进入主页'))
-  assert.ok(source.includes('.splash-hint, .hint-copy { animation: none; }'))
+  assert.match(source, /\.splash-hint \{[^}]*pointer-events: none/)
+  assert.doesNotMatch(source, /\.splash-wall \{[^}]*mask-image:/)
+  assert.ok(source.includes('拖动查看直播墙'))
 })
 
 test('idle drift keeps the original compact orbit speed and amplitude', () => {
@@ -1112,7 +1123,7 @@ test('platform previews preserve unconfirmed identities and load screenshots ins
 })
 
 
-function mountBackToIntro({ reduced = false, hasAnchor = true } = {}) {
+function mountBackToIntro({ reduced = false, hasAnchor = true, anchorTop = 1000 } = {}) {
   let mount, unmount, focused = false
   const listeners = new Map(), frames = new Map(), calls = []
   const win = { scrollY: 2500, innerHeight: 1000, matchMedia: () => ({ matches: reduced }), scrollTo: value => calls.push(value),
@@ -1120,23 +1131,26 @@ function mountBackToIntro({ reduced = false, hasAnchor = true } = {}) {
   const script = read('docs/.vitepress/theme/BackToIntro.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
   const state = runInNewContext(script + '\n;({ visible, introTop, update, returnToIntro })', {
     ref: value => ({ value }), onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn }, window: win,
-    document: { documentElement: {}, getElementById: id => id === 'home-intro' ? hasAnchor && { getBoundingClientRect: () => ({ top: 1000 - win.scrollY }) } : { focus(options) { focused = options.preventScroll } } },
+    document: { documentElement: {}, getElementById: id => id === 'home-intro' ? hasAnchor && { getBoundingClientRect: () => ({ top: anchorTop - win.scrollY }) } : { focus(options) { focused = options.preventScroll } } },
     getComputedStyle: () => ({ getPropertyValue: () => '64px' }), requestAnimationFrame: fn => { frames.set(1, fn); return 1 }, cancelAnimationFrame: id => frames.delete(id)
   })
   mount()
   return { state, win, calls, listeners, frames, unmount, get focused() { return focused } }
 }
 
-test('return button lands at the introduction with the wall behind it, never at scroll zero', () => {
+test('return button aligns the introduction below the navigation', () => {
   for (const reduced of [false,true]) {
     const page = mountBackToIntro({ reduced }), s = page.state
-    assert.equal(s.visible.value, true); assert.equal(s.introTop(), 720)
-    s.returnToIntro(); assert.equal(page.calls[0].top, 720)
+    assert.equal(s.visible.value, true); assert.equal(s.introTop(), 936)
+    s.returnToIntro(); assert.equal(page.calls[0].top, 936)
     assert.equal(page.calls[0].behavior, reduced ? 'instant' : 'smooth'); assert.ok(page.focused)
-    assert.ok(page.calls[0].top > 140, 'the navigation remains revealed beyond the splash threshold')
-    page.win.scrollY = 720; s.update(); assert.equal(s.visible.value, false)
+    page.win.scrollY = 936; s.update(); assert.equal(s.visible.value, false)
     page.listeners.get('scroll')(); page.unmount(); assert.equal(page.frames.size, 0); assert.equal(page.listeners.size, 0)
   }
+  const firstScreen = mountBackToIntro({ anchorTop: 0 })
+  firstScreen.state.returnToIntro()
+  assert.equal(firstScreen.calls[0].top, 0)
+  firstScreen.unmount()
   const missing = mountBackToIntro({ hasAnchor: false }); missing.state.returnToIntro(); assert.equal(missing.calls.length, 0); assert.equal(missing.state.visible.value, false); missing.unmount()
 })
 
@@ -1257,10 +1271,25 @@ function mountWallImages({ supported = true } = {}) {
     observe(tile) { this.targets.push(tile) }
     disconnect() { this.closed = true }
   }
-  const state = runInNewContext(script + '\n;({ section, imageTiles, imageSource, imageSourceSet, FIRST_IMAGES, requestedImages, fullImages, requestImage, loadNearby, observeImages, setTiles:tiles => { tileNodes = tiles } })',context)
+  const state = runInNewContext(script + '\n;({ section, imageTiles, imageSource, imageSourceSet, FIRST_IMAGES, requestedImages, fullImages, requestImage, loadNearby, observeImages, wall, offset, period, centerShift, applyTransform, setTiles:tiles => { tileNodes = tiles } })',context)
   state.section.value = {}
   return { state, observers }
 }
+
+test('the repeated grid wraps the combined drag and centering offset on both axes', () => {
+  const { state } = mountWallImages()
+  state.wall.value = { style: {} }
+  Object.assign(state.period, { x: 1400, y: 880 })
+  Object.assign(state.centerShift, { x: 100, y: 55 })
+  Object.assign(state.offset, { x: 690, y: 430 })
+  state.applyTransform()
+  const atEdge = state.wall.value.style.transform
+  assert.ok(atEdge.includes('-610.0px') && atEdge.includes('-395.0px'), atEdge)
+  state.offset.x -= 3 * state.period.x
+  state.offset.y += 2 * state.period.y
+  state.applyTransform()
+  assert.equal(state.wall.value.style.transform, atEdge)
+})
 
 test('first-view wall images start from HTML with responsive clear sources instead of a blurry sprite', () => {
   const home = readFileSync(resolve(dist,'index.html'),'utf8')
@@ -1270,7 +1299,7 @@ test('first-view wall images start from HTML with responsive clear sources inste
   assert.equal((wall.match(/<img[^>]*\ssrcset=/g) || []).length,100)
   assert.equal((wall.match(/fetchpriority="high"/g) || []).length,36)
   assert.ok(wall.includes(`${base}wall/thumbs/01.webp 640w, ${base}wall/01.webp 1280w`))
-  assert.ok(wall.includes('sizes="(max-width: 700px) 304px, (max-width: 730px) 170px, 24vw"'))
+  assert.ok(wall.includes('sizes="(max-width: 840px) max(152px, 44vw), max(19vw, 23svh)"'))
   assert.ok(!wall.includes('wall/preview.webp'))
   const source = read('docs/.vitepress/theme/SplashWall.vue')
   const imageStyle = source.split('.splash-tile img {')[1].split('}')[0]

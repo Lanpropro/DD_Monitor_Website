@@ -8,6 +8,7 @@ import ThemeLayout from './ThemeLayout.vue'
 import FeatureDemo from './FeatureDemo.vue'
 import './style.css'
 import './dock.css'
+import './opening.css'
 
 export default {
   extends: DefaultTheme,

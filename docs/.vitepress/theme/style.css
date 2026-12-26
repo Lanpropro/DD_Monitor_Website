@@ -46,22 +46,15 @@
 body { min-width: 0; }
 /* Product showcase: readable without JavaScript or motion. */
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --button-radius: 999px; --button-surface: var(--vp-c-bg-soft); --button-surface-hover: var(--control-hover); }
-/* 开屏墙固定在视口底层，正文从第一屏下方开始滚上来。 */
-.showcase { position: relative; z-index: 1; margin-top: 100vh; margin-top: 100dvh; max-width: 1440px; margin-inline: auto; padding: 0 64px; background: var(--vp-c-bg); }
-/* 页脚同样压在开屏画面墙之上，滚动到页尾时不会被墙盖住。 */
+.home-content { max-width: 1440px; margin-inline: auto; padding: 48px 64px 0; }
+#layouts, #viewing { scroll-margin-top: var(--vp-nav-height); }
 .VPFooter { position: relative; z-index: 1; }
 .VPFooter .footer-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 16px; }
 .VPFooter .footer-contact a { display: inline-flex; align-items: center; gap: 4px; color: var(--vp-c-brand-1); white-space: nowrap; }
 .VPFooter .footer-contact > span { white-space: nowrap; }
 #qq-feedback:focus { outline: 2px solid var(--vp-c-brand-1); outline-offset: 4px; border-radius: 4px; }
-.hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 42px 64px; align-items: end; padding: 74px 0 48px; }
 .eyebrow { color: var(--vp-c-brand-1); font-size: 13px; font-weight: 600; letter-spacing: .08em; margin: 0 0 22px; }
 .eyebrow span { color: var(--vp-c-text-2); margin: 0 8px; }
-.hero h1 { font-size: clamp(42px, 5.4vw, 76px); line-height: 1.2; font-weight: 750; letter-spacing: -.04em; margin: 0; }
-.hero h1 span { color: var(--vp-c-brand-1); }
-.hero-intro { padding-bottom: 5px; }
-.release-badge { display: inline-flex; align-items: center; gap: 22px; color: var(--vp-c-brand-1); font-size: 13px; padding: 5px 10px; border: 1px solid var(--vp-c-divider); border-radius: 999px; background: var(--vp-c-brand-soft); margin-bottom: 18px; }
-.hero-description { font-size: 18px; line-height: 1.85; color: var(--vp-c-text-2); max-width: 400px; margin: 0 0 26px; }
 .hero-actions, .card-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 .action { display: inline-flex; justify-content: center; align-items: center; gap: 12px; padding: 12px 20px; border-radius: var(--button-radius); font-size: 15px; font-weight: 600; text-decoration: none !important; line-height: 1.5; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
 .action:active { transform: scale(.97); }
@@ -72,7 +65,6 @@ body { min-width: 0; }
 .action:has(> span[aria-hidden=true]) { padding: 7px 7px 7px 18px; }
 .secondary { border: 1px solid var(--vp-c-divider); background: var(--button-surface); color: var(--vp-c-text-1) !important; }
 .secondary:hover { border-color: var(--vp-c-brand-1); }
-.hero-note { font-size: 13px; line-height: 1.7; color: var(--vp-c-text-2); margin: 18px 0 0; }
 .hero-product { border: 1px solid var(--vp-c-divider); border-radius: var(--card-radius); overflow: hidden; box-shadow: 0 22px 50px #0003; background: var(--vp-c-bg); }
 .window-label { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; }
 .window-mode { margin-left: auto; color: var(--vp-c-text-2); }
@@ -187,18 +179,11 @@ input:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outl
 .vp-doc img { border-radius: 6px; }
 @media (min-width: 960px) { .VPDoc:not(.has-sidebar) .content-container { max-width: 1000px !important; } }
 @media (max-width: 1100px) {
-  .showcase { padding: 0 32px; }
-  .hero { column-gap: 32px; }
-  .hero h1 { font-size: 56px; }
-  .hero-description { font-size: 16px; }
+  .home-content { padding: 32px 32px; }
 }
 @media (max-width: 700px) {
   .VPFooter .footer-contact { padding-inline: clamp(0px, 50vw - 164px, 46px); }
-  .showcase { padding: 0 22px; }
-  .hero { grid-template-columns: 1fr; gap: 26px; padding: 40px 0 20px; }
-  .hero h1 { font-size: clamp(32px, 8.8vw, 52px); }
-  .hero-intro { padding: 0; }
-  .hero-description { margin-bottom: 20px; }
+  .home-content { padding: 32px 22px; }
   .window-mode, .tab-number { display: none; }
   .window-label { padding: 8px 10px; font-size: 12px; }
   .product-caption { flex-direction: column; gap: 3px; padding: 10px; font-size: 12px; }
