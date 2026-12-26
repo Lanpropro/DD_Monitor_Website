@@ -42,7 +42,6 @@
   --selected-text: #9fe3ff;
   --card-shadow: 0 8px 28px #0002;
 }
-.VPNavBarTitle .logo { width: 28px; height: 28px; }
 body { min-width: 0; }
 /* Product showcase: readable without JavaScript or motion. */
 :root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --button-radius: 999px; --button-surface: var(--vp-c-bg-soft); --button-surface-hover: var(--control-hover); }

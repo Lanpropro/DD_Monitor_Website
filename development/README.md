@@ -22,7 +22,7 @@
 | 内容 | 位置 | 说明 |
 | --- | --- | --- |
 | 公开页面 | `docs/*.md`、`docs/plugins/*.md` | 会被 VitePress 构建；面向用户 |
-| 主题与组件 | `docs/.vitepress/theme/` | 首页、插件卡片、预览与交互。首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，三图画廊与原比例放大在 `ScreenshotShowcase.vue`，主题变量与导航分别在 `style.css`、`dock.css` |
+| 主题与组件 | `docs/.vitepress/theme/` | 首页、插件卡片、预览与交互。首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，三图画廊与原比例放大在 `ScreenshotShowcase.vue`，主题变量在 `style.css`。顶栏入口与当前页由 `DockNav.vue` 管理，首屏渐变和窄屏双行布局在 `dock.css` |
 | 构建数据 | `docs/data/software-release.json`、`docs/data/plugins.json` | 来自已发布 Release，由同步工具生成 |
 | 镜像清单 | `docs/data/ctfile-mirrors.json` | 人工维护的已验证城通镜像资产名；修改后需同步、构建和测试 |
 | 站点静态资源 | `docs/public/` | 截图、视频、平台图标与素材说明 |

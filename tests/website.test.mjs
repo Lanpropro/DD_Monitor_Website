@@ -173,12 +173,21 @@ test('shared theme and scroll entrances cover the page beyond the facts row', ()
   assert.ok(!timeline.includes('#9881ff'))
 })
 
-test('navigation and plugin filters share selection colours and support opaque navigation', () => {
+test('the header fades into the desktop hero only at the top and respects reduced transparency', () => {
   const dock = read('docs/.vitepress/theme/dock.css')
+  assert.match(dock, /\.VPNavBar::before\s*\{[^}]*background: #0d192b;[^}]*pointer-events: none/)
+  assert.match(dock, /@media \(min-width: 960px\) and \(not \(prefers-reduced-transparency: reduce\)\)\s*\{\s*\.Layout:has\(#home-intro\) \.VPNavBar\.top::before\s*\{[^}]*linear-gradient/)
+  assert.match(dock, /\.dock-item\[aria-current="page"\][^}]+var\(--dock-accent\)/)
+  assert.match(dock, /\.dock-item\[data-download\]\s*\{[^}]*order: 1;/)
+  const mobile = dock.split('@media (max-width: 959px)')[1]
+  assert.match(mobile, /\.dock-nav\s*\{[^}]*display: flex/)
+  assert.match(mobile, /\.dock-item\[data-download\]\s*\{[^}]*order: 0;/)
+  assert.doesNotMatch(dock, /\.dock-label[^}]*display: none/)
+})
+
+test('plugin filters and cards use shared theme colours and radii', () => {
   const css = read('docs/.vitepress/theme/style.css')
-  assert.match(dock, /\.dock-item\[aria-current="page"\][^}]+var\(--selected-surface\)/)
   assert.match(css, /\.filters button\[aria-pressed=true\][^}]+var\(--selected-surface\)/)
-  assert.match(dock, /prefers-reduced-transparency: reduce[^}]+backdrop-filter: none/)
   for (const selector of ['.home-plugin-card {', '.plugin-card, .plugin-info {']) {
     assert.ok(css.split(selector)[1].split('}')[0].includes('var(--card-radius)'))
   }
@@ -305,9 +314,13 @@ test('Dock navigation renders all destinations and exactly one current page on e
     assert.ok(dock, `missing Dock: ${route}`)
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0]
     assert.ok(header?.includes(dock), `Dock must be inside the top header: ${route}`)
-    assert.equal((dock.match(/class="dock-label"/g) || []).length, 5, `every icon needs a readable label: ${route}`)
-    assert.equal((dock.match(/aria-hidden="true"/g) || []).length, 5, `decorative icons must not repeat link names: ${route}`)
-    // Narrow screens hide the labels, so each link carries the name itself.
+    assert.equal((dock.match(/class="dock-label"/g) || []).length, 5, 'all destinations have text labels')
+    assert.equal((dock.match(/<svg\b/g) || []).length, 1, 'only the download action keeps an icon')
+    const downloads = (dock.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || []).filter(link => link.includes('data-download'))
+    assert.equal(downloads.length, 1, route)
+    assert.ok(downloads[0].includes('href="' + base + 'download"'), route)
+    assert.match(downloads[0], /<svg\b[^>]*aria-hidden="true"[\s\S]*?<span class="dock-label">下载<\/span>/)
+    for (const control of ['VPNavBarSearch', 'VPNavBarAppearance', 'VPNavBarSocialLinks']) assert.ok(header.includes(control), control)
     const links = dock.match(/<a\b[^>]*class="dock-item"[^>]*>/g) || []
     assert.equal(links.length, 5, `every destination needs its own link: ${route}`)
     for (const link of links) assert.match(link, /aria-label="[^"]+"/, `dock link needs an accessible name: ${route}`)

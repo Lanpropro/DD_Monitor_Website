@@ -1,65 +1,129 @@
-/* 导航、搜索与外观开关共用一层磨砂背景。 */
+/* 仅首页首屏在直播墙上叠加渐变。滚动和文档页面使用相同的深色底。 */
+:root { --vp-nav-height: 66px; }
 .VPNav .VPNavBar {
-  --vp-nav-bg-color: color-mix(in srgb, var(--vp-c-bg) 74%, transparent);
-  background: var(--vp-nav-bg-color);
-  backdrop-filter: saturate(145%) blur(22px);
+  --vp-nav-bg-color: transparent;
+  --dock-accent: #65dcff;
+  --dock-ink: #ebf3ff;
 }
-.VPNav .VPNavBar .divider-line { background: var(--vp-c-divider); }
-.VPNavBar .DocSearch-Button { border-radius: 20px; }
-/* The capsule belongs to the header; page content keeps its full width. */
-.dock-nav {
+.VPNavBar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #0d192b;
+  pointer-events: none;
+}
+@media (min-width: 960px) and (not (prefers-reduced-transparency: reduce)) {
+  .Layout:has(#home-intro) .VPNavBar.top::before {
+    height: 146px;
+    background: linear-gradient(#061327eb, #091831ba 38%, #0b1a3100);
+  }
+}
+.VPNav .VPNavBar .divider, .VPNav .appearance + .social-links::before { display: none; }
+.VPNav .VPNavBarTitle .title { color: white; border: 0; }
+.VPNav .VPNavBarTitle .logo { width: 30px; height: 30px; margin-right: 10px; }
+.VPNav .VPNavBar .content-body { gap: 4px; }
+.VPNav .VPNavBar :is(a, button):focus-visible { outline: 2px solid var(--dock-accent); outline-offset: 2px; }
+@media (min-width: 960px) {
+  /* 详情页的侧栏从导航下方开始，站名和链接不随侧栏移动。 */
+  .VPNav .VPNavBar .wrapper > .container { max-width: min(1520px, 89vw); }
+  .VPNav .VPNavBar.has-sidebar .container > .title { position: static; padding: 0; width: auto; }
+  .VPNav .VPNavBar.has-sidebar .container > .content { padding: 0; }
+  .dock-item:first-child { margin-left: clamp(28px, 4.1vw, 76px); }
+}
+
+/* 让下载链接排到工具按钮右侧。窄屏下五个入口一起回到第二行。 */
+.dock-nav { display: contents; }
+.dock-item {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
-  gap: 6px;
-  padding: 4px;
-  margin: 0 auto 0 24px;
-  border-radius: 28px;
-  background: color-mix(in srgb, var(--vp-c-bg-elv) 68%, transparent);
-  box-shadow: inset 0 0 0 1px var(--vp-c-divider);
-  pointer-events: auto;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  justify-content: center;
+  position: relative;
+  min-height: 42px;
+  padding-inline: 8px;
+  margin-inline: clamp(6px, 1vw, 16px);
+  color: var(--dock-ink);
+  font-size: 15px;
+  font-weight: 500;
+  touch-action: manipulation;
 }
-.dock-nav::-webkit-scrollbar { display: none; }
-.dock-item { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 22px; color: var(--vp-c-text-2); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease; }
-.dock-icon { display: grid; place-items: center; transition: transform 160ms var(--ease-out); }
-.dock-icon svg { width: 19px; height: 19px; }
-.dock-label { font-size: 14px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
-.dock-item[aria-current="page"] { color: var(--selected-text); background: var(--selected-surface); }
-.dock-item:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-.dock-item:active .dock-icon { transform: scale(.97); }
-.VPNavBarSearch { flex-grow: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .dock-item:hover { color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
-  .dock-item:hover .dock-icon { transform: translateY(-1px); }
-  .dock-item:active .dock-icon { transform: scale(.97); }
+.dock-item[aria-current="page"] { color: var(--dock-accent); font-weight: 700; }
+.dock-item:not([data-download])[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px #44e5ffa6;
 }
-/* Keep every destination visible on a second header row when space is tight. */
-@media (max-width: 1199px) {
-  :root { --vp-nav-height: 128px; }
-  .VPNavBar > .wrapper > .container, .VPNavBar .content-body, .VPNavBarTitle .title,
-  .VPNavBar .VPNavBarHamburger, .VPNavBar.has-sidebar .title { height: 64px; }
-  .dock-nav { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100vw - 24px); }
-  .VPNavBarSearch { flex-grow: 1; }
+.dock-item[data-download] {
+  order: 1;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 0 0 16px;
+  padding-inline: 18px;
+  border-radius: 9px;
+  background: #69d9ff;
+  color: #06263d;
+  font-size: 14px;
+  font-weight: 650;
 }
-/* Narrower than a tablet the five labels no longer fit; icons keep every destination visible. */
-@media (max-width: 520px) {
-  .dock-item { padding: 0 13px; }
-  .dock-label { display: none; }
+.dock-item[data-download][aria-current="page"] { box-shadow: 0 0 0 2px white; }
+
+/* 直接显示搜索、外观和 GitHub，隐藏只包含这些操作的折叠菜单。 */
+.VPNav .VPNavBar .VPNavBarExtra, .VPNav .VPNavBar .VPNavBarHamburger { display: none; }
+.VPNav .VPNavBar :is(.VPNavBarAppearance, .VPNavBarSocialLinks) { display: flex; align-items: center; margin: 0; }
+.VPNav .VPNavBarSearch { flex-grow: 0; margin-left: auto; padding-left: 0; }
+.VPNav .VPNavBar :is(.DocSearch-Button, .VPSwitchAppearance) {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.VPNav .DocSearch-Button :is(.DocSearch-Button-Placeholder, .DocSearch-Button-Keys) { display: none; }
+.VPNav .DocSearch-Button .DocSearch-Search-Icon { top: 0; margin: 0; width: 19px; height: 19px; }
+.VPNav .VPNavBar .VPSwitchAppearance :is(.check, .icon) {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.VPNav .VPNavBar .VPSwitchAppearance .icon > span { grid-area: 1 / 1; position: static; width: 20px; height: 20px; }
+.VPNav .VPNavBar :is(.VPSocialLink, .DocSearch-Search-Icon, .VPSwitchAppearance .icon > span) { color: var(--dock-ink); }
+@media (hover: hover) {
+  .dock-item:hover, .VPNav .VPNavBar :is(.VPSocialLink:hover, .DocSearch-Button:hover .DocSearch-Search-Icon, .VPSwitchAppearance:hover .icon > span) { color: var(--dock-accent); }
+  .dock-item[data-download]:hover { background: #9deaff; color: #06263d; }
+}
+@media (max-width: 959px) {
+  :root { --vp-nav-height: 104px; }
+  .VPNav .VPNavBar > .wrapper { padding-inline: clamp(10px, 3.5vw, 24px); }
+  .VPNav .VPNavBar :is(.wrapper > .container, .title, .content-body) { height: 56px; }
+  .VPNav .VPNavBar .content-body { position: static; gap: 3px; }
+  .VPNav .VPNavBarTitle .logo { width: 26px; height: 26px; margin-right: 6px; }
+  .dock-nav {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: min(95vw, 480px);
+    height: 48px;
+  }
+  .VPNav .dock-nav .dock-item { margin: 0; font-size: 14px; }
+  .dock-item:not([data-download])[aria-current="page"]::before, .dock-item svg { display: none; }
+  .dock-item[data-download] { order: 0; padding-inline: 13px; border-radius: 7px; }
 }
 @media (max-width: 400px) {
-  .dock-nav { gap: 2px; padding: 4px; }
-  .dock-item { padding: 0 9px; gap: 3px; }
-  .dock-icon svg { width: 17px; height: 17px; }
-  .dock-label { font-size: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dock-icon { transition: none; }
-  .dock-nav .dock-item .dock-icon { transform: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .VPNav .VPNavBar, .dock-nav { --vp-nav-bg-color: var(--vp-c-bg-elv); background: var(--vp-nav-bg-color); backdrop-filter: none; }
+  .VPNav .VPNavBarTitle .title { font-size: 14px; }
 }
 @media print { .dock-nav { display: none; } }
