@@ -89,7 +89,7 @@ body { min-width: 0; }
   .Layout:has(.VPLocalNav.empty.fixed) .back-to-intro { display: none; }
 }
 .home-bottom p { color: var(--vp-c-text-2); font-size: 16px; line-height: 1.85; }
-.home-plugins { padding-top: clamp(42px, 4.1vw, 86px); border-top: 1px solid var(--vp-c-divider); scroll-margin-top: calc(var(--vp-nav-height) + 16px); }
+.home-plugins { padding-top: clamp(42px, 4.1vw, 86px); padding-bottom: 44px; border-top: 1px solid var(--vp-c-divider); scroll-margin-top: calc(var(--vp-nav-height) + 16px); }
 @media (prefers-reduced-motion: no-preference) {
   .hero-actions :is(svg, span[aria-hidden]) { transition: transform 220ms var(--ease-out); }
   .hero-actions .primary:hover svg, .hero-actions button:hover span { transform: translateY(3px); }
@@ -112,7 +112,7 @@ input:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outl
 .result-count { color: var(--vp-c-text-2); font-size: 14px; }
 .plugin-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 20px; }
 /* 插件目录页脱离文档三栏布局：卡片太窄时图标、版本和下载按钮都会挤在一起。 */
-.catalog-page { max-width: 1180px; margin: 0 auto; padding: 72px 32px 96px; }
+.catalog-page { max-width: 1180px; margin: 0 auto; padding: 72px 32px 44px; }
 .catalog-page-head { margin-bottom: 28px; }
 .catalog-page-head h1 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1.3; font-weight: 700; letter-spacing: -.03em; margin: 0 0 16px; }
 .catalog-page-lead { color: var(--vp-c-text-2); font-size: 17px; line-height: 1.85; max-width: 720px; margin: 0; }
@@ -133,7 +133,7 @@ input:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outl
   .catalog-page .plugin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .catalog-page { padding: 40px 22px 64px; }
+  .catalog-page { padding: 40px 22px; }
   .catalog-page .plugin-grid { grid-template-columns: 1fr; }
   .catalog-page .plugin-card { padding: 22px; }
 }

@@ -22,6 +22,13 @@ test('home and plugin catalog share a static submission entry without accounts o
   assert.doesNotMatch(component, /<form|<input|fetch\(|localStorage|sessionStorage|Authorization|oauth|审核状态|拒绝原因/i)
 })
 
+test('the submission card stays compact on wide screens without shrinking its tap targets', () => {
+  const css = read('docs/.vitepress/theme/PluginSubmission.vue').split('<style scoped>')[1]
+  assert.match(css, /\.plugin-submission\s*\{[^}]*max-width: 880px/)
+  assert.doesNotMatch(css, /\dvw\b/)
+  assert.match(css, /\.submission-actions a\s*\{[^}]*min-height: 44px/)
+})
+
 test('the submission star enters, responds to hover and keeps its static shape with reduced motion', () => {
   const component = read('docs/.vitepress/theme/PluginSubmission.vue')
   const [base, motion] = component.split('@media (prefers-reduced-motion: no-preference)')
