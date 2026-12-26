@@ -108,20 +108,20 @@ onUnmounted(() => {
 
 <style scoped>
 .gallery {
-  --blue-light: #36bdff30;
-  --purple-light: #8264ef2b;
+  --blue-light: #54beff45;
+  --side-light: #ff8fbe50;
   padding: clamp(50px, 6svh, 90px) 0 clamp(36px, 5vw, 94px);
   text-align: center;
   overflow: clip;
   background:
     radial-gradient(ellipse at 28% 49%, var(--blue-light), transparent 47%),
-    radial-gradient(ellipse at 72% 48%, var(--purple-light), transparent 46%);
+    radial-gradient(ellipse at 72% 48%, var(--side-light), transparent 46%);
 }
-.dark .gallery { --blue-light: #087cba59; --purple-light: #6639d661; }
+.dark .gallery { --blue-light: #087cba59; --side-light: #6639d661; }
 .gallery h2 { font-size: clamp(34px, 3.25vw, 74px); line-height: 1.26; font-weight: 750; letter-spacing: -.045em; }
 .gallery h2 span {
   color: var(--vp-c-brand-1);
-  background: linear-gradient(110deg, var(--vp-c-brand-1), #7160db);
+  background: linear-gradient(110deg, var(--vp-c-brand-1) 5%, var(--accent-ink) 88%);
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }

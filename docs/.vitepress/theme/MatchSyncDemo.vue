@@ -80,7 +80,7 @@ onUnmounted(() => {
 .match-step-tabs > div > span { font-size:10px; color:var(--vp-c-brand-1); }
 .match-step-tabs > div.is-active { border-color:var(--vp-c-brand-1); background:var(--vp-c-brand-soft); color:var(--vp-c-text-1); }
 @media (max-width:800px) { .match-workspace { grid-template-columns:1fr; gap:18px; } .match-leader { display:none; } .match-step-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .match-settings { padding:16px; border:1px solid var(--vp-c-divider); border-radius:10px; } }
- .match-spotlight > span { position:absolute; top:3px; left:3px; padding:3px 5px; border-radius:4px; background:#101827ed; color:var(--vp-c-brand-1); font-size:clamp(6px,.75vw,10px); }
+ .match-spotlight > span { position:absolute; top:3px; left:3px; padding:3px 5px; border-radius:4px; background:#101827ed; color:#62ccff; font-size:clamp(6px,.75vw,10px); }
 .match-step-tabs strong { font-size:inherit; font-weight:500; }
 .match-step-tabs small { display:block; margin-top:6px; font-size:11px; line-height:1.8; }
 .match-step-tabs i { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--vp-c-brand-1); transform-origin:left; }

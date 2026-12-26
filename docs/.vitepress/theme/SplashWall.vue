@@ -350,12 +350,13 @@ onUnmounted(() => {
   margin: 0;
   padding: 5px 14px;
   border-radius: 18px;
-  background: #0a142dbc;
-  color: white;
+  background: #fffffff2;
+  color: var(--vp-c-text-1);
   font-size: 13px;
   letter-spacing: .06em;
   pointer-events: none;
 }
+.dark .splash-hint { background: #0a142dbc; color: white; }
 @media (max-width: 840px) {
   .splash-wall { width: max(1240px, 356vw); grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .splash-hint { top: 14px; bottom: auto; right: 14px; font-size: 12px; }

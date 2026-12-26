@@ -163,7 +163,7 @@ test('scroll entrances wait for visibility, stagger without flashing and cancel 
 
 test('shared theme and scroll entrances cover the page beyond the facts row', () => {
   const css = read('docs/.vitepress/theme/style.css')
-  for (const token of ['--vp-c-bg: #f5f7fa', '--vp-c-bg: #101217', '--vp-c-brand-1: #006f9e', '--vp-c-brand-1: #62ccff', '--button-primary-bg: #51c9ff', '--button-radius: 999px']) assert.ok(css.includes(token), token)
+  for (const token of ['--vp-c-bg: #f8fbff', '--vp-c-bg: #101217', '--vp-c-brand-1: #095fbb', '--vp-c-brand-1: #62ccff', '--button-primary-bg: #51c9ff', '--button-radius: 999px']) assert.ok(css.includes(token), token)
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
   for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-demo-heading', 'match-capture', 'match-step-tabs', 'bottom-actions']) {
     assert.ok(home.match(/<[^>]+>/g).some(tag => tag.includes('data-reveal') && new RegExp('class="' + className + '(?: [^"]*)?"').test(tag)), className + ' has its own scroll entrance')
@@ -175,8 +175,10 @@ test('shared theme and scroll entrances cover the page beyond the facts row', ()
 
 test('the header fades into the desktop hero only at the top and respects reduced transparency', () => {
   const dock = read('docs/.vitepress/theme/dock.css')
-  assert.match(dock, /\.VPNavBar::before\s*\{[^}]*background: #0d192b;[^}]*pointer-events: none/)
-  assert.match(dock, /@media \(min-width: 960px\) and \(not \(prefers-reduced-transparency: reduce\)\)\s*\{\s*\.Layout:has\(#home-intro\) \.VPNavBar\.top::before\s*\{[^}]*linear-gradient/)
+  assert.match(dock, /\.VPNav \.VPNavBar\s*\{[^}]*--dock-bg: #fff;[^}]*--dock-fade: linear-gradient\(#fff/)
+  assert.match(dock, /\.dark \.VPNav \.VPNavBar\s*\{[^}]*--dock-bg: #0d192b;[^}]*--dock-fade: linear-gradient\(#061327/)
+  assert.match(dock, /\.VPNavBar::before\s*\{[^}]*background: var\(--dock-bg\);[^}]*pointer-events: none/)
+  assert.match(dock, /@media \(min-width: 960px\) and \(not \(prefers-reduced-transparency: reduce\)\)\s*\{\s*\.Layout:has\(#home-intro\) \.VPNavBar\.top::before\s*\{[^}]*var\(--dock-fade\)/)
   assert.match(dock, /\.dock-item\[aria-current="page"\][^}]+var\(--dock-accent\)/)
   assert.match(dock, /\.dock-item\[data-download\]\s*\{[^}]*order: 1;/)
   const mobile = dock.split('@media (max-width: 959px)')[1]
@@ -193,15 +195,36 @@ test('plugin filters and cards use shared theme colours and radii', () => {
   }
 })
 
+function luminance(hex) {
+  const channels = hex.slice(1).match(/../g).map(part => parseInt(part, 16) / 255)
+    .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+}
+
+test('blue actions and pink accents stay readable on light surfaces', () => {
+  const light = read('docs/.vitepress/theme/style.css').split('.dark {')[0]
+  const token = name => light.match(new RegExp('--' + name + ': (#[a-f0-9]{6});'))[1]
+  assert.equal(token('accent-ink'), '#b72864')
+  assert.equal(token('primary-text'), '#ffffff')
+  for (const [ink, surface] of [
+    ['vp-c-text-1', 'vp-c-bg'], ['vp-c-text-2', 'vp-c-bg'], ['vp-c-text-3', 'vp-c-bg'],
+    ['vp-c-brand-1', 'vp-c-bg-alt'], ['primary-text', 'button-primary-bg'],
+    ['primary-text', 'button-primary-hover'], ['selected-text', 'selected-surface'],
+    ['accent-ink', 'accent-soft'], ['accent-ink', 'vp-c-bg']
+  ]) {
+    const a = luminance(token(ink))
+    const b = luminance(token(surface))
+    assert.ok((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 4.5, ink + ' on ' + surface)
+  }
+  const hero = read('docs/.vitepress/theme/opening.css')
+  assert.match(hero, /\.hero h1 span\s*\{[^}]*var\(--accent-ink\)/)
+  assert.match(hero, /:root:not\(\.dark\) \.hero \[aria-controls="qq-feedback"\]\s*\{[^}]*var\(--accent-soft\)/)
+})
+
 test('dark surfaces separate content from the page and software imagery stays at full opacity', () => {
   const css = read('docs/.vitepress/theme/style.css')
   const dark = css.split('.dark {')[1].split('}')[0]
   const token = name => dark.match(new RegExp('--' + name + ': ([^;]+);'))[1]
-  const luminance = hex => {
-    const channels = hex.slice(1).match(/../g).map(part => parseInt(part, 16) / 255)
-      .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
-    return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
-  }
   const page = luminance(token('vp-c-bg'))
   const panel = luminance(token('vp-c-bg-soft'))
   assert.ok(page < .01, 'the page keeps a near-black background')

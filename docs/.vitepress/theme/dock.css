@@ -1,26 +1,44 @@
-/* 仅首页首屏在直播墙上叠加渐变。滚动和文档页面使用相同的深色底。 */
+/* 首页首屏叠加同色渐变，滚动后与文档页使用实色底。 */
 :root { --vp-nav-height: 66px; }
 .VPNav .VPNavBar {
   --vp-nav-bg-color: transparent;
+  --dock-bg: #fff;
+  --dock-fade: linear-gradient(#fffffffa, #ffffffeb 38%, #ffffff00);
+  --dock-accent: var(--vp-c-brand-1);
+  --dock-ink: var(--vp-c-text-1);
+  --dock-marker: var(--accent-dot);
+  --dock-glow: #f4539166;
+  --dock-ring: #f99ac1;
+}
+.dark .VPNav .VPNavBar {
+  --dock-bg: #0d192b;
+  --dock-fade: linear-gradient(#061327eb, #091831ba 38%, #0b1a3100);
   --dock-accent: #65dcff;
   --dock-ink: #ebf3ff;
+  --dock-marker: var(--dock-accent);
+  --dock-glow: #44e5ffa6;
+  --dock-ring: white;
+  --primary-text: #06263d;
+  --button-primary-bg: #69d9ff;
+  --button-primary-hover: #9deaff;
 }
 .VPNavBar::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: #0d192b;
+  background: var(--dock-bg);
   pointer-events: none;
 }
 @media (min-width: 960px) and (not (prefers-reduced-transparency: reduce)) {
   .Layout:has(#home-intro) .VPNavBar.top::before {
     height: 146px;
-    background: linear-gradient(#061327eb, #091831ba 38%, #0b1a3100);
+    background: var(--dock-fade);
   }
 }
 .VPNav .VPNavBar .divider, .VPNav .appearance + .social-links::before { display: none; }
-.VPNav .VPNavBarTitle .title { color: white; border: 0; }
+.VPNav .VPNavBarTitle .title { color: var(--vp-c-text-1); border: 0; }
+.dark .VPNav .VPNavBarTitle .title { color: white; }
 .VPNav .VPNavBarTitle .logo { width: 30px; height: 30px; margin-right: 10px; }
 .VPNav .VPNavBar .content-body { gap: 4px; }
 .VPNav .VPNavBar :is(a, button):focus-visible { outline: 2px solid var(--dock-accent); outline-offset: 2px; }
@@ -55,8 +73,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 12px #44e5ffa6;
+  background: var(--dock-marker);
+  box-shadow: 0 0 12px var(--dock-glow);
 }
 .dock-item[data-download] {
   order: 1;
@@ -65,12 +83,12 @@
   margin: 0 0 0 16px;
   padding-inline: 18px;
   border-radius: 9px;
-  background: #69d9ff;
-  color: #06263d;
+  background: var(--button-primary-bg);
+  color: var(--primary-text);
   font-size: 14px;
   font-weight: 650;
 }
-.dock-item[data-download][aria-current="page"] { box-shadow: 0 0 0 2px white; }
+.dock-item[data-download][aria-current="page"] { box-shadow: 0 0 0 2px var(--dock-ring); }
 
 /* 直接显示搜索、外观和 GitHub，隐藏只包含这些操作的折叠菜单。 */
 .VPNav .VPNavBar .VPNavBarExtra, .VPNav .VPNavBar .VPNavBarHamburger { display: none; }
@@ -100,7 +118,7 @@
 .VPNav .VPNavBar :is(.VPSocialLink, .DocSearch-Search-Icon, .VPSwitchAppearance .icon > span) { color: var(--dock-ink); }
 @media (hover: hover) {
   .dock-item:hover, .VPNav .VPNavBar :is(.VPSocialLink:hover, .DocSearch-Button:hover .DocSearch-Search-Icon, .VPSwitchAppearance:hover .icon > span) { color: var(--dock-accent); }
-  .dock-item[data-download]:hover { background: #9deaff; color: #06263d; }
+  .dock-item[data-download]:hover { background: var(--button-primary-hover); color: var(--primary-text); }
 }
 @media (max-width: 959px) {
   :root { --vp-nav-height: 104px; }
