@@ -34,7 +34,7 @@ test('the shared footer shows both filing links and the homepage can reach the Q
   }
 })
 
-test('one hero pairs an unobstructed download area with the fading recording wall', () => {
+test('the full-width wall stays faint behind the hero copy and clear on the right', () => {
   const css = read('docs/.vitepress/theme/opening.css')
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
   const release = JSON.parse(read('docs/data/software-release.json'))
@@ -48,7 +48,9 @@ test('one hero pairs an unobstructed download area with the fading recording wal
   }
   assert.ok(!intro.includes('href="#recordings"'))
   assert.match(css, /\.hero-body\s*\{[^}]*grid-area: 1 \/ 1/)
-  assert.match(css, /\.hero \.splash\s*\{[^}]*grid-area: 1 \/ 2;[^}]*mask-image: linear-gradient\(to right, transparent,[^)]+#000 /)
+  const wall = css.match(/\.hero \.splash\s*\{([^}]+)\}/)[1]
+  assert.ok(wall.includes('grid-area: 1 / 1 / 2 / -1'))
+  assert.match(wall, /linear-gradient\(to right, #000[1-4], #000[1-4] \d+%, #000[1-4] var\(--copy-edge\), #000 \d+%\)/)
   const mobile = css.split('@media (max-width: 840px)')[1]
   assert.match(mobile, /\.hero \.splash\s*\{[^}]*grid-area: 1 \/ 1;[^}]*mask-image: linear-gradient\(to bottom,[^)]+transparent\)/)
   assert.match(mobile, /\.hero-body\s*\{[^}]*grid-area: 2 \/ 1/)
