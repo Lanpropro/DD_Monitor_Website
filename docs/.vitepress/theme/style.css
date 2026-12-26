@@ -80,10 +80,15 @@ body { min-width: 0; }
 .section-heading h2, .home-bottom h2 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.4; font-weight: 650; letter-spacing: -.03em; margin: 0; }
 .section-heading .eyebrow { margin-bottom: 14px; }
 .section-heading a, .detail-link { color: var(--vp-c-brand-1); font-size: 14px; }
-.section-description { color: var(--vp-c-text-2); font-size: 16px; margin: 0 0 14px; }
+.viewing-section { padding-block: clamp(40px, 6svh, 88px); }
+@media (max-width: 959px) {
+  #viewing { scroll-margin-top: 48px; }
+  /* 窄屏已由 VitePress 在顶部提供返回入口，避免重复的悬浮按钮遮住播放器。 */
+  .Layout:has(.VPLocalNav.empty.fixed) .back-to-intro { display: none; }
+}
 .home-bottom p { color: var(--vp-c-text-2); font-size: 16px; line-height: 1.85; }
 .home-plugins { border-top: 1px solid var(--vp-c-divider); scroll-margin-top: calc(var(--vp-nav-height) + 16px); }
-.home-plugin-card { position: relative; flex: 0 0 var(--plugin-card-width); width: var(--plugin-card-width); min-width: 0; display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--vp-c-divider); border-radius: var(--card-radius); box-shadow: var(--card-shadow); background: var(--vp-c-bg-soft); transition: transform 200ms var(--ease-out), border-color 200ms ease; }
+.home-plugin-card { position: relative; flex: 0 0 var(--plugin-card-width); width: var(--plugin-card-width); min-width: 0; display: flex; flex-direction: column; padding: 26px; border: 1px solid var(--vp-c-divider); border-radius: var(--card-radius); box-shadow: var(--card-shadow); background: var(--vp-c-bg-soft); transition: transform 200ms var(--ease-out), border-color 200ms ease, background-color 200ms ease; }
 .plugin-category { display: block; color: var(--vp-c-text-2); font-size: 12px; margin: 20px 0 10px; }
 .home-plugin-card .platform-icons { margin: 0; }
 .home-plugin-card h3 { font-size: 22px; font-weight: 600; margin: 0 0 14px; }
@@ -104,6 +109,14 @@ body { min-width: 0; }
 .plugin-demo-heading a { color: var(--vp-c-brand-1); font-size: 13px; }
 .plugin-detail-description { max-width:640px; margin: 0 0 16px; color: var(--vp-c-text-2); font-size: 13px; line-height: 1.8; }
 .plugin-demo-content { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-plugin-card:has(.plugin-demo-trigger:active) { transform: scale(.985); }
+  .plugin-demo-heading > div, .plugin-demo-content > * { animation: plugin-in 280ms var(--ease-out); }
+  @keyframes plugin-in { from { opacity: 0; transform: translateY(8px); } }
+  .hero-actions :is(svg, span[aria-hidden]) { transition: transform 220ms var(--ease-out); }
+  .hero-actions .primary:hover svg, .hero-actions button:hover span { transform: translateY(3px); }
+  .hero-actions .secondary:hover svg { transform: rotate(-10deg); }
+}
 .plugin-compatibility { color: var(--vp-c-text-2); font-size: 13px; line-height: 1.8; margin: 24px 0 0; }
 .plugin-compatibility a { color: var(--vp-c-brand-1); margin-left: 4px; }
 .home-bottom { border-top: 1px solid var(--vp-c-divider); padding: 64px 0 80px; display: flex; justify-content: space-between; align-items: center; gap: 32px; }
@@ -173,7 +186,7 @@ input:focus, button:focus-visible, a:focus-visible, summary:focus-visible { outl
 @media (max-width: 700px) {
   .VPFooter .footer-contact { padding-inline: clamp(0px, 50vw - 164px, 46px); }
   .home-content { padding: 0 22px 32px; }
-  .facts { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; padding: 24px 0 32px; }
+  .facts { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; padding: 24px 0 48px; }
   .facts > div + div { padding: 0; border: 0; }
   .facts strong { font-size: 23px; }
   .home-section { padding: 42px 0; }

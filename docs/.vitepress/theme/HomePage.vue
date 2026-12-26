@@ -13,6 +13,8 @@ import BackToIntro from './BackToIntro.vue'
 import MatchSyncDemo from './MatchSyncDemo.vue'
 
 const previewPlugin = ref(2)
+const gallery = ref(null)
+const viewing = ref(null)
 const page = ref(null)
 let observer
 let motion
@@ -92,19 +94,18 @@ onUnmounted(() => {
         </div>
       </div>
       <div class="hotspots" aria-label="功能介绍">
-        <a href="#layouts"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M2 12h20"/></svg>多画面布局</a>
-        <a href="#viewing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>独立音量</a>
-        <a href="#viewing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-5l-4 3v-3H5q-2 0-2-2V6q0-2 2-2Zm3 5h8m-8 4h5"/></svg>实时弹幕</a>
+        <a href="#layouts" @click="gallery.selectShot(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M2 12h20"/></svg>多画面布局</a>
+        <a href="#viewing" @click="viewing.selectScene('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>独立音量</a>
+        <a href="#layouts" @click="gallery.selectShot(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-5l-4 3v-3H5q-2 0-2-2V6q0-2 2-2Zm3 5h8m-8 4h5"/></svg>实时弹幕</a>
       </div>
       <a class="explore-more" href="#layouts">查看软件界面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
     </section>
-    <ScreenshotShowcase />
+    <ScreenshotShowcase ref="gallery" />
     <div class="home-content">
       <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ plugins.length }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
 
       <section id="viewing" class="home-section viewing-section">
-        <div class="section-heading"><div data-reveal><p class="eyebrow">01 / 观看体验</p><h2>把直播墙，<br />调成你的样子。</h2></div><div data-reveal data-reveal-delay="120"><p class="section-description">摆放直播 · 调整比例 · 控制声音</p><a :href="withBase('/software')">了解全部软件功能 ↗</a></div></div>
-        <FeatureDemo />
+        <FeatureDemo ref="viewing" />
       </section>
 
       <section id="plugins" class="home-section home-plugins" aria-labelledby="plugins-title">
@@ -120,8 +121,8 @@ onUnmounted(() => {
           <div class="card-actions"><a :tabindex="duplicate ? -1 : undefined" class="action primary" :href="plugin.platformPlugins ? withBase('/plugins/' + plugin.id + '#下载选择') : (plugin.mirror || plugin.download)">{{ plugin.platformPlugins ? '选择平台下载' : '下载 ZIP' }}</a><a v-if="!plugin.platformPlugins && plugin.mirror" :tabindex="duplicate ? -1 : undefined" class="detail-link" :href="plugin.download">GitHub 备用下载 ↗</a><a :tabindex="duplicate ? -1 : undefined" class="detail-link" :href="withBase('/plugins/' + plugin.id + (plugin.platformPlugins ? '#下载选择' : ''))">查看详情 ↗</a></div>
         </article></PluginCarousel>
         <div id="plugin-demo" class="plugin-demo-panel">
-          <div class="plugin-demo-heading" data-reveal aria-live="polite"><p class="eyebrow">插件功能</p><h3>{{ plugins[previewPlugin].name }}</h3><p class="plugin-detail-description">{{ plugins[previewPlugin].description }}</p><a :href="withBase('/plugins/' + plugins[previewPlugin].id)">阅读完整说明 ↗</a></div>
-          <div class="plugin-demo-content"><MatchSyncDemo v-if="plugins[previewPlugin].id === 'match_sync'" /><PlatformPreview v-else-if="platformPreviews[plugins[previewPlugin].id]" :key="plugins[previewPlugin].id" :plugin="plugins[previewPlugin]" /><div v-else class="plugin-card"><p>最低软件版本 v{{ plugins[previewPlugin].minAppVersion }}</p><ul><li v-for="detail in plugins[previewPlugin].featureDetails" :key="detail">{{ detail }}</li></ul><a :href="plugins[previewPlugin].release">查看发布说明与使用要求 ↗</a></div></div>
+          <div class="plugin-demo-heading" data-reveal aria-live="polite"><p class="eyebrow">插件功能</p><div :key="previewPlugin"><h3>{{ plugins[previewPlugin].name }}</h3><p class="plugin-detail-description">{{ plugins[previewPlugin].description }}</p><a :href="withBase('/plugins/' + plugins[previewPlugin].id)">阅读完整说明 ↗</a></div></div>
+          <div class="plugin-demo-content"><MatchSyncDemo v-if="plugins[previewPlugin].id === 'match_sync'" /><PlatformPreview v-else-if="platformPreviews[plugins[previewPlugin].id]" :key="plugins[previewPlugin].id" :plugin="plugins[previewPlugin]" /><div v-else :key="previewPlugin" class="plugin-card"><p>最低软件版本 v{{ plugins[previewPlugin].minAppVersion }}</p><ul><li v-for="detail in plugins[previewPlugin].featureDetails" :key="detail">{{ detail }}</li></ul><a :href="plugins[previewPlugin].release">查看发布说明与使用要求 ↗</a></div></div>
         </div>
         <p class="plugin-compatibility">插件独立下载、独立启用。安装前请查看<a :href="withBase('/download#插件兼容性')">软件版本与兼容要求</a>。</p>
         <PluginSubmission />

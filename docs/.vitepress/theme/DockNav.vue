@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 
 const { page } = useData()
@@ -13,10 +13,30 @@ const items = [
 const current = computed(() => items.find(item => item.file.endsWith('/')
   ? page.value.relativePath.startsWith(item.file)
   : page.value.relativePath === item.file)?.link)
+
+const nav = ref(null)
+const marker = ref(null)
+
+// 链接和标记共用定位容器。等路由写入 aria-current 后，再量新位置。
+function alignMarker(slide) {
+  const link = nav.value.querySelector('[aria-current="page"]:not([data-download])')
+  marker.value = link && {
+    '--link-left': link.offsetLeft + 'px',
+    '--link-width': link.offsetWidth + 'px',
+    transitionDuration: slide ? undefined : '0ms'
+  }
+}
+const resetMarker = () => alignMarker(false)
+watch(current, () => alignMarker(true), { flush: 'post' })
+onMounted(() => {
+  resetMarker()
+  window.addEventListener('resize', resetMarker)
+})
+onUnmounted(() => window.removeEventListener('resize', resetMarker))
 </script>
 
 <template>
-  <nav class="dock-nav" aria-label="主要导航">
+  <nav ref="nav" class="dock-nav" aria-label="主要导航" :data-tracked="marker ? '' : undefined">
     <a v-for="item in items" :key="item.link" :href="withBase(item.link)" class="dock-item"
       :data-download="item.download" :aria-label="item.label" :aria-current="current === item.link ? 'page' : undefined">
       <svg v-if="item.download" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -24,5 +44,6 @@ const current = computed(() => items.find(item => item.file.endsWith('/')
       </svg>
       <span class="dock-label">{{ item.label }}</span>
     </a>
+    <span v-if="marker" class="dock-marker" :style="marker" aria-hidden="true"></span>
   </nav>
 </template>

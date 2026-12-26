@@ -51,10 +51,10 @@ onUnmounted(() => {
     <div class="match-workspace">
       <div class="match-capture" data-reveal>
         <video ref="video" class="sync-software" :src="withBase('/videos/match-sync-recording.mp4')" :poster="withBase('/videos/match-sync-poster.webp')" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback tabindex="-1" aria-label="比赛二路同步真实录屏，标注随视频进度自动变化" @timeupdate="readTime" @seeking="readTime" @loadeddata="sync"></video>
-        <div class="match-spotlight" :style="hotspotStyle(focusedStep.rect)" aria-hidden="true"><span>{{ String(active + 1).padStart(2,'0') }} {{ focusedStep.title }}</span></div>
+        <div class="match-spotlight" :style="hotspotStyle(focusedStep.rect)" aria-hidden="true"><span :key="active">{{ String(active + 1).padStart(2,'0') }} {{ focusedStep.title }}</span></div>
         <svg class="match-leader" viewBox="0 0 100 56.25" fill="none" aria-hidden="true"><polyline :points="`${focusedStep.anchor[0]},${focusedStep.anchor[1] * .5625} 98,${focusedStep.anchor[1] * .5625} 98,28 100,28`" /><circle :cx="focusedStep.anchor[0]" :cy="focusedStep.anchor[1] * .5625" r=".6" /></svg>
       </div>
-      <div class="match-settings"><span class="match-step-label">0{{ active + 1 }} / 本段演示</span><h4>{{ focusedStep.title }}</h4><p class="match-step-description">{{ focusedStep.text }}</p></div>
+      <div class="match-settings" :key="active"><span class="match-step-label">0{{ active + 1 }} / 本段演示</span><h4>{{ focusedStep.title }}</h4><p class="match-step-description">{{ focusedStep.text }}</p></div>
     </div>
     <div class="match-step-tabs" data-reveal role="group" aria-label="二路演示进度"><div v-for="(step,i) in steps" :key="step.title" :class="{ 'is-active':active === i }" :aria-current="active === i ? 'step' : undefined"><span>0{{ i + 1 }}</span><div><strong>{{ step.title }}</strong><small v-if="reduced">{{ step.text }}</small></div><i v-if="!reduced" :style="{ transform:`scaleX(${active > i ? 1 : active === i ? frame.progress : 0})` }" aria-hidden="true"></i></div></div>
   </section>
@@ -84,5 +84,10 @@ onUnmounted(() => {
 .match-step-tabs strong { font-size:inherit; font-weight:500; }
 .match-step-tabs small { display:block; margin-top:6px; font-size:11px; line-height:1.8; }
 .match-step-tabs i { position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--vp-c-brand-1); transform-origin:left; }
+@media (prefers-reduced-motion:no-preference) {
+  .match-settings, .match-spotlight > span { animation: match-step-in 240ms var(--ease-out); }
+  .match-step-tabs > div { transition: border-color 220ms, background-color 220ms, color 220ms; }
+  @keyframes match-step-in { from { opacity: 0; transform: translateY(5px); } }
+}
 @media (prefers-reduced-motion:reduce) { .match-step-tabs > div { align-items:flex-start; } }
 </style>

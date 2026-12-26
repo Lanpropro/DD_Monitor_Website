@@ -66,16 +66,21 @@
   touch-action: manipulation;
 }
 .dock-item[aria-current="page"] { color: var(--dock-accent); font-weight: 700; }
-.dock-item:not([data-download])[aria-current="page"]::before {
+/* 首屏静态标记由当前链接定位，挂载后由一个共用标记跟随切页。 */
+.dock-nav:not([data-tracked]) .dock-item:not([data-download])[aria-current="page"]::before,
+.VPNav .dock-nav .dock-marker {
   content: "";
   position: absolute;
+  top: calc(50% - 3px);
   left: -6px;
+  pointer-events: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--dock-marker);
   box-shadow: 0 0 12px var(--dock-glow);
 }
+.dock-marker { transform: translateX(var(--link-left)); }
 .dock-item[data-download] {
   order: 1;
   gap: 8px;
@@ -89,6 +94,17 @@
   font-weight: 650;
 }
 .dock-item[data-download][aria-current="page"] { box-shadow: 0 0 0 2px var(--dock-ring); }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-marker { transition: transform 340ms var(--ease-out); }
+  .dock-item { transition: color 160ms ease, background-color 160ms ease, box-shadow 220ms ease; }
+  .dock-label, .dock-item svg { transition: transform 160ms var(--ease-out); }
+  .dock-item:focus-visible .dock-label { transform: translateY(-1px); }
+  @media (hover: hover) {
+    .dock-item:not([data-download]):hover .dock-label { transform: translateY(-1px); }
+    .dock-item[data-download]:hover svg { transform: translateY(2px); }
+  }
+  .dock-nav .dock-item:active .dock-label { transform: scale(.94); }
+}
 
 /* 直接显示搜索、外观和 GitHub，隐藏只包含这些操作的折叠菜单。 */
 .VPNav .VPNavBar .VPNavBarExtra, .VPNav .VPNavBar .VPNavBarHamburger { display: none; }
@@ -139,6 +155,17 @@
   }
   .VPNav .dock-nav .dock-item { margin: 0; font-size: 14px; }
   .dock-item:not([data-download])[aria-current="page"]::before, .dock-item svg { display: none; }
+  .VPNav .dock-nav .dock-marker {
+    top: auto;
+    bottom: 2px;
+    left: -9px;
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--dock-accent);
+    box-shadow: none;
+    transform: translateX(calc(var(--link-left) + var(--link-width) / 2));
+  }
   .dock-item[data-download] { order: 0; padding-inline: 13px; border-radius: 7px; }
 }
 @media (max-width: 400px) {

@@ -40,12 +40,12 @@ const status = ref('把关注卡片拖入画面，或先选择卡片再点击画
 let cardStart = null
 let pickerTrigger = null
 const scenes = [
-  { id: 'layout', title: '摆放直播', heading: '一个主画面，五个小画面。', description: '选择主画面 + 5 小布局，再将关注栏里的主播依次拖入格子。喜欢的直播，各有位置。' },
-  { id: 'ratio', title: '调整比例', heading: '把更多空间，留给主画面。', description: '拖动主画面与小画面之间的边框，按观看重点分配空间。' },
-  { id: 'sound', title: '控制声音', heading: '多路同屏，只听想听的声音。', description: '每路直播独立调节音量与静音，其他画面继续保持原来的声音设置。' }
+  { id: 'layout', title: '摆放直播', description: '选好布局，把主播拖进画面。', icon: 'M3 4h18v16H3zM14 4v16m0-8h7' },
+  { id: 'ratio', title: '调整比例', description: '拖动分隔线，放大想看的那一路。', icon: 'M12 3v18M8 12H2l3-3m-3 3 3 3m11-3h6l-3-3m3 3-3 3' },
+  { id: 'sound', title: '控制声音', description: '每路单独调音量，也能一键静音。', icon: 'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4' }
 ]
 const scene = ref('layout')
-const sceneInfo = computed(() => scenes.find(item => item.id === scene.value))
+const sceneIndex = computed(() => scenes.findIndex(item => item.id === scene.value))
 const chapter = computed(() => TOUR_CHAPTERS.find(item => item.id === scene.value))
 const sceneDuration = computed(() => chapter.value.end - chapter.value.start)
 const playbackTime = computed(() => chapter.value.start + tourTime.value)
@@ -59,7 +59,7 @@ const ratio = ref(62)
 const volumes = ref(Array(16).fill(40))
 const muted = ref(Array(16).fill(false))
 const cursor = ref({ x: 0, y: 0 })
-let tourVisible = false, tourObserver, motion, tourRaf = 0, previousTime = 0, resizing = false
+let tourVisible = false, tourObserver, cursorObserver, motion, tourRaf = 0, previousTime = 0, resizing = false
 const columns = computed(() => ['corner', 'main2'].includes(presetId.value)
   ? `${ratio.value / 2}fr ${ratio.value / 2}fr ${100 - ratio.value}fr`
   : `repeat(${preset.value.cols}, minmax(0, 1fr))`)
@@ -67,10 +67,40 @@ function cardStyle(card) {
   return { backgroundImage: `url(${withBase('/wall/' + card.image)})`, backgroundPosition: 'center' }
 }
 function stopTour() { cancelAnimationFrame(tourRaf); tourRaf = 0; previousTime = 0 }
-function takeControl() { manual.value = true; held.value = false; stopTour() }
-function setRatio(value) { ratio.value = Math.max(40, Math.min(82, Number(value))) }
-function setVolume(index, value) { volumes.value[index] = Math.max(0, Math.min(100, Number(value))) }
-function toggleMute(index) { muted.value[index] = !muted.value[index] }
+function takeControl() {
+  if (manual.value) return
+  manual.value = true; held.value = false; stopTour()
+  status.value = '拖动主播、调整分隔线，或试试独立音量。'
+}
+function togglePlayback() {
+  if (reduced.value) return
+  if (manual.value) return replayTour()
+  held.value = !held.value
+  syncTour()
+}
+// 手动操作只定位到对应章节，不用演示帧覆盖已摆好的画面和音量。
+function manualChapter(id) {
+  if (manual.value && scene.value !== id) {
+    scene.value = id
+    tourTime.value = 0
+  }
+}
+function setRatio(value) {
+  takeControl()
+  manualChapter('ratio')
+  ratio.value = Math.max(40, Math.min(82, Number(value)))
+  status.value = `主画面宽度 ${Math.round(ratio.value)}%`
+}
+function setVolume(index, value) {
+  manualChapter('sound')
+  volumes.value[index] = Math.max(0, Math.min(100, Number(value)))
+  status.value = `第 ${index + 1} 个画面音量 ${volumes.value[index]}%`
+}
+function toggleMute(index) {
+  manualChapter('sound')
+  muted.value[index] = !muted.value[index]
+  status.value = `第 ${index + 1} 个画面已${muted.value[index] ? '静音' : '恢复声音'}。`
+}
 function resizeDown(event) { takeControl(); resizing = true; event.currentTarget.setPointerCapture?.(event.pointerId); resizeMove(event) }
 function resizeMove(event) {
   if (!resizing) return
@@ -106,16 +136,22 @@ function positionCursor() {
   const from = anchorPoint(frame.from), to = anchorPoint(frame.to)
   cursor.value = { x: from.x + (to.x - from.x) * frame.progress, y: from.y + (to.y - from.y) * frame.progress }
 }
-function seekTour(time) {
+function seekTour(time, reset = true) {
   tourTime.value = Math.max(0, Math.min(sceneDuration.value, Number(time)))
   const frame = viewingTourFrame(scene.value, tourTime.value)
+  if (reset || frame.filled !== tourFrame.value.filled) {
+    slots.value = Array.from({ length: 16 }, (_, i) => i < frame.filled ? cards[i] : null)
+  }
+  if (reset) {
+    volumes.value.fill(40)
+    muted.value.fill(false)
+  }
   tourFrame.value = frame
   presetId.value = frame.preset
   pickerOpen.value = frame.picker
-  slots.value = Array.from({ length: 16 }, (_, i) => i < frame.filled ? cards[i % cards.length] : null)
   ratio.value = frame.ratio
-  volumes.value = Array(16).fill(40); volumes.value[0] = frame.volume
-  muted.value = Array(16).fill(false); muted.value[1] = frame.muted
+  volumes.value[0] = frame.volume
+  muted.value[1] = frame.muted
   status.value = frame.caption
   nextTick(positionCursor)
 }
@@ -125,31 +161,41 @@ function tickTour(now) {
   const elapsed = previousTime ? Math.min(100, now - previousTime) : 0
   previousTime = now
   if (tourTime.value + elapsed >= sceneDuration.value) {
-    scene.value = scenes[(scenes.findIndex(item => item.id === scene.value) + 1) % scenes.length].id
+    scene.value = scenes[(sceneIndex.value + 1) % scenes.length].id
     seekTour(0)
-  } else seekTour(tourTime.value + elapsed)
+  } else seekTour(tourTime.value + elapsed, false)
   tourRaf = requestAnimationFrame(tickTour)
 }
 function syncTour() {
   stopTour()
   if (tourVisible && !manual.value && !held.value && !reduced.value && !document.hidden) tourRaf = requestAnimationFrame(tickTour)
 }
+function resetInteraction() {
+  cancelCard()
+  pickerTrigger = null
+  selected.value = null
+  landed.value = -1
+  resizing = false
+  manual.value = reduced.value
+}
 function selectScene(id) {
   if (!scenes.some(item => item.id === id)) return
-  cancelCard(); pickerTrigger = null
-  scene.value = id; manual.value = reduced.value; held.value = false
-  seekTour(reduced.value ? sceneDuration.value - 1500 : 0); syncTour()
+  resetInteraction()
+  scene.value = id; held.value = false
+  seekTour(reduced.value ? sceneDuration.value - 1500 : 0)
+  syncTour()
 }
-function replayTour() { manual.value = reduced.value; held.value = false; seekTour(reduced.value ? sceneDuration.value - 1500 : 0); syncTour() }
+function replayTour() { selectScene(scene.value) }
+defineExpose({ selectScene })
 function scrubTour(event) {
-  stopTour(); held.value = true; manual.value = reduced.value
+  stopTour(); resetInteraction(); held.value = true
   const time = Math.max(0, Math.min(TOUR_DURATION, Number(event.target.value)))
   scene.value = (TOUR_CHAPTERS.find(item => time < item.end) || TOUR_CHAPTERS.at(-1)).id
   seekTour(time - chapter.value.start)
 }
 function motionChanged() {
   reduced.value = motion.matches
-  if (reduced.value) { takeControl(); seekTour(sceneDuration.value - 1500) }
+  if (reduced.value && !manual.value) { takeControl(); seekTour(sceneDuration.value - 1500) }
   syncTour()
 }
 onMounted(() => {
@@ -159,9 +205,15 @@ onMounted(() => {
     tourObserver = new IntersectionObserver(entries => { tourVisible = entries[0].isIntersecting; syncTour() }, { threshold: .25 })
     tourObserver.observe(root.value)
   } else { manual.value = true; seekTour(sceneDuration.value - 1500) }
+  if ('ResizeObserver' in window) {
+    cursorObserver = new ResizeObserver(() => {
+      if (held.value && !manual.value) positionCursor()
+    })
+    cursorObserver.observe(root.value.querySelector('.software-miniature'))
+  }
   document.addEventListener('visibilitychange', syncTour)
 })
-onUnmounted(() => { stopTour(); tourObserver?.disconnect(); motion?.removeEventListener('change', motionChanged); document.removeEventListener('visibilitychange', syncTour) })
+onUnmounted(() => { stopTour(); tourObserver?.disconnect(); cursorObserver?.disconnect(); motion?.removeEventListener('change', motionChanged); document.removeEventListener('visibilitychange', syncTour) })
 function cellStyle(cell, index) {
   if (presetId.value === 'corner') {
     // The bottom three regions keep independent widths, as in WallGrid._corner_rectangles.
@@ -172,6 +224,7 @@ function cellStyle(cell, index) {
   return { gridArea: `${cell[0] + 1} / ${cell[1] + 1} / span ${cell[2]} / span ${cell[3]}` }
 }
 function openPicker(event) {
+  manualChapter('layout')
   pickerTrigger = event.currentTarget
   cancelCard()
   pickerOpen.value = true
@@ -182,17 +235,30 @@ function closePicker() {
   pickerOpen.value = false
   nextTick(() => pickerTrigger?.focus())
 }
-function selectCard(id) { selected.value = id; status.value = `已选择${cards.find(card => card.id === id).name}，点击目标画面放入。` }
+function selectCard(id) {
+  manualChapter('layout')
+  selected.value = id
+  status.value = `已选择${cards.find(card => card.id === id).name}，点击目标画面放入。`
+}
 function placeCard(index, id = selected.value) {
   const card = cards.find(item => item.id === id)
-  if (!card || index < 0 || index >= preset.value.cells.length) return
+  if (index < 0 || index >= preset.value.cells.length) return
+  if (!card) {
+    status.value = '先选左侧主播，再点击画面放入。'
+    return
+  }
+  manualChapter('layout')
   slots.value[index] = card
   selected.value = null
   landed.value = index
   placement.value++
   status.value = `${card.name}已放入第 ${index + 1} 个画面。`
 }
-function clearSlot(index) { slots.value[index] = null; status.value = `第 ${index + 1} 个画面已清空。` }
+function clearSlot(index) {
+  manualChapter('layout')
+  slots.value[index] = null
+  status.value = `第 ${index + 1} 个画面已清空。`
+}
 function cancelCard() { cardStart = null; dragged.value = null; over.value = -1 }
 function changePreset(id) {
   if (!presets.some(item => item.id === id)) return
@@ -226,14 +292,32 @@ function onCardUp(event) {
 <template>
   <div ref="root" class="feature-demo" :data-scene="scene" :data-tour-time="Math.round(tourTime)" :data-manual="manual" @keydown.esc="cancelCard(); closePicker()">
     <div class="demo-selector" data-reveal>
-      <div class="demo-scenes" role="group" aria-label="观看体验演示">
-        <button v-for="(item, i) in scenes" :key="item.id" class="demo-scene" :aria-pressed="scene === item.id" @click="selectScene(item.id)"><span>0{{ i + 1 }}</span>{{ item.title }}<span aria-hidden="true">↗</span></button>
+      <p class="eyebrow">01 / 观看体验</p>
+      <h2>把直播墙，<br />调成你的样子。</h2>
+      <p v-if="!reduced" class="demo-tip">看光标演示，也可以亲手试试。</p>
+      <div class="demo-scenes" role="group" aria-label="观看体验演示" :style="{ '--step': sceneIndex }">
+        <button v-for="item in scenes" :key="item.id" class="demo-scene" :aria-pressed="scene === item.id"
+          aria-controls="viewing-player" @click="selectScene(item.id)">
+          <span class="scene-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="item.icon" /></svg></span>
+          <span>{{ item.title }}<small>{{ item.description }}</small></span>
+          <svg class="scene-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+        </button>
       </div>
-      <div class="demo-description"><h3>{{ sceneInfo.heading }}</h3><p>{{ sceneInfo.description }}</p><p class="demo-tip">看光标演示，也可以亲手试试。</p></div>
+      <a class="demo-more" :href="withBase('/software')">了解全部软件功能 <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="demo-preview" data-reveal data-reveal-delay="120">
-      <div class="demo-toolbar"><span>DD 监控室 CE · 可操作缩略预览</span><div><button v-if="(manual || held) && !reduced" @click="replayTour">观看演示</button><button v-if="!manual" @click="takeControl">自己试试</button><button @click="replayTour">重播</button></div></div>
-      <div class="software-miniature" :class="{ 'is-light': light }" role="group" aria-label="软件外观缩略预览" @pointerdown.capture="takeControl" @keydown.capture="takeControl">
+    <div class="demo-preview" id="viewing-player" data-reveal data-reveal-delay="90">
+      <div class="demo-toolbar">
+        <strong title="可操作缩略预览"><img :src="withBase('/app-icon.png')" width="22" height="22" alt="" />DD 监控室 CE</strong>
+        <button v-if="!reduced" class="demo-mode" @click="manual ? replayTour() : takeControl()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="manual ? 'M6 4v16l13-8Z' : 'M4 3l16 8-7 2-3 7Z'" /></svg>
+          {{ manual ? '观看演示' : '自己试试' }}
+        </button>
+        <button class="demo-replay" @click="replayTour">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5m-5 0a8 8 0 1 1 1 7" /></svg>{{ reduced ? '重置' : '重播' }}
+        </button>
+      </div>
+      <div class="software-miniature" :class="{ 'is-light': light }" role="group" aria-label="软件外观缩略预览"
+        @focusin="!manual && !held && togglePlayback()" @pointerdown.capture="takeControl" @click.capture="takeControl" @input.capture="takeControl">
         <aside v-show="!pickerOpen" class="mini-sidebar">
           <div class="mini-brand" aria-hidden="true"><img :src="withBase('/app-icon.png')" alt="" /><span>DD监控室CE<small>多窗口直播监控</small></span><span>«</span></div>
           <div class="mini-search" aria-hidden="true">搜索主播 / 房间号</div>
@@ -250,7 +334,7 @@ function onCardUp(event) {
         <div v-show="!pickerOpen" class="mini-wall" :class="{ 'is-corner': presetId === 'corner' }" :style="{ gridTemplateColumns: columns, gridTemplateRows: `repeat(${preset.rows}, minmax(0, 1fr))` }">
           <div v-for="(cell, i) in preset.cells" :key="i" class="mini-tile" :class="{ 'is-over': over === i }" :style="cellStyle(cell, i)" :data-mini-slot="i">
             <button class="tile-target" :aria-label="`第 ${i + 1} 个画面，${slots[i]?.name || '空位'}${selected ? '，放入所选卡片' : ''}`" @click="placeCard(i)">
-              <img v-if="slots[i]" class="mini-stream-image" :src="withBase('/wall/' + slots[i].image)" alt="" draggable="false" />
+              <img v-if="slots[i]" :key="slots[i].id" class="mini-stream-image" :src="withBase('/wall/' + slots[i].image)" alt="" draggable="false" />
               <span class="mini-badge" aria-hidden="true"><b>{{ slots[i] ? '演示' : '空位' }}</b> · {{ slots[i]?.name || '画面 ' + (i + 1) }}</span>
               <span v-if="!slots[i]" class="mini-video-label" aria-hidden="true">拖入直播</span>
             </button>
@@ -271,41 +355,68 @@ function onCardUp(event) {
           <svg viewBox="0 0 28 36" width="25" height="32"><path d="M3 2v26l7-7 6 12 5-3-6-11h10Z" fill="white" stroke="#101820" stroke-width="2" stroke-linejoin="round" /></svg><i v-if="tourFrame.pressed"></i>
         </div>
       </div>
-      <div class="tour-heading"><div><span>本段演示</span><h4>{{ sceneInfo.title }}</h4></div><output>{{ clock(playbackTime) }} <span>/ {{ clock(TOUR_DURATION) }}</span></output></div>
       <div class="tour-track" role="group" aria-label="观看体验分段时间轴">
-        <button v-for="(item, i) in scenes" :key="item.id" class="tour-chapter" :style="{ flex: TOUR_CHAPTERS[i].end - TOUR_CHAPTERS[i].start }" :aria-pressed="scene === item.id" @click="selectScene(item.id)">
-          <svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <rect x="2" y="2" width="24" height="18" rx="2" />
-            <path v-if="item.id === 'layout'" d="M18 2v18M2 14h24M18 8h8M10 14v6" />
-            <path v-else-if="item.id === 'ratio'" d="M17 2v18M6 11h7m-3-3 3 3-3 3m10-3h3" />
-            <path v-else d="M7 9v4m5-7v10m5-13v16m5-11v6" />
-          </svg><span>{{ item.title }}</span>
-        </button>
-        <div class="tour-playhead-clip" aria-hidden="true"><div class="tour-playhead-position" :style="{ transform: `translateX(${playbackTime / TOUR_DURATION * 100}%)` }"><i></i></div></div>
-        <input class="tour-seek" type="range" aria-label="观看体验演示进度" min="0" :max="TOUR_DURATION" step="100" :value="playbackTime" @input="scrubTour" />
+        <div class="tour-playhead-clip" aria-hidden="true">
+          <span v-for="item in TOUR_CHAPTERS" :key="item.id" class="tour-chapter" :style="{ flex: item.end - item.start }">
+            <i :style="{ transform: 'scaleX(' + Math.min(1, Math.max(0, (playbackTime - item.start) / (item.end - item.start))) + ')' }"></i>
+          </span>
+        </div>
+        <input class="tour-seek" type="range" aria-label="观看体验演示进度" min="0" :max="TOUR_DURATION" step="100"
+          :aria-valuetext="scenes[sceneIndex].title + ' ' + clock(playbackTime)" :value="playbackTime" @input="scrubTour" />
       </div>
-      <p class="demo-status" role="status">{{ status }}</p>
+      <div class="tour-controls">
+        <button v-if="!reduced" class="tour-play" :aria-label="manual ? '观看演示' : held ? '继续演示' : '暂停演示'" @click="togglePlayback">
+          <svg viewBox="0 0 24 24" aria-hidden="true" :key="held || manual"><path :d="held || manual ? 'M7 4v16l13-8Z' : 'M5 5h5v14H5Zm9 0h5v14h-5Z'" /></svg>
+        </button>
+        <p class="demo-status" role="status"><span :key="manual ? scene : status">{{ status }}</span></p>
+        <output aria-live="off">{{ clock(playbackTime) }} <span>/ {{ clock(TOUR_DURATION) }}</span></output>
+      </div>
     </div>
     <Teleport to="body"><div v-if="dragged" class="card-ghost" aria-hidden="true" :style="{ left: point.x + 'px', top: point.y + 'px', ...cardStyle(dragged) }">{{ dragged.name }}</div></Teleport>
   </div>
 </template>
 
 <style scoped>
-.feature-demo { display: grid; grid-template-columns: minmax(220px, .65fr) minmax(0, 1.35fr); gap: 36px; align-items: center; }
-.demo-scenes { display: grid; gap: 8px; }
-.demo-scene { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 14px 16px; text-align: left; border: 1px solid var(--vp-c-divider); border-radius: 8px; color: var(--vp-c-text-2); background: transparent; transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out); }
-.demo-scene[aria-pressed=true] { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
-.demo-scene span:first-child { font-size: 12px; opacity: .65; }
-.demo-scene span:last-child { margin-left: auto; }
-.demo-scene:focus-visible, .mini-divider:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 3px; }
-.demo-description { margin-top: 26px; }
-.demo-description h3 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
-.demo-description p { font-size: 15px; line-height: 1.85; color: var(--vp-c-text-2); }
-.demo-description .demo-tip { font-size: 13px; margin-top: 16px; }
-.demo-preview { min-width: 0; padding: 18px; border: 1px solid var(--vp-c-divider); border-radius: 12px; background: var(--vp-c-bg-soft); }
-.demo-toolbar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; color: var(--vp-c-text-2); font-size: 12px; }
-.demo-toolbar > div { display: flex; gap: 12px; white-space: nowrap; }
-.demo-toolbar button { color: var(--vp-c-brand-1); }
+.feature-demo { display: grid; grid-template-columns: minmax(292px, .95fr) minmax(0, 2fr); gap: clamp(32px, 5vw, 86px); align-items: center; }
+.demo-selector .eyebrow { margin-bottom: 14px; }
+.demo-tip { margin-top: 14px; color: var(--vp-c-text-2); font-size: 14px; }
+.demo-selector h2 { font-size: clamp(32px, 3.3vw, 48px); font-weight: 720; line-height: 1.3; letter-spacing: -.04em; }
+.demo-scenes { margin-block: clamp(22px, 2.6vw, 42px) 24px; display: grid; grid-auto-rows: 1fr; position: relative; isolation: isolate; }
+.demo-scenes::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(100% / 3);
+  transform: translateY(calc(var(--step) * 100%));
+  border-radius: var(--card-radius);
+  background: var(--vp-c-brand-soft);
+}
+.demo-scene { display: flex; align-items: center; gap: clamp(10px, 1vw, 16px); padding: clamp(12px, 1.2vw, 20px); color: var(--vp-c-text-1); font-size: 17px; font-weight: 650; text-align: left; border-radius: var(--card-radius); }
+.demo-scene small { display: block; margin-top: 4px; color: var(--vp-c-text-2); font-size: clamp(12px, 1vw, 14px); line-height: 1.6; font-weight: 400; }
+.demo-scene svg, .demo-toolbar svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.scene-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; color: var(--vp-c-text-2); background: var(--vp-c-bg-elv); box-shadow: var(--card-shadow); border-radius: 13px; }
+.demo-scene[aria-pressed=true] { color: var(--vp-c-brand-1); }
+.demo-scene[aria-pressed=true] .scene-icon, .tour-play { color: var(--primary-text); background: var(--button-primary-bg); }
+.demo-scene .scene-arrow { margin-left: auto; flex: none; width: 16px; opacity: 0; transform: translateX(-6px); }
+.demo-scene[aria-pressed=true] .scene-arrow { opacity: 1; transform: none; }
+.demo-more { display: inline-flex; gap: 8px; color: var(--vp-c-brand-1); font-size: 14px; font-weight: 550; }
+.demo-preview {
+  min-width: 0;
+  padding: 0 14px 12px;
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow), 0 16px 52px color-mix(in srgb, var(--vp-c-brand-1) 9%, transparent);
+}
+.demo-toolbar, .tour-controls { display: flex; align-items: center; gap: 12px; }
+.demo-toolbar { height: 58px; white-space: nowrap; padding-inline: 3px; }
+.demo-toolbar strong, .demo-toolbar button { display: inline-flex; align-items: center; gap: 6px; }
+.demo-toolbar strong { margin-right: auto; font-size: 14px; font-weight: 600; }
+.demo-toolbar button { height: 34px; border-radius: 10px; font-size: 13px; font-weight: 550; }
+.demo-toolbar svg { width: 16px; height: 16px; }
+.demo-mode { background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); padding: 0 12px; }
+.demo-replay { color: var(--vp-c-text-2); padding: 0 5px; }
 .software-miniature { --mini-bg: #222428; --mini-side: #1d2023; --mini-card: #303338; --mini-text: #f1f2f5; --mini-muted: #aeb6c1; --mini-border: #414851; --mini-overlay: #17202b; display: grid; grid-template-columns: 22% minmax(0,1fr); grid-template-rows: minmax(0,1fr); gap: 7px; padding: 7px; position: relative; aspect-ratio: 800 / 520; border-radius: 9px; background: var(--mini-bg); color: var(--mini-text); line-height: 1.35; }
 .software-miniature.is-light { --mini-bg: #f4f6f9; --mini-side: #ebeef3; --mini-card: #fff; --mini-text: #202630; --mini-muted: #4a5565; --mini-border: #d7dde7; --mini-overlay: #f7f9fc; }
 .mini-search { padding: 4px 5px; border-radius: 4px; background: var(--mini-card); color: var(--mini-muted); overflow: hidden; white-space: nowrap; }
@@ -356,22 +467,20 @@ function onCardUp(event) {
 .demo-cursor.is-pressed svg { transform: scale(.9); transform-origin: 3px 3px; }
 .demo-cursor i { position: absolute; left: -9px; top: -9px; width: 24px; height: 24px; border: 2px solid #00c8ff; border-radius: 50%; background: #00c8ff30; }
 .demo-card-ghost { position: absolute; left: -40px; top: -24px; width: 90px; height: 54px; border: 2px solid #00c8ff; border-radius: 5px; background-size: cover; opacity: .9; }
-.tour-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin: 22px 0 20px; }
-.tour-heading > div > span { color: var(--vp-c-text-2); font-size: 12px; }
-.tour-heading h4 { margin: 5px 0 0; font-size: 20px; font-weight: 600; }
-.tour-heading output { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tour-heading output span { color: var(--vp-c-text-2); }
-.tour-track { position: relative; display: flex; gap: 6px; }
-.tour-chapter { display: flex; min-width: 0; flex-direction: column; justify-content: center; align-items: start; gap: 12px; min-height: 88px; padding: 14px; border: 1px solid var(--vp-c-divider); border-radius: 12px; color: var(--vp-c-text-2); background: var(--vp-c-bg-alt); text-align: left; }
-.tour-chapter svg { width: 28px; height: 22px; }
-.tour-chapter > span { font-size: 13px; font-weight: 500; }
-.tour-chapter[aria-pressed=true] { border-color: var(--vp-c-brand-1); background: color-mix(in srgb, var(--vp-c-brand-1) 16%, var(--vp-c-bg-alt)); color: var(--vp-c-text-1); }
-.tour-playhead-clip { position: absolute; inset: -8px 0 0; overflow: hidden; pointer-events: none; }
-.tour-playhead-position { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; }
-.tour-playhead-position > i { position: absolute; left: 0; top: 4px; bottom: 0; border-left: 2px solid var(--vp-c-text-1); }
-.tour-playhead-position > i::before { content: ''; position: absolute; top: -4px; left: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--vp-c-text-1); }
-.tour-seek { position: absolute; z-index: 2; left: 0; top: -12px; width: 100%; height: 24px; margin: 0; opacity: 0; cursor: ew-resize; }
-.tour-track:has(.tour-seek:focus-visible) { outline: 2px solid var(--vp-c-brand-1); outline-offset: 5px; border-radius: 12px; }
+.tour-track { position: relative; height: 30px; display: grid; align-items: center; }
+.tour-playhead-clip { display: flex; gap: 4px; margin: 0 5px; }
+.tour-chapter { height: 5px; border-radius: 8px; overflow: hidden; background: var(--vp-c-divider); }
+.tour-chapter i { display: block; height: 100%; transform-origin: left; background: var(--button-primary-bg); }
+.tour-seek { position: absolute; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: pointer; }
+.tour-seek::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--button-primary-bg); }
+.tour-seek::-moz-range-thumb { border: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--button-primary-bg); }
+.tour-controls { min-height: 34px; padding-inline: 2px; }
+.tour-play { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; }
+.tour-play svg { width: 16px; height: 16px; fill: currentColor; }
+.demo-status { color: var(--vp-c-text-2); font-size: 13px; line-height: 1.6; }
+.demo-status span { display: block; }
+.tour-controls output { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tour-controls output span { color: var(--vp-c-text-2); font-weight: 400; }
 .mini-clear { position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; font-size: 12px; line-height: 16px; color: #fff; background: #101418c9; border-radius: 3px; }
 .mini-tile.is-over { outline: 2px solid #00a1d6; outline-offset: 1px; }
 .preset-picker { position: absolute; inset: 7px; overflow: auto; border-radius: 6px; padding: 12px; background: var(--mini-side); color: var(--mini-text); }
@@ -383,15 +492,72 @@ function onCardUp(event) {
 .preset-grid button { min-width: 0; padding: 7px; border: 1px solid var(--mini-border); border-radius: 6px; font-size: 10px; }
 .preset-grid button[aria-pressed=true] { border-color: var(--vp-c-brand-1); color: var(--vp-c-brand-1); }
 .preset-grid svg { display: block; width: 100%; height: 44px; margin-bottom: 5px; fill: currentColor; opacity: .7; }
-.demo-status { color: var(--vp-c-text-2); font-size: 12px; line-height: 1.7; }
-.demo-status { color: var(--vp-c-text-2); font-size: 12px; line-height: 1.7; }
-.demo-status { min-height: 40px; margin: 12px 0 0; }
 .card-ghost { position: fixed; z-index: 100; width: 120px; height: 76px; padding: 7px; display: flex; align-items: end; border: 1px solid #00a1d6; border-radius: 7px; background-size: cover; color: white; text-shadow: 0 1px 4px black; transform: translate(-50%,-50%) rotate(-3deg); box-shadow: 0 16px 40px #0005; pointer-events: none; }
 .drop-flash { position: absolute; inset: -2px; border: 2px solid #00a1d6; border-radius: 6px; pointer-events: none; animation: drop-land 360ms var(--ease-out) both; }
 @keyframes drop-land { from { opacity: 1; transform: scale(.96); } to { opacity: 0; transform: scale(1.04); } }
 @media (hover:hover) and (pointer:fine) { .mini-follow:hover { border-color: #00a1d6; } .preset-grid button:hover { background: var(--mini-card); } }
-@media (max-width:900px) { .feature-demo { grid-template-columns: 1fr; gap: 20px; } .demo-scenes { grid-template-columns: repeat(3,minmax(0,1fr)); } .demo-scene { min-height: 48px; padding: 10px; gap: 8px; font-size: 12px; } .demo-scene span:last-child { display:none; } .demo-description { margin-top: 18px; } }
-@media (max-width:480px) { .demo-preview { padding: 12px; } .software-miniature { gap: 4px; padding: 4px; } .mini-wall { --mini-gap: 4px; } .mini-sidebar { padding: 3px; gap: 3px; } .mini-controls { gap: 3px; padding: 3px; } .mini-badge { top: 2px; left: 2px; padding: 1px 2px; } .mini-brand { font-size: 6px; } .mini-tools { grid-template-columns: 1fr 18px 14px; } .mini-theme { width:18px; height:18px; font-size:13px; } .preset-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; } .preset-picker { inset:4px; padding:8px; } .preset-header { gap:6px; margin-bottom:8px; flex-wrap:wrap; } .preset-header > span { display:none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .software-miniature, .mini-sidebar, .mini-controls { transition: background-color 180ms, color 180ms; }
+  .demo-scenes::before { transition: transform 340ms var(--ease-out); }
+  .demo-scene, .scene-icon, .scene-arrow, .demo-more span, .demo-toolbar button, .demo-replay svg,
+  .tour-play, .mini-follow, .mini-theme span, .mini-actions button, .mini-controls button, .mini-clear,
+  .mini-divider span, .preset-grid button, .preset-back, .demo-cursor svg {
+    transition: transform 220ms var(--ease-out), color 160ms, background-color 180ms, border-color 160ms, opacity 180ms;
+  }
+  .demo-scene[aria-pressed=true] .scene-icon svg, .tour-play svg, .mini-controls button[aria-pressed=true] svg { animation: icon-in 300ms var(--ease-out); }
+  .demo-status span, .preset-picker, .mini-wall, .mini-sidebar { animation: step-in 240ms var(--ease-out); }
+  .mini-stream-image, .mini-video-label, .demo-card-ghost { animation: stream-in 260ms var(--ease-out); }
+  .demo-cursor i { animation: press-in 300ms var(--ease-out); }
+  .feature-demo[data-manual=false][data-scene=ratio] .mini-divider span,
+  .feature-demo[data-manual=false][data-scene=sound] [data-tour-volume="0"],
+  .feature-demo[data-manual=false][data-scene=layout] .mini-actions button { animation: show-control 900ms ease-out; }
+  @keyframes show-control { 35% { box-shadow: 0 0 0 4px #00b6e65e, 0 0 16px #00b6e6ad; } }
+  .mini-theme[aria-pressed=true] span { transform: rotate(180deg); }
+  .mini-follow.is-selected, .mini-follow:active { transform: scale(.96); }
+  .mini-divider:active span, .mini-divider:focus-visible span { transform: scale(1.4, 1.35); }
+  @media (hover: hover) {
+    .demo-scene:hover .scene-icon, .demo-toolbar button:hover, .tour-play:hover, .preset-grid button:hover { transform: translateY(-2px); }
+    .demo-more:hover span { transform: translate(2px,-2px); }
+    .demo-replay:hover svg { transform: rotate(-50deg); }
+    .mini-divider:hover span { transform: scaleY(1.35); }
+  }
+  .demo-scene:active .scene-icon, .demo-toolbar button:active, .tour-play:active, .mini-clear:active,
+  .mini-controls button:active, .mini-actions button:active, .preset-grid button:active, .preset-back:active { transform: scale(.94); }
+  @keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes icon-in { from { opacity: .45; transform: scale(.7); } }
+  @keyframes press-in { from { transform: scale(.55); } }
+  @keyframes stream-in { from { opacity: .35; transform: scale(.96); } }
+}
+@media (max-width: 900px) {
+  .feature-demo { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .demo-selector { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .demo-selector .eyebrow { grid-area: 1 / 1; margin: 0; }
+  .demo-more { grid-area: 1 / 2; font-size: 13px; }
+  .demo-selector h2 { grid-column: 1 / -1; font-size: clamp(20px, 5.7vw, 36px); margin-block: 14px 20px; }
+  .demo-selector br, .demo-tip, .demo-scene small, .demo-scene .scene-arrow { display: none; }
+  .demo-scenes { margin: 0; grid-column: 1 / -1; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .demo-scenes::before { width: calc(100% / 3); height: 100%; transform: translateX(calc(var(--step) * 100%)); border-radius: 12px; }
+  .demo-scene { padding: 12px 0; justify-content: center; gap: 6px; font-size: 14px; }
+  .demo-scenes .demo-scene .scene-icon { width: 18px; height: 18px; color: inherit; background: none; box-shadow: none; }
+  .scene-icon svg { width: 18px; height: 18px; }
+}
+@media (max-width: 560px) {
+  .demo-preview { padding: 0 8px 8px; border-radius: 16px; }
+  .demo-toolbar { gap: 6px; height: 48px; padding: 0; }
+  .demo-toolbar strong, .demo-toolbar button { font-size: 12px; gap: 4px; }
+  .demo-toolbar img { width: 18px; height: 18px; }
+  .demo-mode { padding-inline: 7px; }
+  .demo-replay { padding: 0; }
+  .tour-controls { min-height: 40px; gap: 8px; }
+  .tour-controls output { font-size: 11px; }
+  .demo-status { font-size: 12px; }
+}
+@media (max-width: 365px) {
+  .demo-scene { font-size: 13px; gap: 4px; }
+  .demo-toolbar strong img, .demo-replay svg { display: none; }
+  .tour-controls { min-height: 42px; }
+}
+@media (max-width:480px) { .software-miniature { gap: 4px; padding: 4px; } .mini-wall { --mini-gap: 4px; } .mini-sidebar { padding: 3px; gap: 3px; } .mini-controls { gap: 3px; padding: 3px; } .mini-badge { top: 2px; left: 2px; padding: 1px 2px; } .mini-brand { font-size: 6px; } .mini-tools { grid-template-columns: 1fr 18px 14px; } .mini-theme { width:18px; height:18px; font-size:13px; } .preset-grid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; } .preset-picker { inset:4px; padding:8px; } .preset-header { gap:6px; margin-bottom:8px; flex-wrap:wrap; } .preset-header > span { display:none; } }
 @media (prefers-reduced-motion:reduce) { .drop-flash { display:none; animation:none; } .demo-cursor { display:none; } .card-ghost { transform:translate(-50%,-50%); } }
 @media (max-width:480px) { .software-miniature { width:100%; min-width:0; min-height:220px; } }
 @media (max-width:480px) { .mini-controls > span:first-child, .mini-controls > span:last-child { display:none; } .mini-controls { gap:2px; } .mini-controls button { min-width:14px; } .mini-volume { min-width:12px; } }

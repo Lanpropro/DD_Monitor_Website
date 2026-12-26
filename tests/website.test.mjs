@@ -555,7 +555,8 @@ function mountGallery({ reduced = false, intersection = true } = {}) {
     disconnect() { disconnected = true }
   }
   const script = read('docs/.vitepress/theme/ScreenshotShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ shots, active, selectShot, position, openShot, viewer, hover, focus, schedule })', {
+  const state = runInNewContext(script + '\n;({ shots, active, previous, selectShot, position, openShot, viewer, hover, focus, schedule })', {
+    defineExpose() {},
     ref: value => ({ value }),
     onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
     window: { matchMedia: () => media, ...(intersection ? { IntersectionObserver: Observer } : {}) },
@@ -608,11 +609,15 @@ test('gallery side selection, wraparound and portrait positioning use the same a
   const positions = () => [0, 1, 2].map(state.position)
   assert.deepEqual(positions(), ['center', 'right', 'left'])
   state.selectShot(-1)
+  assert.equal(state.previous.value, 0)
   assert.deepEqual(positions(), ['right', 'left', 'center'])
   assert.equal(state.shots[state.active.value].file, 'portrait.webp')
   state.selectShot(3)
   assert.equal(state.active.value, 0)
+  state.selectShot(0)
+  assert.equal(state.previous.value, 2, 'clicking the current tab leaves the outgoing panel in place')
   state.openShot(1)
+  assert.equal(state.previous.value, 0)
   assert.equal(state.viewer.value.open, false)
   assert.deepEqual(positions(), ['left', 'center', 'right'])
   gallery.unmount()
@@ -730,10 +735,11 @@ function mountMiniature({ empty = true, reduced = false, observer = true } = {})
   const rootElement = { contains: element => element.inside, querySelector: selector => selector === '.mini-follow-list' ? followList : selector === '.software-miniature' ? surface : selector === '.mini-wall' ? { getBoundingClientRect: () => rect } : { focus() { backFocus++ } } }
   class Observer { constructor(fn) { notify = fn } observe() {} disconnect() { disconnected = true } }
   const script = read('docs/.vitepress/theme/FeatureDemo.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ presets, preset, presetId, columns, cellStyle, slots, cards, selected, dragged, over, light, pickerOpen, selectCard, placeCard, clearSlot, changePreset, onCardDown, onCardMove, onCardUp, cancelCard, openPicker, closePicker, scenes, scene, manual, held, reduced, tourTime, tourFrame, sceneDuration, playbackTime, clock, seekTour, selectScene, replayTour, scrubTour, takeControl, ratio, volumes, muted, setRatio, setVolume, toggleMute, resizeDown, resizeMove, resizeUp })', {
+  const state = runInNewContext(script + '\n;({ presets, preset, presetId, columns, cellStyle, slots, cards, selected, dragged, over, light, pickerOpen, selectCard, placeCard, clearSlot, changePreset, onCardDown, onCardMove, onCardUp, cancelCard, openPicker, closePicker, scenes, scene, manual, held, reduced, tourTime, tourFrame, sceneDuration, playbackTime, clock, seekTour, selectScene, replayTour, scrubTour, takeControl, togglePlayback, ratio, volumes, muted, setRatio, setVolume, toggleMute, resizeDown, resizeMove, resizeUp })', {
     computed: fn => ({ get value() { return fn() } }),
     nextTick: fn => fn(),
     ref: value => ({ value: value === null && nullRefs++ === 1 ? rootElement : value }),
+    defineExpose() {},
     TOUR_CHAPTERS, TOUR_DURATION, viewingTourFrame, withBase: value => value,
     onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
     requestAnimationFrame: fn => { frames.set(++next, fn); return next }, cancelAnimationFrame: id => frames.delete(id),
@@ -745,6 +751,78 @@ function mountMiniature({ empty = true, reduced = false, observer = true } = {})
     tick(now) { const [id, fn] = frames.entries().next().value; frames.delete(id); fn(now) },
     get disconnected() { return disconnected }, get backFocus() { return backFocus }, hit(index, inside = true) { target = index === null ? null : { dataset: { miniSlot: String(index) }, inside } } }
 }
+
+test('viewing controls follow the player without discarding manual changes on pause or drag', () => {
+  const page = mountMiniature({ empty: false }), s = page.state
+  page.mount(); page.visible(true)
+  page.tick(100); page.tick(150)
+  s.togglePlayback()
+  assert.equal(s.held.value, true)
+  assert.equal(page.frames.size, 0)
+  s.togglePlayback()
+  assert.equal(s.tourTime.value, 50)
+  assert.equal(page.frames.size, 1)
+  s.scrubTour({ target: { value: 27800 } })
+  s.togglePlayback()
+  assert.equal(s.playbackTime.value, 27800)
+  assert.equal(page.frames.size, 1)
+  s.takeControl()
+  s.setRatio(74); s.setVolume(1, 18)
+  assert.equal(s.scene.value, 'sound')
+  assert.equal(s.ratio.value, 74)
+  assert.equal(s.playbackTime.value, 40000)
+  s.selectCard('c'); s.placeCard(0)
+  assert.equal(s.scene.value, 'layout')
+  assert.equal(s.volumes.value[1], 18)
+  assert.equal(s.slots.value[0].id, 'c')
+  assert.equal(page.frames.size, 0)
+  for (const resume of [() => s.selectScene('ratio'), s.replayTour, () => s.scrubTour({ target: { value: 41000 } })]) {
+    s.takeControl(); s.selectCard('b')
+    resume()
+    assert.equal(s.selected.value, null)
+    assert.equal(s.manual.value, false)
+  }
+  page.unmount()
+  const quiet = mountMiniature({ reduced: true })
+  quiet.mount(); quiet.visible(true); quiet.state.togglePlayback()
+  assert.equal(quiet.frames.size, 0)
+  quiet.unmount()
+})
+
+test('the tour crosses chapters without resetting unchanged tiles and replays from a clean state', () => {
+  const page = mountMiniature({ empty: false }), s = page.state
+  page.mount(); page.visible(true)
+  s.scrubTour({ target: { value: 21900 } })
+  s.togglePlayback()
+  const before = s.slots.value
+  page.tick(100); page.tick(150)
+  assert.equal(s.slots.value, before)
+  page.tick(200)
+  assert.equal(s.scene.value, 'ratio')
+  assert.equal(s.playbackTime.value, 22000)
+  s.takeControl(); s.clearSlot(3); s.setVolume(4, 8); s.toggleMute(5)
+  s.replayTour()
+  assert.equal(s.scene.value, 'sound')
+  assert.equal(s.playbackTime.value, 40000)
+  assert.equal(s.slots.value[3].id, 'd')
+  assert.equal(s.volumes.value[4], 40)
+  assert.equal(s.muted.value[5], false)
+  page.unmount()
+})
+
+test('hero links choose the matching demo and motion leaves the actual miniature mounted', () => {
+  const home = read('docs/.vitepress/theme/HomePage.vue')
+  const demo = read('docs/.vitepress/theme/FeatureDemo.vue')
+  assert.match(home, /href="#layouts" @click="gallery.selectShot\(1\)".*实时弹幕/)
+  assert.match(home, /href="#viewing" @click="viewing.selectScene\('sound'\)".*独立音量/)
+  assert.match(demo, /class="demo-scenes".*'--step': sceneIndex/)
+  assert.match(demo, /class="demo-scene" :aria-pressed="scene === item.id"/)
+  assert.match(demo, /@click.capture="takeControl" @input.capture="takeControl"/)
+  assert.match(home, /class="plugin-demo-heading"[^>]*data-reveal.*:key="previewPlugin"/)
+  assert.match(home, /v-else :key="previewPlugin" class="plugin-card"/)
+  assert.doesNotMatch(demo, /<div[^>]*class="software-miniature"[^>]*:key/)
+  assert.match(demo, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?\.demo-scenes::before \{ transition: transform/)
+})
 
 test('the virtual pointer and the demonstrated layout, ratio and sound share the same seekable clock', () => {
   const page = mountMiniature({ empty: false }), s = page.state

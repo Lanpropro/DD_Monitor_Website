@@ -8,6 +8,7 @@ const shots = [
   { file: 'portrait.webp', width: 1080, height: 1702, label: '竖屏布局', caption: '换到竖屏，让画面上下排开。', icon: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 16h2' }
 ]
 const active = ref(0)
+const previous = ref(-1)
 const reel = ref(null)
 const viewer = ref(null)
 let observer, manual, timer
@@ -22,9 +23,13 @@ function schedule() {
 }
 
 function selectShot(index) {
-  active.value = (index + shots.length) % shots.length
+  const next = (index + shots.length) % shots.length
+  if (next !== active.value) previous.value = active.value
+  active.value = next
   schedule()
 }
+
+defineExpose({ selectShot })
 
 function position(index) {
   if (active.value === index) return 'center'
@@ -70,16 +75,16 @@ onUnmounted(() => {
 <template>
   <section id="layouts" class="gallery" aria-labelledby="gallery-title" @focusin="focus(true)" @focusout="focus(false)">
     <h2 id="gallery-title">把喜欢的直播，<span>放在一起。</span></h2>
-    <div class="gallery-tabs" role="group" aria-label="截图布局" @pointerenter="hover(true)" @pointerleave="hover(false)">
+    <div class="gallery-tabs" :style="{ '--active': active }" role="group" aria-label="截图布局" @pointerenter="hover(true)" @pointerleave="hover(false)">
       <button v-for="(shot, i) in shots" :key="shot.file" :aria-pressed="active === i" @click="selectShot(i)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="shot.icon" /></svg>{{ shot.label }}
       </button>
     </div>
-    <p class="gallery-caption">{{ shots[active].caption }}</p>
+    <p class="gallery-caption"><span :key="active">{{ shots[active].caption }}</span></p>
     <div ref="reel" class="gallery-reel" :class="{ 'is-portrait': shots[active].height > shots[active].width }"
       @pointerenter="hover(true)" @pointerleave="hover(false)">
       <button v-for="(shot, i) in shots" :key="shot.file" class="gallery-panel"
-        :data-position="position(i)" :class="{ vertical: shot.height > shot.width }"
+        :data-position="position(i)" :class="{ vertical: shot.height > shot.width, outgoing: previous === i }"
         :style="{ '--ratio': shot.width / shot.height }" :tabindex="active === i ? 0 : -1"
         :aria-label="(active === i ? '放大' : '切换至') + shot.label + '截图'" @click="openShot(i)">
         <span class="window-label">
@@ -127,16 +132,32 @@ onUnmounted(() => {
 }
 .gallery svg { width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .gallery-tabs {
-  display: inline-flex;
+  --gap: 5px;
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  position: relative;
   align-items: center;
   margin: clamp(16px, 1.3vw, 32px) auto 0;
   border-radius: 48px;
   padding: 5px;
-  gap: 5px;
+  gap: var(--gap);
   background: color-mix(in srgb, var(--vp-c-bg) 78%, transparent);
   border: 1px solid var(--vp-c-divider);
 }
+/* 选中底色从第一个网格单元出发，切换中途再点击也能从当前位置转向。 */
+.gallery-tabs::before {
+  content: "";
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  place-self: stretch;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--button-primary-bg);
+  transform: translateX(calc(var(--active) * (100% + var(--gap))));
+}
 .gallery-tabs button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -148,21 +169,22 @@ onUnmounted(() => {
   border-radius: 40px;
   color: var(--vp-c-text-2);
 }
-.gallery-tabs button:hover { color: var(--vp-c-brand-1); }
-.gallery-tabs button[aria-pressed=true] { background: var(--button-primary-bg); color: var(--primary-text); }
+.gallery-tabs button[aria-pressed=true] { color: var(--primary-text); }
 .gallery-caption { margin: 12px 0 clamp(22px, 1.65vw, 40px); font-size: clamp(14px, 1vw, 20px); line-height: 1.6; color: var(--vp-c-text-2); }
 /* 三张图共用基准高度，宽度由原图比例决定。竖图作为侧图时也不裁切。 */
 .gallery-reel {
   --controls-height: clamp(310px, 11vw + 6svh + 95px, 416px);
   --image-height: min(31vw, clamp(210px, 100svh - var(--vp-nav-height) - var(--controls-height), 720px));
   --bar: clamp(36px, 2.6vw, 52px);
-  width: calc(var(--image-height) * 3);
+  --reel-width: calc(var(--image-height) * 3);
+  width: var(--reel-width);
   height: calc(var(--image-height) + var(--bar));
   position: relative;
   margin-inline: auto;
   perspective: calc(var(--image-height) * 4);
 }
 .gallery-panel {
+  --offset: calc(var(--reel-width) * .23);
   position: absolute;
   width: calc(var(--image-height) * var(--ratio));
   left: 50%;
@@ -188,12 +210,15 @@ onUnmounted(() => {
 .window-label span { overflow: hidden; text-overflow: ellipsis; }
 .window-label img { width: 1.5em; height: 1.5em; }
 .window-label svg { margin-left: auto; }
-.gallery-panel:not([data-position=center]) { opacity: .58; cursor: pointer; z-index: 1; }
-.gallery-panel:not([data-position=center]) .window-label svg { visibility: hidden; }
-.gallery-panel[data-position=left] { left: 27%; transform: translateX(-50%) rotateY(18deg) scale(.8); }
-.gallery-panel[data-position=right] { left: 73%; transform: translateX(-50%) rotateY(-18deg) scale(.8); }
-.vertical[data-position=left] { left: 10%; }
-.vertical[data-position=right] { left: 90%; }
+/* 侧图只蒙一层底色。轮换到另一侧的第三张图从后面经过，不能透出。 */
+.gallery-panel::after { content: ""; position: absolute; inset: 0; background: var(--vp-c-bg); opacity: 0; pointer-events: none; }
+.gallery-panel:not([data-position=center]) { cursor: pointer; z-index: 0; }
+.gallery-panel:not([data-position=center])::after { opacity: .4; }
+.gallery-panel.outgoing { z-index: 1; }
+.gallery-panel:not([data-position=center]) .window-label svg { opacity: 0; }
+.gallery-panel.vertical { --offset: calc(var(--reel-width) * .4); }
+.gallery-panel[data-position=left] { transform: translateX(calc(-50% - var(--offset))) rotateY(18deg) scale(.8); }
+.gallery-panel[data-position=right] { transform: translateX(calc(-50% + var(--offset))) rotateY(-18deg) scale(.8); }
 .gallery-arrow, .close-viewer {
   position: absolute;
   display: grid;
@@ -210,13 +235,10 @@ onUnmounted(() => {
 .gallery-arrow { top: 50%; transform: translateY(-50%); }
 .previous { left: 4%; }
 .next { right: 4%; }
-@media (hover: hover) {
-  .gallery-panel:not([data-position=center]):hover { opacity: .85; }
+@media (hover: hover) and (pointer: fine) {
+  .gallery-tabs button[aria-pressed=false]:hover { color: var(--vp-c-brand-1); }
+  .gallery-panel:not([data-position=center]):hover::after { opacity: .15; }
   .gallery-arrow:hover, .close-viewer:hover { background: #234669; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .gallery-panel { transition: left 440ms var(--ease-out), transform 440ms var(--ease-out), opacity 240ms ease; }
-  .gallery-tabs button { transition: background-color 160ms, color 160ms; }
 }
 dialog {
   position: fixed;
@@ -239,14 +261,43 @@ dialog img { display: block; max-width: 96vw; max-height: 94svh; width: auto; he
 @media (max-width: 760px) {
   .gallery { padding-bottom: 20px; }
   .gallery h2 { font-size: clamp(23px, 6.3vw, 34px); }
-  .gallery-tabs { padding: 4px; gap: 2px; }
+  .gallery-tabs { padding: 4px; --gap: 2px; }
   .gallery-tabs button { font-size: 13px; padding: 8px 11px; }
   .gallery-tabs svg { display: none; }
   .gallery-caption { margin-block: 10px 20px; font-size: 13px; }
   .gallery-reel { --image-height: 46vw; --bar: 34px; width: 100%; }
   .gallery-reel.is-portrait { --image-height: min(104vw, 54svh, max(210px, 100svh - 360px)); }
+  .gallery-panel { max-height: 100%; }
   .gallery-panel:not([data-position=center]) { display: none; }
   .previous { left: 2%; }
   .next { right: 2%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-tabs::before { transition: transform 320ms var(--ease-out); }
+  .gallery-tabs button { transition: color 140ms, scale 150ms var(--ease-out); }
+  .gallery-caption span { display: inline-block; animation: caption-in 240ms var(--ease-out); }
+  @keyframes caption-in { from { opacity: 0; transform: translateY(5px); } }
+  .gallery-panel { transition: transform 420ms var(--ease-out); }
+  .gallery-panel::after { transition: opacity 220ms; }
+  .window-label svg { transition: opacity 180ms, scale 180ms var(--ease-out); }
+  .gallery-arrow, .close-viewer { transition: background-color 180ms, scale 150ms var(--ease-out); }
+  .gallery-tabs button:active, .gallery-arrow:active, .close-viewer:active { scale: .93; }
+  .gallery-panel:active .window-label svg { scale: .85; }
+  @media (max-width: 760px) {
+    .gallery-reel { transition: height 320ms var(--ease-out); }
+    .gallery-panel[data-position=center] { animation: panel-in 240ms var(--ease-out); }
+    @keyframes panel-in { from { opacity: 0; transform: translateX(-50%) scale(.97); } }
+  }
+  dialog, dialog::backdrop {
+    opacity: 0;
+    transition: opacity 180ms, scale 220ms var(--ease-out), display 220ms allow-discrete, overlay 220ms allow-discrete;
+  }
+  dialog { scale: .96; }
+  dialog[open], dialog[open]::backdrop { opacity: 1; }
+  dialog[open] { scale: 1; }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop { opacity: 0; }
+    dialog[open] { scale: .96; }
+  }
 }
 </style>
