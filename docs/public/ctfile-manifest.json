@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-26T08:09:06.167647+00:00",
+  "generated_at": "2026-12-26T11:33:20.559110+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -442,16 +442,22 @@
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/match-sync-v2.2.2/match_sync-2.2.2.zip"
     },
     "plugin-catalog.json": {
-      "fid": "f17569923081707",
+      "fid": "f17569923825459",
       "name": "plugin-catalog.json",
-      "size": 8921,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/domestic-live-v2.0/plugin-catalog.json"
+      "size": 520,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.1/plugin-catalog.json"
     },
     "proxy_control-1.0.zip": {
       "fid": "f17569922880088",
       "name": "proxy_control-1.0.zip",
       "size": 131101,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.0/proxy_control-1.0.zip"
+    },
+    "proxy_control-1.1.zip": {
+      "fid": "f17569923825447",
+      "name": "proxy_control-1.1.zip",
+      "size": 137126,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.1/proxy_control-1.1.zip"
     },
     "qie_live-1.1.zip": {
       "fid": "f17569922879636",
