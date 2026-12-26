@@ -73,7 +73,10 @@ onUnmounted(() => {
       <SplashWall />
       <div class="hero-body">
         <div class="hero-copy" data-reveal>
-          <a class="release-badge" :href="release.release"><i></i>{{ release.tag }} 正式版 <span aria-hidden="true">↗</span></a>
+          <div class="hero-brand">
+            <img :src="withBase('/app-badge.png')" width="256" height="256" alt="" />
+            <a class="release-badge" :href="release.release"><i></i>{{ release.tag }} 正式版 <span aria-hidden="true">↗</span></a>
+          </div>
           <h1 id="hero-title" tabindex="-1">DD 监控室 <span>CE</span></h1>
         </div>
         <div class="hero-intro" data-reveal data-reveal-delay="90">

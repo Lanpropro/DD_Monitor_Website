@@ -65,6 +65,18 @@ test('Pages uses the project base and plugin links follow the configured deploym
   }
 })
 
+test('the cover pairs the badge icon with the release link and keeps the title text-only', () => {
+  const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
+  const home = read('docs/.vitepress/dist/index.html')
+  const brand = home.match(/<div class="hero-brand"[^>]*>(.*?)<\/div>/s)?.[1]
+  assert.ok(brand?.includes(`src="${base}app-badge.png"`))
+  assert.match(brand, /<img[^>]*alt=""[^>]*>\s*<a class="release-badge"/)
+  assert.match(home, /<h1 id="hero-title"[^>]*>DD 监控室 <span>CE<\/span><\/h1>/)
+  const image = readFileSync(resolve(root, 'docs/.vitepress/dist/app-badge.png'))
+  assert.equal(image.readUInt32BE(16), 256)
+  assert.equal(image.readUInt32BE(20), 256)
+})
+
 test('the browser tab, header and software previews share the default app icon', () => {
   const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
   const home = read('docs/.vitepress/dist/index.html')
