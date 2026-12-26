@@ -7,11 +7,15 @@
     "bili_watchlater-1.5.2.zip",
     "bili_watchlater-1.5.zip",
     "chzzk_live-1.0.zip",
+    "chzzk_live-1.1.zip",
     "ddtracker-1.0.2.zip",
     "domestic_live-2.0.zip",
+    "douyin_live-1.1.1.zip",
     "douyin_live-1.1.zip",
+    "douyu_live-1.0.1.zip",
     "douyu_live-1.0.zip",
     "global_live-1.2-legacy.zip",
+    "huya_live-1.0.1.zip",
     "huya_live-1.0.zip",
     "live_translate-1.1.zip",
     "m3u_live-1.2.zip",
@@ -19,7 +23,9 @@
     "proxy_control-1.0.zip",
     "qie_live-1.1.zip",
     "tencent_video_live-1.1.zip",
+    "twitch_live-1.0.1.zip",
     "twitch_live-1.0.zip",
+    "youtube_live-1.1.1.zip",
     "youtube_live-1.1.zip"
   ]
 }
