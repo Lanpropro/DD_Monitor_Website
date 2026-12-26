@@ -492,167 +492,139 @@ test('every generated internal link, anchor and local asset resolves under the P
   }
 })
 
-function mountGallery({ reduced = false, intersection = true, resize = true } = {}) {
+function mountGallery({ reduced = false, intersection = true } = {}) {
   const timers = new Map(), listeners = new Map()
-  const media = { matches: reduced, addEventListener() {}, removeEventListener() {} }
-  const story = { offsetHeight: 1200, top: 140, getBoundingClientRect() { return { top: this.top } } }
-  const pin = { offsetHeight: 600 }
-  const product = { offsetHeight: 520 }
+  let mount, unmount, notify, mediaChange, next = 0, disconnected = false
+  const media = {
+    matches: reduced,
+    addEventListener(name, fn) { mediaChange = fn },
+    removeEventListener(name, fn) { if (mediaChange === fn) mediaChange = undefined }
+  }
   const doc = { hidden: false, addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) }
-  let mount, unmount, notify, measure, next = 0, refs = 0, disconnected = false, sizeDisconnected = false
   class Observer {
     constructor(callback) { notify = callback }
     observe() {}
     disconnect() { disconnected = true }
   }
-  class SizeObserver {
-    constructor(callback) { measure = callback }
-    observe() { measure() }
-    disconnect() { sizeDisconnected = true }
-  }
   const script = read('docs/.vitepress/theme/ScreenshotShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ active, progress, controlsReady, productHeight, enhanced, selectShot, interact, update, preferenceChanged })', {
-    ref: value => ({ value: value === null ? [story, pin, product][refs++] : value }),
+  const state = runInNewContext(script + '\n;({ shots, active, selectShot, position, openShot, viewer, hover, focus, schedule })', {
+    ref: value => ({ value }),
     onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
-    window: { innerHeight: 800, matchMedia: () => media, ...(intersection ? { IntersectionObserver: Observer } : {}), ...(resize ? { ResizeObserver: SizeObserver } : {}), addEventListener() {}, removeEventListener() {} },
-    document: doc, IntersectionObserver: Observer, ResizeObserver: SizeObserver, getComputedStyle: () => ({ top: '100px' }),
-    setTimeout: fn => { timers.set(++next, fn); return next }, clearTimeout: id => timers.delete(id),
-    cancelAnimationFrame() {}, requestAnimationFrame() { return 1 }
+    window: { matchMedia: () => media, ...(intersection ? { IntersectionObserver: Observer } : {}) },
+    document: doc, IntersectionObserver: Observer,
+    setTimeout: fn => { timers.set(++next, fn); return next }, clearTimeout: id => timers.delete(id)
   })
+  state.viewer.value = { open: false, showModal() { this.open = true } }
   mount()
-  return { state, story, doc, media, timers, listeners, unmount,
-    visible(value) { notify?.([{ isIntersecting: value }]) },
-    resizeProduct(height) { product.offsetHeight = height; measure?.() },
-    tick() { const fn = timers.values().next().value; assert.ok(fn, 'expected a scheduled slide'); timers.clear(); fn() },
-    get disconnected() { return disconnected },
-    get sizeDisconnected() { return sizeDisconnected }
+  return { state, doc, timers, listeners, unmount,
+    visible(ratio) { notify?.([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]) },
+    setManual(value) { media.matches = value; mediaChange?.() },
+    tick() { const fn = timers.values().next().value; assert.ok(fn); timers.clear(); fn() },
+    get disconnected() { return disconnected && !mediaChange }
   }
 }
 
-test('screenshot scroll contracts the display and playback loops only while being watched', () => {
+test('gallery rotates only in view and pauses independently for pointer, focus and hidden pages', () => {
   const gallery = mountGallery()
-  assert.equal(gallery.state.productHeight.value, 520)
-  gallery.resizeProduct(680)
-  assert.equal(gallery.state.productHeight.value, 680, 'layout follows the real frame height after a viewport resize')
-  assert.equal(gallery.state.progress.value, 0)
-  gallery.visible(true)
-  assert.equal(gallery.timers.size, 0, 'no slideshow before the controls are revealed')
-  gallery.story.top = -500
-  gallery.state.update()
-  assert.equal(gallery.state.progress.value, 1)
-  for (const expected of [1, 2, 0]) { gallery.tick(); assert.equal(gallery.state.active.value, expected) }
-  gallery.state.selectShot(2)
-  assert.equal(gallery.state.active.value, 2)
-  assert.equal(gallery.timers.size, 1, 'manual selection restarts the automatic slideshow')
-  gallery.state.interact(true)
-  assert.equal(gallery.timers.size, 0, 'do not advance beneath a pointer or keyboard focus')
-  gallery.state.interact(false)
-  assert.equal(gallery.timers.size, 1)
-  gallery.doc.hidden = true
-  gallery.listeners.get('visibilitychange')()
-  assert.equal(gallery.timers.size, 0)
-  gallery.doc.hidden = false
-  gallery.visible(false)
-  assert.equal(gallery.timers.size, 0)
-  gallery.visible(true)
-  assert.equal(gallery.timers.size, 1)
+  const { state, timers, doc, listeners } = gallery
+  gallery.visible(.3)
+  assert.equal(timers.size, 0)
+  gallery.visible(1)
+  for (const expected of [1, 2, 0]) { gallery.tick(); assert.equal(state.active.value, expected) }
+  state.hover(true)
+  assert.equal(timers.size, 0)
+  state.focus(true)
+  state.hover(false)
+  assert.equal(timers.size, 0)
+  state.focus(false)
+  assert.equal(timers.size, 1)
+  doc.hidden = true
+  listeners.get('visibilitychange')()
+  assert.equal(timers.size, 0)
+  doc.hidden = false
+  listeners.get('visibilitychange')()
+  assert.equal(timers.size, 1)
+  gallery.visible(0)
+  assert.equal(timers.size, 0)
+  gallery.visible(.5)
+  assert.equal(timers.size, 1)
   gallery.unmount()
-  assert.equal(gallery.timers.size, 0)
-  assert.equal(gallery.listeners.size, 0)
+  assert.equal(timers.size, 0)
+  assert.equal(listeners.size, 0)
   assert.ok(gallery.disconnected)
-  assert.ok(gallery.sizeDisconnected)
 })
 
-test('restored screenshot contraction starts at the sticky offset and spans the scroll tail', () => {
+test('gallery side selection, wraparound and portrait positioning use the same active shot', () => {
   const gallery = mountGallery()
-  // The 600px scroll range is the full distance between the sticky start and the tail end.
-  gallery.story.top = 160
-  gallery.state.update()
-  assert.equal(gallery.state.progress.value, 0)
-  gallery.story.top = 100
-  gallery.state.update()
-  assert.equal(gallery.state.progress.value, 0)
-  gallery.story.top = -440
-  gallery.state.update()
-  assert.ok(Math.abs(gallery.state.progress.value - .9) < .001)
+  const { state } = gallery
+  const positions = () => [0, 1, 2].map(state.position)
+  assert.deepEqual(positions(), ['center', 'right', 'left'])
+  state.selectShot(-1)
+  assert.deepEqual(positions(), ['right', 'left', 'center'])
+  assert.equal(state.shots[state.active.value].file, 'portrait.webp')
+  state.selectShot(3)
+  assert.equal(state.active.value, 0)
+  state.openShot(1)
+  assert.equal(state.viewer.value.open, false)
+  assert.deepEqual(positions(), ['left', 'center', 'right'])
   gallery.unmount()
 })
 
-test('the sticky screenshot and facts stay vertically centered with compact controls', () => {
+test('opening the active portrait pauses rotation until its dialog closes', () => {
+  const gallery = mountGallery()
+  const { state, timers } = gallery
+  gallery.visible(1)
+  state.selectShot(2)
+  state.openShot(2)
+  assert.ok(state.viewer.value.open)
+  assert.equal(timers.size, 0)
+  gallery.visible(1)
+  assert.equal(timers.size, 0)
+  state.viewer.value.open = false
+  state.schedule()
+  assert.equal(timers.size, 1)
+  gallery.unmount()
+})
+
+test('gallery ships each real aspect ratio, including the vertical side panel and full image', () => {
+  const home = read('docs/.vitepress/dist/index.html')
+  const gallery = home.slice(home.indexOf('id="layouts"'), home.indexOf('class="facts"'))
+  assert.ok(gallery.includes('id="gallery-title"') && gallery.includes('class="gallery-tabs"'))
+  assert.ok(gallery.indexOf('class="gallery-tabs"') < gallery.indexOf('class="gallery-reel"'))
+  assert.ok(!gallery.includes(' inert'))
+  const images = gallery.match(/<img class="software-shot"[^>]*>/g)
+  assert.equal(images.length, 3)
+  for (const [i, name] of ['landscape', 'danmaku', 'portrait'].entries()) {
+    assert.ok(images[i].includes(base + 'screenshots/' + name + '.webp'))
+    const bytes = readFileSync(resolve(root, 'docs/public/screenshots/' + name + '.webp'))
+    const header = bytes.indexOf(Buffer.from([0x9d,0x01,0x2a]))
+    const width = bytes.readUInt16LE(header + 3) & 0x3fff
+    const height = bytes.readUInt16LE(header + 5) & 0x3fff
+    assert.ok(images[i].includes('width="' + width + '"') && images[i].includes('height="' + height + '"'))
+  }
   const source = read('docs/.vitepress/theme/ScreenshotShowcase.vue')
-  const home = read('docs/.vitepress/theme/HomePage.vue')
-  const styles = read('docs/.vitepress/theme/style.css')
-  const pin = source.match(/\.screenshot-pin \{([^}]+)\}/)[1]
-  const enhancedPin = source.match(/\.is-enhanced \.screenshot-pin \{([^}]+)\}/)[1]
-  const tail = source.match(/\.is-enhanced::after \{([^}]+)\}/)[1]
-  const controls = source.match(/\.gallery-controls \{([^}]+)\}/)[1]
-  const details = source.match(/\.showcase-details \{([^}]+)\}/)[1]
-  assert.match(pin, /justify-content:\s*center/, 'the gallery is centered inside its sticky viewport')
-  assert.match(pin, /gap:\s*12px/, 'the controls stay close to the screenshot')
-  assert.match(controls, /gap:\s*8px/, 'the controls and source note form one compact group')
-  assert.match(details, /gap:\s*14px/, 'the facts row joins the centered showcase group')
-  assert.match(styles, /\.facts \{[^}]*width:\s*100%/, 'the facts row keeps the full container width')
-  assert.match(styles, /\.facts \{[^}]*padding:\s*26px 0 38px/, 'the facts row keeps its vertical padding')
-  assert.match(enhancedPin, /min-height:\s*calc\(100svh - var\(--vp-nav-height\) - 48px\)/,
-    'the sticky viewport spans the area below the navigation bar')
-  assert.match(tail, /height:\s*45svh/, 'the original scroll distance is restored')
-  assert.match(source, /--shot-scale': enhanced \? 1 - progress \* \.18 : 1/, 'the original contraction is restored')
-  assert.ok(source.includes('<slot />'), 'the facts row is rendered inside the sticky showcase')
-  const facts = home.indexOf('<div class="facts"')
-  assert.ok(facts > home.indexOf('<ScreenshotShowcase>') && facts < home.indexOf('</ScreenshotShowcase>'),
-    'the facts row is no longer outside the centered group')
-  const gallery = mountGallery()
-  gallery.story.top = -500
-  gallery.state.update()
-  assert.equal(gallery.state.progress.value, 1, 'the fully revealed state still reaches the center')
-  gallery.unmount()
+  assert.ok(source.includes("'--ratio': shot.width / shot.height"))
+  assert.match(source, /\.software-shot \{[^}]*height: auto;[^}]*object-fit: contain/)
+  assert.match(source, /dialog img \{[^}]*object-fit: contain/)
+  assert.ok(!source.includes('object-fit: cover'))
+  assert.ok(home.indexOf('class="facts"') < home.indexOf('id="viewing"'))
 })
 
-test('the facts row enters with the later part of the screenshot scroll', () => {
-  const source = read('docs/.vitepress/theme/ScreenshotShowcase.vue')
-  const home = read('docs/.vitepress/theme/HomePage.vue')
-  assert.match(source, /'--facts': controlsReady \|\| !enhanced \? 1 : Math\.min\(1, Math\.max\(0, \(progress - \.62\) \/ \.32\)\)/,
-    'the facts row starts after the screenshot controls')
-  const rule = source.match(/:slotted\(\.facts\) \{([^}]+)\}/)[1]
-  assert.match(rule, /opacity:\s*var\(--facts\)/, 'the row fades in with scroll progress')
-  assert.match(rule, /translateY\(calc\(\(1 - var\(--facts\)\) \* 18px\)\)/, 'the row rises into place')
-  assert.ok(!home.includes('<div class="facts"><div data-reveal'),
-    'the generic entrance does not compete with the scroll-linked row')
-})
-
-test('revealed screenshot controls stay visible during a ratio change', () => {
-  assert.match(read('docs/.vitepress/theme/ScreenshotShowcase.vue'), /'--frame-ratio': active === 2 \? 5 \/ 8 : 16 \/ 9/, 'the new portrait screenshot keeps its actual 5:8 proportions')
-  const gallery = mountGallery()
-  gallery.story.top = -500
-  gallery.state.update()
-  assert.equal(gallery.state.controlsReady.value, true)
-  gallery.state.selectShot(2)
-  gallery.resizeProduct(800)
-  gallery.story.top = -110
-  gallery.state.update()
-  assert.equal(gallery.state.controlsReady.value, true, 'resizing must not hide or disable the selected controls')
-  gallery.story.top = 100
-  gallery.state.update()
-  assert.equal(gallery.state.controlsReady.value, false, 'returning to the start restores the scroll reveal')
-  gallery.unmount()
-})
-
-test('screenshot reduced-motion and observer fallback expose manual controls without autoplay', () => {
-  for (const options of [{ reduced: true }, { intersection: false }, { resize: false }]) {
+test('narrow screens, reduced motion and missing observation keep manual navigation available', () => {
+  for (const options of [{ reduced: true }, { intersection: false }]) {
     const gallery = mountGallery(options)
-    gallery.visible(true)
-    assert.equal(gallery.state.enhanced.value, false)
-    assert.equal(gallery.state.progress.value, 1)
+    gallery.visible(1)
     assert.equal(gallery.timers.size, 0)
-    gallery.state.selectShot(1)
-    assert.equal(gallery.state.active.value, 1)
+    gallery.state.selectShot(2)
+    assert.equal(gallery.state.active.value, 2)
     gallery.unmount()
   }
   const gallery = mountGallery()
-  gallery.media.matches = true
-  gallery.state.preferenceChanged()
-  assert.equal(gallery.state.enhanced.value, false)
-  assert.equal(gallery.state.progress.value, 1)
+  gallery.visible(1)
+  gallery.setManual(true)
+  assert.equal(gallery.timers.size, 0)
+  gallery.setManual(false)
+  assert.equal(gallery.timers.size, 1)
   gallery.unmount()
 })
 

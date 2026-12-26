@@ -98,10 +98,9 @@ onUnmounted(() => {
       </div>
       <a class="explore-more" href="#layouts">查看软件界面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
     </section>
-    <div id="layouts" class="home-content">
-      <ScreenshotShowcase>
-        <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ plugins.length }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
-      </ScreenshotShowcase>
+    <ScreenshotShowcase />
+    <div class="home-content">
+      <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ plugins.length }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
 
       <section id="viewing" class="home-section viewing-section">
         <div class="section-heading"><div data-reveal><p class="eyebrow">01 / 观看体验</p><h2>把直播墙，<br />调成你的样子。</h2></div><div data-reveal data-reveal-delay="120"><p class="section-description">摆放直播 · 调整比例 · 控制声音</p><a :href="withBase('/software')">了解全部软件功能 ↗</a></div></div>

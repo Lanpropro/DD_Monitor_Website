@@ -345,7 +345,7 @@ onUnmounted(() => {
 }
 .splash-hint {
   position: absolute;
-  bottom: 28px;
+  bottom: max(28px, min(12svh, 144px));
   right: 32px;
   margin: 0;
   padding: 5px 14px;

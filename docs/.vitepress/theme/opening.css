@@ -21,7 +21,17 @@
   grid-area: 1 / 1 / 2 / -1;
   mask-image: linear-gradient(to right, #0003, #0002 18%, #0002 var(--copy-edge), #000 76%);
 }
+/* 画面墙的下沿淡入画廊，保留下滑入口和拖动手势。 */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(15svh, 180px);
+  background: linear-gradient(transparent, var(--vp-c-bg));
+  pointer-events: none;
+}
 .hero-body {
+  z-index: 1;
   grid-area: 1 / 1;
   align-self: center;
   position: relative;
@@ -57,7 +67,7 @@
 .hotspots a:nth-child(1) { left: 61%; top: 24%; }
 .hotspots a:nth-child(2) { left: max(48%, calc(var(--copy-edge) + 24px)); top: 66%; }
 .hotspots a:nth-child(3) { right: 5%; top: 60%; }
-.explore-more { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; font-size: 13px; letter-spacing: .12em; color: var(--vp-c-text-1); text-shadow: 0 0 6px var(--vp-c-bg); }
+.explore-more { position: absolute; z-index: 2; bottom: 24px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; font-size: 13px; letter-spacing: .12em; color: var(--vp-c-text-1); text-shadow: 0 0 6px var(--vp-c-bg); }
 @media (hover: hover) {
   .hero .secondary:hover, .release-badge:hover { background: var(--control-hover); border-color: var(--vp-c-brand-1); }
   .hotspots a:hover { background: #19365f; border-color: #9beaff; }
