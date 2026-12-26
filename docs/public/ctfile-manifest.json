@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-25T18:32:37.670605+00:00",
+  "generated_at": "2026-12-26T08:09:06.167647+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -363,6 +363,12 @@
       "size": 22594,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.0/chzzk_live-1.0.zip"
     },
+    "chzzk_live-1.1.zip": {
+      "fid": "f17569923804902",
+      "name": "chzzk_live-1.1.zip",
+      "size": 25561,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.1/chzzk_live-1.1.zip"
+    },
     "ddtracker-1.0.2.zip": {
       "fid": "f17569923152837",
       "name": "ddtracker-1.0.2.zip",
@@ -375,11 +381,23 @@
       "size": 100528,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/domestic-live-v2.0/domestic_live-2.0.zip"
     },
+    "douyin_live-1.1.1.zip": {
+      "fid": "f17569923804983",
+      "name": "douyin_live-1.1.1.zip",
+      "size": 85637,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyin-live-v1.1.1/douyin_live-1.1.1.zip"
+    },
     "douyin_live-1.1.zip": {
       "fid": "f17569922879870",
       "name": "douyin_live-1.1.zip",
       "size": 83901,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyin-live-v1.1/douyin_live-1.1.zip"
+    },
+    "douyu_live-1.0.1.zip": {
+      "fid": "f17569923804943",
+      "name": "douyu_live-1.0.1.zip",
+      "size": 60206,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyu-live-v1.0.1/douyu_live-1.0.1.zip"
     },
     "douyu_live-1.0.zip": {
       "fid": "f17569922879688",
@@ -392,6 +410,12 @@
       "name": "global_live-1.2-legacy.zip",
       "size": 23177,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/global-live-v1.2/global_live-1.2-legacy.zip"
+    },
+    "huya_live-1.0.1.zip": {
+      "fid": "f17569923804931",
+      "name": "huya_live-1.0.1.zip",
+      "size": 51795,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/huya-live-v1.0.1/huya_live-1.0.1.zip"
     },
     "huya_live-1.0.zip": {
       "fid": "f17569922879667",
@@ -441,11 +465,23 @@
       "size": 48613,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/tencent-video-live-v1.1/tencent_video_live-1.1.zip"
     },
+    "twitch_live-1.0.1.zip": {
+      "fid": "f17569923804880",
+      "name": "twitch_live-1.0.1.zip",
+      "size": 24534,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0.1/twitch_live-1.0.1.zip"
+    },
     "twitch_live-1.0.zip": {
       "fid": "f17569922879291",
       "name": "twitch_live-1.0.zip",
       "size": 22637,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0/twitch_live-1.0.zip"
+    },
+    "youtube_live-1.1.1.zip": {
+      "fid": "f17569923805491",
+      "name": "youtube_live-1.1.1.zip",
+      "size": 12165772,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/youtube-live-v1.1.1/youtube_live-1.1.1.zip"
     },
     "youtube_live-1.1.zip": {
       "fid": "f17569922880179",
