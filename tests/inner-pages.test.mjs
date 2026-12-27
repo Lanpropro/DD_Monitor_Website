@@ -93,7 +93,7 @@ test('community credits link local portraits to the correct profiles and point t
   const catalog = read('plugins/index')
   const credits = within(catalog, /<section id="contributors"[\s\S]*?<\/section>/)
   const profiles = credits.match(/<a\b[^>]*>[\s\S]*?<\/a>/g)
-  const logins = ['Lanpropro', 'laplace-dragon', 'Mrhaimian', 'reon-nynes', 'Soraray', 'Sarff11']
+  const logins = ['Lanpropro', 'laplace-dragon', 'Mrhaimian', 'reon-nynes', 'Soraray']
   assert.equal(profiles.length, logins.length)
   for (const login of logins) {
     const link = profiles.find(tag => tag.includes('href="https://github.com/' + login + '"'))

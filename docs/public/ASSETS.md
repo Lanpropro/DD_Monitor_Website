@@ -9,7 +9,6 @@
 - [`contributors/Mrhaimian.png`](https://avatars.githubusercontent.com/u/57253133?s=96&v=4)
 - [`contributors/reon-nynes.png`](https://avatars.githubusercontent.com/u/269856396?s=96&v=4)
 - [`contributors/Soraray.jpg`](https://avatars.githubusercontent.com/u/109157702?s=96&v=4)
-- [`contributors/Sarff11.png`](https://avatars.githubusercontent.com/u/128397020?s=96&v=4)
 
 ## 网站与软件界面
 
