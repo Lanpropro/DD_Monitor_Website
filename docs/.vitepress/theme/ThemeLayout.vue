@@ -33,7 +33,7 @@ provide('toggle-appearance', createAppearanceToggle(isDark, nextTick))
     <template #aside-outline-after>
       <nav class="doc-related" aria-label="相关链接">
         <a :href="withBase('/download')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载软件</a>
-        <a :href="withBase('/guide#反馈问题')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM8 9h8m-8 4h5"/></svg>反馈问题</a>
+        <a :href="withBase('/guide/feedback')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM8 9h8m-8 4h5"/></svg>反馈问题</a>
         <a :href="withBase('/plugins/#contributors')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>插件贡献者</a>
         <a href="https://github.com/Lanpropro/DD_Monitor_CE" target="_blank" rel="noopener noreferrer"><span class="vpi-social-github" aria-hidden="true"></span>在 GitHub 上查看</a>
       </nav>

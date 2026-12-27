@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
 const repository = 'https://github.com/Lanpropro/DD_Monitor_Plugins'
 const link = repository + '/issues/new?template=4-community.yml'
-const guideLink = (process.env.SITE_BASE || '/DD_Monitor_Website/') + 'guide#贡献插件'
+const guideLink = (process.env.SITE_BASE || '/DD_Monitor_Website/') + 'guide/contribute'
 
 test('home and plugin catalog share a static submission entry without accounts or status tracking', () => {
   const component = read('docs/.vitepress/theme/PluginSubmission.vue')
@@ -58,17 +58,21 @@ test('home and catalog link to the guide and keep first-time registration and St
   }
 })
 
-test('the contribution guide distinguishes community releases, source PRs and feedback channels', () => {
-  const guide = decodeURI(read('docs/.vitepress/dist/guide.html'))
+test('the contribution and feedback guides distinguish community releases, source PRs and issue channels', () => {
+  const guide = decodeURI(read('docs/.vitepress/dist/guide/contribute.html'))
+  const feedback = decodeURI(read('docs/.vitepress/dist/guide/feedback.html'))
   assert.ok(guide.includes('id="贡献插件"'))
   for (const url of [
     'https://github.com/Lanpropro/DD_Monitor_Plugin_Template/generate', link,
-    repository + '/blob/main/CONTRIBUTING.md#日常开发与-pr',
-    repository + '/blob/main/community/README.md', repository + '/issues/new/choose'
+    repository + '/blob/main/CONTRIBUTING.md#日常开发与-pr'
   ]) assert.ok(guide.includes(`href="${url}"`), url)
+  for (const url of [
+    'https://github.com/Lanpropro/DD_Monitor_CE/issues',
+    repository + '/blob/main/community/README.md', repository + '/issues/new/choose'
+  ]) assert.ok(feedback.includes(`href="${url}"`), url)
   assert.match(guide, /\[社区插件\].*验收/)
   assert.match(guide, /无需重复申请/)
-  for (const content of [guide, read('README.md'), read('docs/.vitepress/theme/PluginSubmission.vue')]) {
+  for (const content of [guide, feedback, read('README.md'), read('docs/.vitepress/theme/PluginSubmission.vue')]) {
     assert.doesNotMatch(content, /plugin-submission\.yml|SUBMISSIONS\.md|无需 Fork 或创建 PR/)
   }
 })

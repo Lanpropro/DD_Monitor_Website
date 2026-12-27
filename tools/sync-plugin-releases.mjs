@@ -65,7 +65,7 @@ export async function ensurePluginPages(plugins, directory = new URL('../docs/pl
   for (const plugin of plugins) {
     const file = new URL(`${plugin.id}.md`, directory)
     try { await access(file); continue } catch (error) { if (error.code !== 'ENOENT') throw error }
-    await writeFile(file, `---\ntitle: ${JSON.stringify(plugin.name)}\n---\n\n# 插件详情\n\n<PluginInfo id="${plugin.id}" />\n\n## 安装与使用\n\n请先确认最低软件版本，再[按安装教程导入 ZIP](/guide#安装插件)。具体功能、使用要求及更新记录见上方“发布说明”。\n`)
+    await writeFile(file, `---\ntitle: ${JSON.stringify(plugin.name)}\n---\n\n# 插件详情\n\n<PluginInfo id="${plugin.id}" />\n\n## 安装与使用\n\n请先确认最低软件版本，再[按安装教程导入 ZIP](/guide/plugins)。具体功能、使用要求及更新记录见上方“发布说明”。\n`)
   }
 }
 

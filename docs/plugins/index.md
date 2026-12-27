@@ -22,7 +22,7 @@ import PluginContributors from '../.vitepress/theme/PluginContributors.vue'
 
 ## 下载后怎么安装？
 
-在「设置 → 插件」中导入单个插件的 ZIP，启用后点击「重启以应用」。旧版本按页面提示保存并重启。[查看安装与升级步骤](/guide#安装插件)
+在「设置 → 插件」中导入单个插件的 ZIP，启用后点击「重启以应用」。旧版本按页面提示保存并重启。[查看安装与升级步骤](/guide/plugins)
 
 请下载插件专用的 ZIP。GitHub 自动生成的 **Source code ZIP** 包含整个仓库的源码，无法作为单个插件导入。
 

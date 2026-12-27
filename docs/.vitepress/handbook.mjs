@@ -1,7 +1,6 @@
 import { displayPlugins } from '../data/plugin-display.mjs'
 
 const pluginLink = plugin => ({ text: plugin.name, link: '/plugins/' + plugin.id })
-const guideLink = (heading, text = heading) => ({ text, link: '/guide#' + encodeURIComponent(heading) })
 const platforms = displayPlugins.filter(plugin => plugin.platformPlugins)
 
 // 和下载目录共用平台分组，新增插件时同步产生文档链接。
@@ -10,9 +9,10 @@ export const sidebar = [
     { text: '从下载到第一面直播墙', link: '/guide' },
     { text: '软件功能介绍', link: '/software' },
     { text: '下载与兼容性', link: '/download' },
-    guideLink('安装插件', '安装与升级插件')
+    { text: '安装与升级插件', link: '/guide/plugins' }
   ] },
   { text: '直播平台', collapsed: false, items: [
+    { text: '添加其他平台直播间', link: '/guide/platforms' },
     { text: 'B 站直播互动', link: '/plugins/bili_live' },
     ...platforms.map(group => ({
       ...pluginLink(group), collapsed: true, items: group.platformPlugins.map(pluginLink)
@@ -23,7 +23,9 @@ export const sidebar = [
     ...displayPlugins.filter(plugin => !plugin.platformPlugins).map(pluginLink)
   ] },
   { text: '帮助与贡献', collapsed: false, items: [
-    guideLink('常见问题'), guideLink('反馈问题'), guideLink('贡献插件')
+    { text: '常见问题', link: '/guide/faq' },
+    { text: '反馈问题', link: '/guide/feedback' },
+    { text: '贡献插件', link: '/guide/contribute' }
   ] }
 ]
 

@@ -106,8 +106,6 @@
   width: 2px; background: var(--vp-c-brand-1);
 }
 .VPSidebar .VPSidebarItem.is-active > .item .text { font-weight: 600; }
-.VPSidebar:has(.is-active > .item a[href*="#"]) .is-active > .item:has(a[href$="/guide"])::before { display: none; }
-.VPSidebar:has(.is-active > .item a[href*="#"]) .is-active > .item a[href$="/guide"] .text { color: var(--vp-c-text-2); font-weight: 400; }
 .VPDoc .VPDocAsideOutline .content { padding-left: 16px; }
 .VPDoc .VPDocAsideOutline .outline-link.active { color: var(--vp-c-brand-1); font-weight: 600; }
 .VPDoc .VPDocAsideOutline .outline-marker { width: 2px; }

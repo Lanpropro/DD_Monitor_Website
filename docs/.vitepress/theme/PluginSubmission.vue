@@ -7,7 +7,7 @@ import { withBase } from 'vitepress'
     <span class="vpi-social-github submission-mark" aria-hidden="true"></span>
     <div>
       <h2>也有一个插件想分享？</h2>
-      <p>在公开 GitHub 仓库发布稳定版并附上 ZIP，由仓库所有者申请。收录后，官方会定期检查插件更新，无需重复申请。<a :href="withBase('/guide#贡献插件')">查看贡献指南</a></p>
+      <p>在公开 GitHub 仓库发布稳定版并附上 ZIP，由仓库所有者申请。收录后，官方会定期检查插件更新，无需重复申请。<a :href="withBase('/guide/contribute')">查看贡献指南</a></p>
     </div>
     <div class="submission-actions">
       <a class="submit-plugin" href="https://github.com/Lanpropro/DD_Monitor_Plugins/issues/new?template=4-community.yml"

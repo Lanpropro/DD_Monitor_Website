@@ -20,7 +20,7 @@ npm run dev
 
 ## 修改内容
 
-首页与插件目录共用 [PluginSubmission.vue](docs/.vitepress/theme/PluginSubmission.vue)。卡片提供[站内贡献指南](docs/guide.md#贡献插件)和 GitHub [社区插件收录申请](https://github.com/Lanpropro/DD_Monitor_Plugins/issues/new?template=4-community.yml)入口，网站不处理账号或审核状态。
+首页与插件目录共用 [PluginSubmission.vue](docs/.vitepress/theme/PluginSubmission.vue)。卡片提供[站内贡献指南](docs/guide/contribute.md)和 GitHub [社区插件收录申请](https://github.com/Lanpropro/DD_Monitor_Plugins/issues/new?template=4-community.yml)入口，网站不处理账号或审核状态。
 
 独立插件由作者在自己的公开仓库发布带 ZIP 的稳定版，首次由仓库所有者申请收录，后续版本由官方定期检查。直接贡献源码仍向插件仓库的 `develop` 分支提交 PR。维护入口时请核对插件仓库默认分支的[贡献指南](https://github.com/Lanpropro/DD_Monitor_Plugins/blob/main/CONTRIBUTING.md#独立仓库投稿)和[收录表单](https://github.com/Lanpropro/DD_Monitor_Plugins/blob/main/.github/ISSUE_TEMPLATE/4-community.yml)。社区索引目前不自动同步到展示卡片。
 

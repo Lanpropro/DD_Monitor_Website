@@ -1,11 +1,20 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { movedGuideSection } from '../docs/.vitepress/theme/guide-redirect.mjs'
 import { catalogEntries, countPlugins, displayPlugins, platformGroups } from '../docs/data/plugin-display.mjs'
 import release from '../docs/data/software-release.json' with { type: 'json' }
 import plugins from '../docs/data/plugins.json' with { type: 'json' }
 
 const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
+const guideArticles = {
+  guide: ['从下载到第一面直播墙', '启动软件'],
+  'guide/plugins': ['安装与升级插件', '安装插件', '升级或禁用插件'],
+  'guide/platforms': ['添加其他平台直播间', '国内直播', '海外直播'],
+  'guide/faq': ['常见问题', '插件导入成功-却不能播放', '有画面-没有聊天', '画质名称为什么不是统一的-1080p', '海外直播加载失败'],
+  'guide/feedback': ['反馈问题', '选择反馈渠道', '提供复现信息'],
+  'guide/contribute': ['贡献插件', '首次申请收录社区插件', '收录后如何更新', '如何直接贡献源码']
+}
 const read = name => readFileSync(new URL('../docs/.vitepress/dist/' + name + '.html', import.meta.url), 'utf8')
 const within = (html, pattern) => {
   const match = html.match(pattern)
@@ -33,20 +42,40 @@ test('software features and guide shortcuts link to the corresponding article he
   for (const id of ids) assert.ok(software.includes(`<h2 id="${id}"`), id)
 
   const guide = decodeURI(read('guide'))
-  const sidebar = within(guide, /<aside[^>]*class="VPSidebar"[^>]*>[\s\S]*?<\/aside>/)
   assert.ok(guide.includes('href="#启动软件"'))
-  for (const heading of ['安装插件', '常见问题', '反馈问题', '贡献插件']) {
-    assert.ok(sidebar.includes(`href="${base}guide#${heading}"`), heading)
-    assert.ok(guide.includes(`<h2 id="${heading}"`))
-  }
   assert.ok(guide.includes(`href="${base}download#windows-安装器"`))
   assert.ok(read('download').includes('id="windows-安装器"'))
   assert.ok(guide.includes(`src="${base}screenshots/landscape.webp"`))
   assert.ok(guide.includes('id="启动软件"'))
 })
 
+test('guide sidebar links to separate articles with only their own topic headings', () => {
+  for (const [page, [title]] of Object.entries(guideArticles)) {
+    const html = read(page)
+    const sidebar = within(html, /<aside[^>]*class="VPSidebar"[^>]*>[\s\S]*?<\/aside>/)
+    assert.ok(!sidebar.includes(`href="${base}guide#`), page)
+    assert.ok(html.includes(`<h1 id="${title}"`), page)
+    for (const [target, headings] of Object.entries(guideArticles)) {
+      assert.ok(sidebar.includes(`href="${base}${target}"`), `${page} → ${target}`)
+      for (const heading of headings) {
+        assert.equal(html.includes(`id="${heading}"`), target === page, `${page} #${heading}`)
+      }
+    }
+  }
+})
+
+test('bookmarks for moved headings point at the original section in its new article', () => {
+  for (const [page, ids] of Object.entries(guideArticles)) {
+    for (const id of ids) {
+      if (['安装与升级插件', '国内直播', '海外直播', '选择反馈渠道', '提供复现信息'].includes(id)) continue
+      assert.equal(movedGuideSection('#' + encodeURIComponent(id)), page === 'guide' ? undefined : '/' + page, id)
+    }
+  }
+  for (const hash of ['', '#%', '#unknown']) assert.equal(movedGuideSection(hash), undefined)
+})
+
 test('all articles share navigation, reading metadata, an outline and related links', () => {
-  for (const name of ['guide', 'software', 'download', 'plugins/bili_live', ...plugins.map(p => 'plugins/' + p.id)]) {
+  for (const name of [...Object.keys(guideArticles), 'software', 'download', 'plugins/bili_live', ...plugins.map(p => 'plugins/' + p.id)]) {
     const html = read(name)
     assert.equal((html.match(/<h1\b/g) || []).length, 1, name)
     assert.equal((html.match(/class="doc-meta"/g) || []).length, 1, name)
@@ -55,6 +84,8 @@ test('all articles share navigation, reading metadata, an outline and related li
     assert.ok(html.includes('class="VPSidebar"'), name)
     assert.ok(html.includes('class="VPDocAsideOutline'), name)
     assert.ok(html.includes('aria-label="打印本页"'), name)
+    const related = within(html, /<nav class="doc-related"[\s\S]*?<\/nav>/)
+    assert.ok(related.includes(`href="${base}guide/feedback"`), name)
     assert.ok(html.includes(`href="${base}plugins/#contributors"`))
     assert.ok(html.includes('id="qq-feedback"'), name)
   }
@@ -82,7 +113,7 @@ test('the catalog offers every category, one download path per entry and an icon
     assert.ok(card.includes(`href="${target}"`), plugin.id)
     const detail = read('plugins/' + plugin.id)
     if (platformGroups[plugin.id]) assert.ok(detail.includes('id="下载选择"'))
-    else assert.ok(detail.includes(`href="${base}guide#安装插件"`))
+    else assert.ok(within(detail, /<main\b[\s\S]*?<\/main>/).includes(`href="${base}guide/plugins"`), plugin.id)
   }
 })
 

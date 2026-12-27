@@ -26,7 +26,7 @@ const plugin = computed(() => plugins.find(p => p.id === props.id))
       <a v-if="plugin.mirror" class="action secondary" :href="plugin.download">GitHub 备用下载</a>
       <a class="detail-link" :href="plugin.release">发布说明 ↗</a>
       <a class="detail-link" :href="`https://github.com/Lanpropro/DD_Monitor_Plugins/tree/main/plugins/${plugin.id}`">插件源码 ↗</a></div>
-    <p class="requirement">最低软件版本 v{{ plugin.minAppVersion }}{{ plugin.minAppVersion === '0.8' ? ' 热修复 1' : '' }} <span><a :href="withBase('/download#插件兼容性')">查看兼容要求</a> · <a :href="withBase('/guide#安装插件')">安装步骤</a></span></p>
+    <p class="requirement">最低软件版本 v{{ plugin.minAppVersion }}{{ plugin.minAppVersion === '0.8' ? ' 热修复 1' : '' }} <span><a :href="withBase('/download#插件兼容性')">查看兼容要求</a> · <a :href="withBase('/guide/plugins')">安装步骤</a></span></p>
     <details><summary>安装包 SHA256</summary><code class="checksum">{{ plugin.sha256 }}</code></details>
   </div>
 </template>

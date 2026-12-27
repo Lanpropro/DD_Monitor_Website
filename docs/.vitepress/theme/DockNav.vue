@@ -10,9 +10,11 @@ const items = [
   { label: '下载', link: '/download', file: 'download.md', download: true },
   { label: '帮助', link: '/guide', file: 'guide.md' }
 ]
-const current = computed(() => items.find(item => item.file.endsWith('/')
-  ? page.value.relativePath.startsWith(item.file)
-  : page.value.relativePath === item.file)?.link)
+const current = computed(() => {
+  const path = page.value.relativePath
+  if (path.startsWith('guide/')) return '/guide'
+  return items.find(item => item.file.endsWith('/') ? path.startsWith(item.file) : path === item.file)?.link
+})
 
 const nav = ref(null)
 const marker = ref(null)
