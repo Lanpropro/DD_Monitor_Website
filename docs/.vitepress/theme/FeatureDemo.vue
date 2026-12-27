@@ -186,7 +186,6 @@ function selectScene(id) {
   syncTour()
 }
 function replayTour() { selectScene(scene.value) }
-defineExpose({ selectScene })
 function scrubTour(event) {
   stopTour(); resetInteraction(); held.value = true
   const time = Math.max(0, Math.min(TOUR_DURATION, Number(event.target.value)))

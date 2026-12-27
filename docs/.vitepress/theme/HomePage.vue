@@ -9,8 +9,6 @@ import ScreenshotShowcase from './ScreenshotShowcase.vue'
 import PluginShowcase from './PluginShowcase.vue'
 import BackToIntro from './BackToIntro.vue'
 
-const gallery = ref(null)
-const viewing = ref(null)
 const page = ref(null)
 let observer
 let motion
@@ -92,19 +90,14 @@ onUnmounted(() => {
           <p class="hero-note">Windows 10 / 11　·　免费开源　·　B 站原生支持<span v-if="release.mirror"> · <a :href="release.download">GitHub 备用下载</a></span></p>
         </div>
       </div>
-      <div class="hotspots" aria-label="功能介绍">
-        <a href="#layouts" @click="gallery.selectShot(0)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 4v16M2 12h20"/></svg>多画面布局</a>
-        <a href="#viewing" @click="viewing.selectScene('sound')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>独立音量</a>
-        <a href="#layouts" @click="gallery.selectShot(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v10q0 2-2 2h-5l-4 3v-3H5q-2 0-2-2V6q0-2 2-2Zm3 5h8m-8 4h5"/></svg>实时弹幕</a>
-      </div>
       <a class="explore-more" href="#layouts">查看软件界面<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></a>
     </section>
-    <ScreenshotShowcase ref="gallery" />
+    <ScreenshotShowcase />
     <div class="home-content">
       <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ countPlugins(displayPlugins) }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
 
       <section id="viewing" class="home-section viewing-section">
-        <FeatureDemo ref="viewing" />
+        <FeatureDemo />
       </section>
 
       <section id="plugins" class="home-section home-plugins" aria-labelledby="plugins-title">
