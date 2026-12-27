@@ -1021,10 +1021,10 @@ test('preset secondary page opens inside the preview and returns focus on close 
   s.closePicker(); assert.equal(returned, 2, 'closing an already closed page must not move focus')
 })
 
-function mountPluginShowcase() {
+function mountPluginShowcase(entries = displayPlugins) {
   const script = read('docs/.vitepress/theme/PluginShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ plugins, active, selected, move })', {
-    displayPlugins, computed: fn => ({ get value() { return fn() } }), ref: value => ({ value })
+  const state = runInNewContext(script + '\n;({ plugins, active, selected, move, columns, indent })', {
+    displayPlugins: entries, computed: fn => ({ get value() { return fn() } }), ref: value => ({ value })
   })
   return state
 }
@@ -1039,6 +1039,7 @@ test('the showcase has one accessible tab and panel per plugin with match sync s
   assert.ok(tabs[0].includes('id="tab-match_sync"'))
   for (const [i, tab] of tabs.entries()) {
     const id = tab.match(/id="tab-([^"]+)"/)[1]
+    assert.match(html.split('id="tab-' + id + '"')[1].split('</button>')[0], /<svg|<img/, id)
     assert.ok(tab.includes('aria-controls="panel-' + id + '"'))
     assert.ok(tab.includes('tabindex="' + (i ? -1 : 0) + '"'))
     assert.ok(panels[i].includes('id="panel-' + id + '"'))
@@ -1098,11 +1099,22 @@ test('the active panel alone mounts its recording and the three demos have local
   }
 })
 
+test('automatically listed plugins wrap to centered rows with space for the platform icons', () => {
+  const s = mountPluginShowcase(Array.from({ length: 13 }, (_, i) => ({ id: 'plugin_' + i, icons: [] })))
+  assert.equal(s.columns, 7)
+  assert.equal(s.indent(6, s.columns), 0)
+  assert.equal(s.indent(7, s.columns), .5)
+  assert.equal(s.indent(12, 4), 1.5)
+  const source = read('docs/.vitepress/theme/PluginShowcase.vue')
+  assert.equal(source.match(/icons\[plugin.id\] \|\| defaultPluginIcon/g).length, 2)
+})
+
 test('the plugin highlight follows a single grid cell and only animates when motion is allowed', () => {
   const source = read('docs/.vitepress/theme/PluginShowcase.vue')
   const [base, motion] = source.split('@media (prefers-reduced-motion: no-preference)')
   assert.match(base, /\.plugin-tabs::before\s*\{[^}]*grid-area: 1 \/ 1 \/ 2 \/ 2;/)
-  assert.match(base, /'--column': active % 4, '--row': Math.floor\(active \/ 4\)/)
+  assert.ok(base.includes("'--column': active % 4 + indent(active, 4)"))
+  assert.ok(base.includes("'--wide-column': active % columns + indent(active, columns)"))
   assert.doesNotMatch(base, /\b(?:animation|transition):/)
   assert.match(motion, /\.plugin-tabs::before\s*\{ transition: transform/)
   assert.match(motion, /\.plugin-copy, \.plugin-art \{ transition: transform/)

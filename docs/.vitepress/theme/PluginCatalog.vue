@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { catalogEntries, countPlugins, displayPlugins as plugins } from '../../data/plugin-display.mjs'
-import { pluginIcons } from './plugin-icons.mjs'
+import { defaultPluginIcon, pluginIcons } from './plugin-icons.mjs'
 
 const categories = ['全部', ...new Set(plugins.map(p => p.category))]
 const query = ref('')
@@ -44,7 +44,7 @@ function expandGroup(event, plugin) {
             :alt="p.platforms[i]" :title="p.platforms[i]" width="28" height="28" />
         </div>
         <svg v-else class="catalog-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path :d="pluginIcons[p.id] || 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7'" />
+          <path :d="pluginIcons[p.id] || defaultPluginIcon" />
         </svg>
         <span class="version">{{ p.platformPlugins ? p.platformPlugins.length + ' 个平台' : 'v' + p.version }}</span>
       </div>

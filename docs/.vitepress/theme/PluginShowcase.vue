@@ -4,10 +4,18 @@ import { withBase } from 'vitepress'
 import { displayPlugins } from '../../data/plugin-display.mjs'
 import previews from '../../data/platform-previews.json'
 import PluginRecording from './PluginRecording.vue'
-import { pluginIcons as icons } from './plugin-icons.mjs'
+import { defaultPluginIcon, pluginIcons as icons } from './plugin-icons.mjs'
 
-const labels = { domestic_live: '国内直播', global_live: '海外直播', bili_watchlater: '稍后再看' }
+const labels = {
+  domestic_live: '国内直播', global_live: '海外直播', bili_watchlater: '稍后再看',
+  wall_spatial_audio: '空间音频', vup_radar: 'VUP 雷达', high_energy_radar: '高能雷达', danmaku_history: '弹幕历史'
+}
 const highlights = {
+  wall_spatial_audio: ['声音跟随画面位置', '耳机支持上下左右定位', '单格全屏时声音居中'],
+  vup_radar: ['追踪虚拟主播开播状态', '批量添加直播间', '自动填补空位'],
+  local_audio_replay: ['搭配 VUP 雷达使用', '最多预录 32 个直播间', '上墙后回听之前的声音'],
+  high_energy_radar: ['高亮弹幕突增的画面', '汇总观众反应', '用即时回放回看爆点'],
+  danmaku_history: ['自动补入最近 3 分钟的文字弹幕', '最多显示 30 条', '沿用弹幕屏蔽规则'],
   m3u_live: ['电视预设', 'M3U 频道', 'HLS 直播'],
   live_translate: ['选择直播间音轨', '本地语音识别', '双语字幕显示']
 }
@@ -15,6 +23,11 @@ const highlights = {
 const order = ['match_sync', 'domestic_live', 'global_live', 'bili_watchlater', 'live_translate', 'ddtracker', 'm3u_live', 'proxy_control']
 const rank = plugin => order.includes(plugin.id) ? order.indexOf(plugin.id) : order.length
 const plugins = [...displayPlugins].sort((a, b) => rank(a) - rank(b))
+const columns = Math.ceil(plugins.length / Math.ceil(plugins.length / 8))
+// 末行居中，指示底板和按钮共用相同的半格偏移。
+function indent(index, width) {
+  return Math.max(0, (Math.floor(index / width) + 1) * width - plugins.length) / 2
+}
 const active = ref(0)
 const selected = computed(() => plugins[active.value])
 
@@ -33,12 +46,14 @@ function move(event, index) {
     <a class="detail-link" :href="withBase('/plugins/')">全部插件与安装说明 ↗</a>
   </header>
   <div class="plugin-tabs" role="tablist" aria-label="插件扩展" data-reveal data-reveal-delay="60"
-    :style="{ '--count': plugins.length, '--index': active, '--column': active % 4, '--row': Math.floor(active / 4) }">
+    :style="{ '--count': columns, '--wide-column': active % columns + indent(active, columns), '--wide-row': Math.floor(active / columns),
+      '--column': active % 4 + indent(active, 4), '--row': Math.floor(active / 4) }">
     <button v-for="(plugin, i) in plugins" :key="plugin.id" role="tab" :id="'tab-' + plugin.id" :aria-label="plugin.name"
+      :style="{ '--indent': indent(i, columns), '--small-indent': indent(i, 4) }"
       :aria-controls="'panel-' + plugin.id" :aria-selected="active === i" :tabindex="active === i ? 0 : -1"
       @click="active = i" @keydown="move($event, i)">
       <span class="plugin-mark" :class="{ stack: plugin.platformPlugins }" aria-hidden="true">
-        <svg v-if="icons[plugin.id]" viewBox="0 0 24 24"><path :d="icons[plugin.id]" /></svg>
+        <svg v-if="icons[plugin.id] || !plugin.icons.length" viewBox="0 0 24 24"><path :d="icons[plugin.id] || defaultPluginIcon" /></svg>
         <i v-else v-for="image in plugin.icons.slice(0, 3)" :key="image"><img :src="withBase('/platforms/' + image)" alt="" /></i>
       </span>
       {{ labels[plugin.id] || plugin.name }}
@@ -67,8 +82,8 @@ function move(event, index) {
       </div>
       <div v-else class="plugin-art preview-points">
         <span class="plugin-mark" aria-hidden="true">
-          <svg v-if="icons[plugin.id]" viewBox="0 0 24 24"><path :d="icons[plugin.id]"/></svg>
-          <img v-else-if="plugin.icons[0]" :src="withBase('/platforms/' + plugin.icons[0])" alt="" />
+          <img v-if="plugin.icons[0]" :src="withBase('/platforms/' + plugin.icons[0])" alt="" />
+          <svg v-else viewBox="0 0 24 24"><path :d="icons[plugin.id] || defaultPluginIcon"/></svg>
         </span>
         <ul><li v-for="point in highlights[plugin.id] || plugin.features" :key="point">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>{{ point }}
@@ -101,9 +116,12 @@ function move(event, index) {
   z-index: -1;
   background: var(--vp-c-brand-soft);
   border-radius: 16px;
-  transform: translateX(calc(var(--index) * (100% + var(--gap))));
+  transform: translate(calc(var(--wide-column) * (100% + var(--gap))), calc(var(--wide-row) * (100% + var(--gap))));
 }
 .plugin-tabs button {
+  position: relative;
+  left: calc(var(--indent) * (100% + var(--gap)));
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -193,6 +211,7 @@ function move(event, index) {
 }
 @media (max-width: 960px) {
   .plugin-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plugin-tabs button { left: calc(var(--small-indent) * (100% + var(--gap))); }
   .plugin-tabs::before { transform: translate(calc(var(--column) * (100% + var(--gap))), calc(var(--row) * (100% + var(--gap)))); }
   .plugin-deck { padding: 24px; }
   .card-actions { margin-top: 18px; }
