@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseData } from '../tools/sync-software-release.mjs'
+import { releaseData, releaseHistory } from '../tools/sync-software-release.mjs'
 import { readFileSync } from 'node:fs'
 
 test('software introduction describes monitoring and recording with a synchronized current release', () => {
@@ -20,8 +20,68 @@ test('software introduction describes monitoring and recording with a synchroniz
 })
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_CE'
-function fixture() {
-  const tag = 'v0.6'
+
+test('the timeline renders official versions newest first with one current download', () => {
+  const history = JSON.parse(readFileSync(new URL('../docs/data/software-history.json', import.meta.url)))
+  const latest = JSON.parse(readFileSync(new URL('../docs/data/software-release.json', import.meta.url)))
+  const html = readFileSync(new URL('../docs/.vitepress/dist/changelog.html', import.meta.url), 'utf8')
+  const cards = html.match(/<article\b[^>]*class="release-entry"[^>]*>[\s\S]*?<\/article>/g)
+  assert.equal(cards.length, history.length)
+  assert.equal(new Set(history.map(entry => entry.tag)).size, history.length)
+  assert.equal(history[0].tag, latest.tag)
+  assert.equal(history[0].publishedOn, latest.publishedOn)
+  assert.equal(history.at(-1).tag, 'v0.1')
+  assert.ok(history.some(entry => entry.tag === 'v0.7.2-hotfix.2'))
+  assert.match(html, /<select aria-label="跳转到版本"/)
+  for (const [i, entry] of history.entries()) {
+    assert.match(entry.tag, /^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/)
+    assert.equal(entry.release, repository + '/releases/tag/' + entry.tag)
+    assert.ok(i === 0 || entry.publishedOn <= history[i - 1].publishedOn)
+    assert.ok((entry.changes.length > 0 || entry.tag === latest.tag) && entry.changes.every(text => text.trim()))
+    assert.ok(cards[i].includes(`发布于 ${entry.publishedOn.split('-').map(Number).join('/')}`))
+    assert.ok(cards[i].includes('GitHub 原文'))
+    assert.equal(cards[i].match(/<li\b/g)?.length, entry.changes.length)
+    for (const item of [`id="${entry.tag}"`, `href="#${entry.tag}"`, `datetime="${entry.publishedOn}"`, `href="${entry.release}"`]) {
+      assert.ok(cards[i].includes(item), item)
+    }
+    assert.ok(html.includes(`value="${entry.tag}"`))
+    assert.equal(cards[i].includes('class="action primary"'), i === 0)
+  }
+  assert.ok(cards[0].includes(`href="${latest.mirror || latest.download}"`))
+  assert.ok(html.includes('v0.7.2 · Hotfix 2'))
+  assert.ok(html.includes('发布于 2026/12/23'))
+})
+
+test('the timeline uses the exact app history, including corrections and every point of each release', () => {
+  const latest = { ...fixture('v1.2'), published_at: '2026-11-01T18:30:00Z', body: '- 不应从正文截取摘要' }
+  const releases = [
+    latest, fixture('v1.1'), fixture('mcp-v1.0'), fixture('diagnostics-v1.4'),
+    { ...fixture('v1.4'), draft: true }, { ...fixture('v1.3'), prerelease: true }
+  ]
+  const points = Array.from({ length: 8 }, (_, i) => '第 ' + (i + 1) + ' 条')
+  const archive = ['v1.5', 'v1.4', 'v1.3', 'v1.2', 'v1.1', 'mcp-v1.0', 'diagnostics-v1.4'].map(tag => ({
+    tag, published_on: tag === 'v1.2' ? '2026-11-02' : '2026-11-01', points
+  }))
+  const history = releaseHistory(latest, releases, archive)
+  assert.deepEqual(history.map(r => r.tag), ['v1.2', 'v1.1'])
+  assert.equal(history[0].publishedOn, '2026-11-02')
+  assert.equal(releaseData(latest, {}).publishedOn, history[0].publishedOn)
+  assert.deepEqual(history[0].changes, points)
+  archive[3].points = [...points, '同标签修订']
+  assert.deepEqual(releaseHistory(latest, releases, archive)[0].changes, archive[3].points)
+  assert.throws(() => releaseHistory(latest, [{ ...fixture('v1.1'), html_url: 'https://example.org' }], archive))
+  assert.throws(() => releaseHistory(latest, releases, [{ ...archive[3], points: [''] }]))
+  assert.throws(() => releaseHistory(latest, releases, [{ ...archive[3], published_on: 'invalid' }]))
+})
+
+test('a newly published installer can precede its history entry without inventing notes', () => {
+  const latest = { ...fixture(), body: '- 发布正文' }
+  const history = releaseHistory(latest, [fixture('v0.5')], [{ tag: 'v0.5', published_on: '2026-10-25', points: ['旧版'] }])
+  assert.deepEqual(history[0], { tag: 'v0.6', publishedOn: '2026-11-01', release: latest.html_url, changes: [] })
+  assert.deepEqual(history[1].changes, ['旧版'])
+})
+
+function fixture(tag = 'v0.6') {
   return {
     tag_name: tag, draft: false, prerelease: false,
     html_url: `${repository}/releases/tag/${tag}`, published_at: '2026-11-01T03:00:00Z',

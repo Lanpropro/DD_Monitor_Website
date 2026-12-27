@@ -1,0 +1,85 @@
+.download-page .installer {
+  margin-top: 24px;
+  padding: 28px 30px 16px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 20px;
+  background: linear-gradient(115deg, transparent 52%, var(--vp-c-brand-soft)), var(--vp-c-bg-soft);
+  box-shadow: var(--card-shadow);
+}
+.download-page .installer-heading { display: flex; gap: 18px; align-items: center; }
+.download-page .installer-heading img { flex: none; }
+.download-page .installer-heading h2 { margin: 0; padding: 0; border: 0; font-size: 23px; }
+.download-page .installer p { color: var(--vp-c-text-2); font-size: 15px; }
+.download-page .installer .installer-version { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+.download-page .installer-version strong { color: var(--vp-c-brand-1); }
+.download-page .installer-version::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 2px 2px;
+  background: var(--accent-dot);
+  border-radius: 50%;
+}
+.dark .download-page .installer-version::before { background: #65e9c2; }
+.download-page .installer time { display: inline-block; margin-left: 12px; }
+.download-page .installer .card-actions { align-items: center; gap: 12px 20px; }
+.download-page .installer .action { border-radius: 13px; gap: 8px; }
+.download-page .installer details { margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--vp-c-divider); }
+.download-page .installer summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-height: 32px;
+  color: var(--vp-c-brand-1);
+  font-size: 14px;
+  cursor: pointer;
+}
+.download-page .installer summary::-webkit-details-marker { display: none; }
+.download-page .installer summary span { margin-right: auto; color: var(--vp-c-text-2); overflow-wrap: anywhere; }
+.download-page .installer summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: 0 3px 4px 0; }
+.download-page .installer details[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+
+.download-page .vp-doc .compatibility-table {
+  display: table;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--card-radius);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.download-page .compatibility-table tr { background: var(--vp-c-bg-soft); border: 0; }
+.download-page .compatibility-table :is(th, td) { padding: 11px 14px; border: 0; line-height: 1.6; }
+.download-page .compatibility-table th { background: var(--vp-c-brand-soft); white-space: nowrap; }
+.download-page .compatibility-table td { border-top: 1px solid var(--vp-c-divider); }
+.download-page .compatibility-table td:last-child { color: var(--vp-c-text-2); }
+.download-page .compatibility-table a { text-decoration: none; font-weight: 600; }
+.download-page .compatibility-table a:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .download-page .installer { padding: 20px 18px 12px; }
+  .download-page .installer-heading { gap: 12px; }
+  .download-page .installer-heading img { width: 48px; }
+  .download-page .installer-heading h2 { font-size: 19px; }
+  .download-page .vp-doc .compatibility-table, .download-page .compatibility-table tbody { display: block; }
+  .download-page .compatibility-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .download-page .compatibility-table tr { display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 14px 16px; }
+  .download-page .compatibility-table tr + tr { border-top: 1px solid var(--vp-c-divider); }
+  .download-page .compatibility-table td { padding: 0; border: 0; }
+  .download-page .compatibility-table td:not([data-label]) { flex-basis: 100%; }
+  .download-page .compatibility-table td[data-label]::before { content: attr(data-label); margin-right: 5px; color: var(--vp-c-text-2); }
+}
+@media (max-width: 520px) {
+  .download-page .installer time { display: block; margin-left: 0; }
+  .download-page .installer .card-actions { justify-content: center; }
+  .download-page .installer .action, .download-page .installer summary span { width: 100%; }
+}
+@media (hover: hover) {
+  .download-page .compatibility-table tbody tr:hover { background: var(--control-hover); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .download-page .installer summary::after, .download-page .installer .action svg { transition: transform 180ms var(--ease-out); }
+  .download-page .installer .primary:hover svg { transform: translateY(2px); }
+}

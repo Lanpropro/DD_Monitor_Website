@@ -3,13 +3,45 @@ import { pathToFileURL } from 'node:url'
 import { EMPTY_MIRRORS, loadMirrors, mirrorUrl } from './ctfile-mirrors.mjs'
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_CE'
+const stableTag = /^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/
+
+function versionInfo(latest) {
+  const tag = latest.tag_name
+  if (latest.draft || latest.prerelease || !stableTag.test(tag)) throw new Error('Expected a stable software release')
+  if (latest.html_url !== `${repository}/releases/tag/${tag}`) throw new Error('Unexpected release repository')
+  const published = Date.parse(latest.published_at)
+  if (!/^\d{4}-\d{2}-\d{2}/.test(latest.published_at) || !Number.isFinite(published)) throw new Error('Missing publication date')
+  // 与本体的历史记录一致，按 UTC+8 显示发布日期。
+  const publishedOn = new Date(published + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  return { tag, publishedOn, release: latest.html_url }
+}
+
+// 只展示有公开正式 Release 的本体记录，按软件的原顺序保留每条要点。
+export function releaseHistory(latest, releases, history) {
+  const published = new Map()
+  for (const release of [latest, ...releases]) {
+    if (release.draft || release.prerelease || !stableTag.test(release.tag_name)) continue
+    const info = versionInfo(release)
+    published.set(info.tag, info)
+  }
+  const entries = []
+  for (const { tag, published_on, points } of history) {
+    if (!published.has(tag)) continue
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(published_on) || !Array.isArray(points) || !points.length ||
+        !points.every(point => typeof point === 'string' && point.trim())) {
+      throw new Error(`Invalid software history entry: ${tag}`)
+    }
+    entries.push({ ...published.get(tag), publishedOn: published_on, changes: points })
+    published.delete(tag)
+  }
+  if (!entries.length) throw new Error('Missing published software history')
+  // 正式包可能先于软件的历史记录发布，此时只提供原文和下载入口。
+  if (published.has(latest.tag_name)) entries.unshift({ ...published.get(latest.tag_name), changes: [] })
+  return entries
+}
 
 export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
-  const tag = latest.tag_name
-  if (latest.draft || latest.prerelease || !/^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/.test(tag)) throw new Error('Expected a stable software release')
-  if (latest.html_url !== `${repository}/releases/tag/${tag}`) throw new Error('Unexpected release repository')
-  const publishedOn = latest.published_at?.slice(0, 10)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)) throw new Error('Missing publication date')
+  const { tag, publishedOn } = versionInfo(latest)
   function asset(name) {
     const value = latest.assets.find(item => item.name === name)
     if (!value || value.state !== 'uploaded' || value.browser_download_url !== `${repository}/releases/download/${tag}/${name}` || !/^sha256:[a-f0-9]{64}$/.test(value.digest)) {
@@ -37,14 +69,29 @@ export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const headers = { Accept: 'application/vnd.github+json' }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  const response = await fetch('https://api.github.com/repos/Lanpropro/DD_Monitor_CE/releases/latest', {
-    headers, signal: AbortSignal.timeout(30000)
-  })
-  if (!response.ok) throw new Error(`Release lookup failed: HTTP ${response.status}`)
+  async function api(path) {
+    const response = await fetch('https://api.github.com/repos/Lanpropro/DD_Monitor_CE/' + path, {
+      headers, signal: AbortSignal.timeout(30000)
+    })
+    if (!response.ok) throw new Error(`Release lookup failed: ${path} HTTP ${response.status}`)
+    return response.json()
+  }
   const file = new URL('../docs/data/software-release.json', import.meta.url)
   const current = JSON.parse(await readFile(file, 'utf8'))
   const mirrors = await loadMirrors()
-  const result = releaseData(await response.json(), current, mirrors)
+  const latest = await api('releases/latest')
+  const result = releaseData(latest, current, mirrors)
+  const historyFile = new URL('../docs/data/software-history.json', import.meta.url)
+  const archive = await api('contents/ddm/assets/release-history.json?ref=main')
+  const history = JSON.parse(Buffer.from(archive.content, 'base64').toString('utf8'))
+  const releases = []
+  for (let page = 1; ; page++) {
+    const batch = await api(`releases?per_page=100&page=${page}`)
+    releases.push(...batch)
+    if (batch.length < 100) break
+  }
+  const entries = releaseHistory(latest, releases, history)
+  await writeFile(historyFile, JSON.stringify(entries, null, 2) + '\n')
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
   console.log(`Software release synchronized: ${result.tag}`)
 }
