@@ -92,7 +92,7 @@ onUnmounted(() => {
           <span>DD 监控室 CE</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></svg>
         </span>
-        <img class="software-shot" :src="withBase('/screenshots/' + shot.file)" :alt="shot.label"
+        <img class="software-shot" loading="lazy" fetchpriority="low" :src="withBase('/screenshots/' + shot.file)" :alt="shot.label"
           :width="shot.width" :height="shot.height" draggable="false" />
       </button>
       <button class="gallery-arrow previous" aria-label="上一张截图" @click="selectShot(active - 1)">
@@ -106,7 +106,7 @@ onUnmounted(() => {
       <button class="close-viewer" aria-label="关闭大图" @click="viewer.close()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
       </button>
-      <img :src="withBase('/screenshots/' + shots[active].file)" :alt="shots[active].label" />
+      <img loading="lazy" :src="withBase('/screenshots/' + shots[active].file)" :alt="shots[active].label" />
     </dialog>
   </section>
 </template>
