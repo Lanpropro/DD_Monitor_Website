@@ -56,26 +56,13 @@
 .VPNav .VPSocialLink .vpi-social-github { mask-image: url('./github.svg'); }
 .VPNav .VPNavBar :is(a, button):focus-visible { outline: 2px solid var(--dock-accent); outline-offset: 2px; }
 @media (min-width: 960px) {
-  /* 文档页将站名与左栏对齐，搜索框放在正文上方。 */
+  /* 侧栏从顶栏下方开始，站名、导航和工具在各页共用同一排版。 */
   .Layout .VPSidebar { top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height)); padding-top: 0; }
   .Layout .VPSidebar > .curtain { display: none; }
   .VPNav .VPNavBar .wrapper > .container { max-width: min(1520px, 89vw); }
-  .VPNav .VPNavBar.has-sidebar .wrapper > .container { max-width: var(--vp-layout-max-width); }
-  .VPNav .VPNavBar.has-sidebar .container > .title { position: static; padding: 0 32px; width: var(--vp-sidebar-width); }
-  .VPNav .VPNavBar.has-sidebar .container > .content { padding: 0 30px; }
-  .VPNav .VPNavBar.has-sidebar .VPNavBarSearch { order: -1; margin: 0; }
-  .VPNav .VPNavBar.has-sidebar .dock-item:not([data-download]) { margin-inline: clamp(3px, .75vw, 14px); }
-  .VPNav .VPNavBar.has-sidebar .dock-item:first-child:not([data-download]) { margin-left: auto; }
+  .VPNav .VPNavBar.has-sidebar .container > .title { position: static; padding: 0; width: auto; }
+  .VPNav .VPNavBar.has-sidebar .container > .content { padding: 0; }
   .dock-item:first-child { margin-left: clamp(28px, 4.1vw, 76px); }
-}
-@media (min-width: 1120px) {
-  .VPNav .VPNavBar.has-sidebar .DocSearch-Button {
-    width: auto; height: 38px; padding: 0 12px; gap: 12px;
-    border-radius: 8px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-2);
-  }
-  .VPNav .VPNavBar.has-sidebar .DocSearch-Button .DocSearch-Button-Placeholder { display: block; margin-left: 7px; }
-  .VPNav .VPNavBar.has-sidebar .DocSearch-Button .DocSearch-Button-Keys { display: flex; }
-  .VPNav .VPNavBar.has-sidebar .DocSearch-Button .DocSearch-Search-Icon { width: 16px; height: 16px; }
 }
 
 /* 让下载链接排到工具按钮右侧。窄屏下五个入口一起回到第二行。 */
@@ -167,6 +154,7 @@
 @media (max-width: 959px) {
   :root { --vp-nav-height: 104px; }
   .VPNav .VPNavBar > .wrapper { padding-inline: clamp(10px, 3.5vw, 24px); }
+  .VPNav .VPNavBar .wrapper > .container { max-width: 100%; }
   .VPNav .VPNavBar :is(.wrapper > .container, .title, .content-body) { height: 56px; }
   .VPNav .VPNavBar .content-body { position: static; gap: 3px; }
   .VPNav .VPNavBarTitle .logo { width: 26px; height: 26px; margin-right: 6px; }

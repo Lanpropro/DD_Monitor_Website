@@ -61,6 +61,15 @@ test('navigation tracks the rendered route and snaps to resized links without re
   assert.equal(events.size, 0)
 })
 
+test('documentation sidebars keep the same site header and compact search as the homepage', () => {
+  const css = theme('dock.css')
+  assert.match(css, /\.VPNavBar \.wrapper > \.container\s*\{\s*max-width: min\(1520px, 89vw\)/)
+  assert.match(css, /\.VPNavBar\.has-sidebar \.container > \.title\s*\{[^}]*position: static; padding: 0; width: auto/)
+  assert.match(css, /\.VPNavBar\.has-sidebar \.container > \.content\s*\{\s*padding: 0;/)
+  assert.doesNotMatch(css, /\.VPNavBar\.has-sidebar [^{]*(?:\.wrapper|\.VPNavBarSearch|\.DocSearch-Button|\.dock-item)/)
+  assert.match(css, /@media \(max-width: 959px\)[^@]*\.wrapper > \.container\s*\{ max-width: 100%;/)
+})
+
 test('one decorative marker slides only when motion is allowed', () => {
   const css = theme('dock.css')
   assert.match(component, /<\/a>\s*<span v-if="marker" class="dock-marker"[^>]*aria-hidden="true"/)

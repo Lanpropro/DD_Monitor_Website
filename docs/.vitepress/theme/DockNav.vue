@@ -26,7 +26,7 @@ function alignMarker(slide) {
     transitionDuration: slide ? undefined : '0ms'
   }
 }
-// 文档与普通页面的搜索框位置不同，等侧栏布局就绪后再测量。
+// 等页面完成布局后再测量，避免连续切页时选中标记错位。
 let frame
 function scheduleMarker(slide) {
   cancelAnimationFrame(frame)
