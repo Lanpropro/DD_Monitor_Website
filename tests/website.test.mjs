@@ -173,12 +173,14 @@ test('shared theme and scroll entrances cover the page beyond the facts row', ()
   assert.ok(!timeline.includes('#9881ff'))
 })
 
-test('the header fades into the desktop hero only at the top and respects reduced transparency', () => {
+test('all pages fade the header at the top and blur content on scroll unless transparency is reduced', () => {
   const dock = read('docs/.vitepress/theme/dock.css')
   assert.match(dock, /\.VPNav \.VPNavBar\s*\{[^}]*--dock-bg: #fff;[^}]*--dock-fade: linear-gradient\(#fff/)
   assert.match(dock, /\.dark \.VPNav \.VPNavBar\s*\{[^}]*--dock-bg: #0d192b;[^}]*--dock-fade: linear-gradient\(#061327/)
   assert.match(dock, /\.VPNavBar::before\s*\{[^}]*background: var\(--dock-bg\);[^}]*pointer-events: none/)
-  assert.match(dock, /@media \(min-width: 960px\) and \(not \(prefers-reduced-transparency: reduce\)\)\s*\{\s*\.Layout:has\(#home-intro\) \.VPNavBar\.top::before\s*\{[^}]*var\(--dock-fade\)/)
+  assert.match(dock, /@media not \(prefers-reduced-transparency: reduce\)\s*\{\s*\.VPNavBar\.top::before\s*\{[^}]*var\(--dock-fade\)/)
+  assert.match(dock, /\.VPNavBar:not\(\.top\)::before\s*\{[^}]*transparent[^}]*backdrop-filter: blur/)
+  assert.match(dock, /\.Layout \.VPLocalNav\s*\{[^}]*transparent[^}]*backdrop-filter: blur/)
   assert.match(dock, /\.dock-item\[aria-current="page"\][^}]+var\(--dock-accent\)/)
   assert.match(dock, /\.dock-item\[data-download\]\s*\{[^}]*order: 1;/)
   const mobile = dock.split('@media (max-width: 959px)')[1]
