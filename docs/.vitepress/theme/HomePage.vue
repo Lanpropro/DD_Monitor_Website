@@ -1,7 +1,7 @@
 <script setup>
 import { withBase } from 'vitepress'
 import { onMounted, onUnmounted, ref } from 'vue'
-import { displayPlugins as plugins } from '../../data/plugin-display.mjs'
+import { countPlugins, displayPlugins } from '../../data/plugin-display.mjs'
 import PluginSubmission from './PluginSubmission.vue'
 import release from '../../data/software-release.json'
 import SplashWall from './SplashWall.vue'
@@ -101,7 +101,7 @@ onUnmounted(() => {
     </section>
     <ScreenshotShowcase ref="gallery" />
     <div class="home-content">
-      <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ plugins.length }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
+      <div class="facts"><div><strong>16<span> 路</span></strong><span>最多同时管理直播</span></div><div><strong>横屏 / 竖屏</strong><span>一套适合你的布局</span></div><div><strong>独立控制</strong><span>音量、静音与画质</span></div><div><strong>{{ countPlugins(displayPlugins) }} 款插件</strong><span>扩展平台与观看方式</span></div></div>
 
       <section id="viewing" class="home-section viewing-section">
         <FeatureDemo ref="viewing" />

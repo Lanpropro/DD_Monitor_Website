@@ -1,5 +1,18 @@
 # 网站素材来源
 
+## 插件贡献者头像
+
+插件目录使用以下 GitHub 公开头像的本地副本，统一按 48 × 48 显示，点击头像进入相应个人主页。插件图标另见 [平台图标记录](platforms/README.md)。
+
+- [`contributors/Lanpropro.jpg`](https://avatars.githubusercontent.com/u/49327912?s=96&v=4)
+- [`contributors/laplace-dragon.png`](https://avatars.githubusercontent.com/u/334279481?s=96&v=4)
+- [`contributors/Mrhaimian.png`](https://avatars.githubusercontent.com/u/57253133?s=96&v=4)
+- [`contributors/reon-nynes.png`](https://avatars.githubusercontent.com/u/269856396?s=96&v=4)
+- [`contributors/Soraray.jpg`](https://avatars.githubusercontent.com/u/109157702?s=96&v=4)
+- [`contributors/Sarff11.png`](https://avatars.githubusercontent.com/u/128397020?s=96&v=4)
+
+## 网站与软件界面
+
 - `gongan.png`：全国互联网安全管理服务平台「网站详情」下载的备案编号图标原件（36×40 PNG），用于 ddmonitor.top 公安联网备案链接。
 
 - `app-icon.png`：从软件仓库 `v1.0:assets/favicon.ico` 原样提取默认应用图标的 64×64 PNG，用于浏览器标签页、网站页头和软件演示。

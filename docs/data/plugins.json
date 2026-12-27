@@ -33,7 +33,8 @@
       "在设置中启用后，悬停已开播的关注卡片即可静音预览，不改变格子的画质。",
       "聊天跟随主画面，支持字号、屏蔽词与保留条数，专注普通文字与表情。"
     ],
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/domestic-live-v2.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/domestic-live-v2.0",
+    "mirror": "https://ddmonitor.top/dl/domestic_live-2.0.zip"
   },
   {
     "id": "global_live",
@@ -67,12 +68,13 @@
       "关注卡片使用独立低档位静音预览，保持主画面的播放选择。",
       "读取 Twitch 与 YouTube 公开直播聊天，支持屏蔽词、字号与保留数量。"
     ],
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/global-live-v1.2"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/global-live-v1.2",
+    "mirror": "https://ddmonitor.top/dl/global_live-1.2-legacy.zip"
   },
   {
     "id": "match_sync",
     "name": "比赛二路同步",
-    "version": "2.0.3",
+    "version": "2.2.2",
     "category": "比赛二路",
     "description": "选择比赛主画面，自动对齐多位主播直播，混合声音与合并弹幕。",
     "platforms": [
@@ -91,8 +93,8 @@
       "自动对齐比赛画面",
       "多路混音与合并弹幕"
     ],
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/match-sync-v2.0.3/match_sync-2.0.3.zip",
-    "sha256": "c9cf9f6d35117003fa25c1f6c28387e5a041cfbd80b961c747f0c6117ecb52a3",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/match-sync-v2.2.2/match_sync-2.2.2.zip",
+    "sha256": "a1d8831ce1503eb8426a310850aede6a0a27eabc46f013e452272548c23e217d",
     "minAppVersion": "0.9.1",
     "steps": [
       "选择一路比赛主画面",
@@ -104,13 +106,14 @@
       "比赛主画面优先使用最高画质，在观看区中保留清晰的比赛信息。",
       "同时混合多位主播的声音，并合并带来源标记的弹幕，集中观看不同解说。"
     ],
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/match-sync-v2.0.3"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/match-sync-v2.2.2",
+    "mirror": "https://ddmonitor.top/dl/match_sync-2.2.2.zip"
   },
   {
     "id": "youtube_live",
     "name": "YouTube直播",
     "description": "YouTube公开直播、画质、账号订阅与聊天",
-    "version": "1.1",
+    "version": "1.1.1",
     "category": "海外直播",
     "platforms": [
       "YouTube"
@@ -130,16 +133,16 @@
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/youtube-live-v1.1/youtube_live-1.1.zip",
-    "sha256": "577f2c663f17933f17ecbdc1cbf35cdd04488c0f2ca3eee560fc6eeeb442ae06",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/youtube-live-v1.1.1/youtube_live-1.1.1.zip",
+    "sha256": "2d502c4d7add8e9de2036a8043caa4cd2721a30d991740993005d3fb9613f6ca",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/youtube-live-v1.1"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/youtube-live-v1.1.1"
   },
   {
     "id": "twitch_live",
     "name": "Twitch直播",
     "description": "Twitch公开直播、画质、账号关注与聊天",
-    "version": "1.0",
+    "version": "1.0.1",
     "category": "海外直播",
     "platforms": [
       "Twitch"
@@ -159,16 +162,16 @@
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0/twitch_live-1.0.zip",
-    "sha256": "269fcf1ee5b109c417f0b1dbb42b1f7c79c30971f6ded1baf62ac96e0dae5f66",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0.1/twitch_live-1.0.1.zip",
+    "sha256": "2024b4115f2aa2925b6497909d4d1a7d80e7ac0b39fa146fa5c4c90410bcc0d3",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/twitch-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/twitch-live-v1.0.1"
   },
   {
     "id": "huya_live",
     "name": "虎牙直播",
     "description": "虎牙直播播放、画质、登录关注与弹幕互动",
-    "version": "1.0",
+    "version": "1.0.1",
     "category": "国内直播",
     "platforms": [
       "虎牙"
@@ -188,16 +191,16 @@
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/huya-live-v1.0/huya_live-1.0.zip",
-    "sha256": "bcd65fd725efb48d5692cc678b6f678b6725b5d235753eb2a6ff441525e99c65",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/huya-live-v1.0.1/huya_live-1.0.1.zip",
+    "sha256": "48bc772a1816a00e3a8a0bd363a07580e2221b74c75cdb8caa41e23ee1758359",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/huya-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/huya-live-v1.0.1"
   },
   {
     "id": "douyu_live",
     "name": "斗鱼直播",
     "description": "斗鱼直播播放、登录关注、弹幕与礼物互动",
-    "version": "1.0",
+    "version": "1.0.1",
     "category": "国内直播",
     "platforms": [
       "斗鱼"
@@ -217,16 +220,16 @@
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyu-live-v1.0/douyu_live-1.0.zip",
-    "sha256": "11a499f4424c486c80916a8677e3691b3183cf9799481eca2c7f1f502616f0c6",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyu-live-v1.0.1/douyu_live-1.0.1.zip",
+    "sha256": "5bf26fe7e6ccf1c0a6cf0face97268a1f2d1b043ef7268963eacd1834263117f",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/douyu-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/douyu-live-v1.0.1"
   },
   {
     "id": "douyin_live",
     "name": "抖音直播",
     "description": "抖音直播播放、登录关注与官网弹幕输入（实验功能）",
-    "version": "1.0",
+    "version": "1.1.1",
     "category": "国内直播",
     "platforms": [
       "抖音"
@@ -246,16 +249,16 @@
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyin-live-v1.0/douyin_live-1.0.zip",
-    "sha256": "572facc667e25df8420afeb92374b68ce3a8dd8a9955a30c15782f07aa0683bd",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/douyin-live-v1.1.1/douyin_live-1.1.1.zip",
+    "sha256": "534344b1881808253a61380f4d87b33e0a0258fd5efb1449cc3f4581181f7117",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/douyin-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/douyin-live-v1.1.1"
   },
   {
     "id": "chzzk_live",
     "name": "CHZZK直播",
-    "description": "CHZZK公开直播、状态与画质；暂不含账号和聊天",
-    "version": "1.0",
+    "description": "观看 CHZZK 公开直播和聊天，查看开播状态与可用画质。",
+    "version": "1.1",
     "category": "海外直播",
     "platforms": [
       "CHZZK"
@@ -266,25 +269,25 @@
     "features": [
       "公开直播播放",
       "开播状态与画质",
-      "不含登录、账号关注与聊天"
+      "观看聊天弹幕"
     ],
     "featureDetails": [
       "公开直播播放",
       "开播状态与画质",
-      "不含登录、账号关注与聊天",
+      "观看聊天弹幕",
       "建议先升级到 0.8 热修复 1；按包内声明接管对应平台，沿用关注、账号与分组。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.0/chzzk_live-1.0.zip",
-    "sha256": "75fa71ef15613b6ce5e7abb019a38dfacd3a50878521e3be954a1ae3dd4aa943",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/chzzk-live-v1.1/chzzk_live-1.1.zip",
+    "sha256": "3e7c87168f83f6bc0f81dd30c8e21b48e452db0d812a30dd3ff212a765c64697",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/chzzk-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/chzzk-live-v1.1"
   },
   {
     "id": "bili_watchlater",
     "name": "B站稍后再看",
     "description": "浏览和管理 B 站稍后再看，将视频放进画面墙，使用本体登录与播放器。",
-    "version": "1.0",
+    "version": "1.5.3",
     "category": "功能扩展",
     "platforms": [
       "B 站"
@@ -303,16 +306,16 @@
       "可选连播和退出后恢复；预加载默认关闭，开启会额外占用流量与内存。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.0/bili_watchlater-1.0.zip",
-    "sha256": "e5cd0732adb0bddee0287107cd48e63ce7b6e882755da3332b0b37c5a34f7505",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/bili-watchlater-v1.5.3/bili_watchlater-1.5.3.zip",
+    "sha256": "f8768fa35102bdcf72373abaf1b775cd58fcc928c002311277bbfa56ee559b1a",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/bili-watchlater-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/bili-watchlater-v1.5.3"
   },
   {
     "id": "proxy_control",
     "name": "网络代理",
     "description": "导入订阅与节点，按需启动内置代理内核。",
-    "version": "1.0",
+    "version": "1.1",
     "category": "功能扩展",
     "platforms": [],
     "icons": [],
@@ -327,36 +330,45 @@
       "节点测速不代表直播带宽或播放延迟；已有直播需重新播放以应用代理。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.0/proxy_control-1.0.zip",
-    "sha256": "2c18c417d3ba995a958e15c6ef8b6bbbe7c1dddce3185cb3d65e0a19562723e2",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/proxy-control-v1.1/proxy_control-1.1.zip",
+    "sha256": "ad45e43f506d43733b0b4c708b79f20cc29a5a17224900788dff8b3d6a5b85da",
     "minAppVersion": "0.7.3",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/proxy-control-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/proxy-control-v1.1"
   },
   {
     "id": "qie_live",
     "name": "企鹅体育",
-    "description": "企鹅体育公开房间、720p 原生播放和只读弹幕",
-    "version": "1.0",
-    "category": "功能扩展",
-    "platforms": [],
-    "icons": [],
+    "description": "添加企鹅体育公开直播间，观看比赛并阅读弹幕。",
+    "version": "1.1",
+    "category": "国内直播",
+    "platforms": [
+      "企鹅体育"
+    ],
+    "icons": [
+      "qie_live.png"
+    ],
     "features": [
-      "企鹅体育公开房间、720p 原生播放和只读弹幕"
+      "公开房间与开播状态",
+      "原生播放器播放",
+      "只读弹幕"
     ],
     "featureDetails": [
-      "企鹅体育公开房间、720p 原生播放和只读弹幕"
+      "公开房间与开播状态",
+      "原生播放器播放",
+      "只读弹幕"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/qie-live-v1.0/qie_live-1.0.zip",
-    "sha256": "7af3e6d1c04ec29342905e93719d00bb78a427e36d58ee6c02c6efc59349103d",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/qie-live-v1.1/qie_live-1.1.zip",
+    "sha256": "7bb8f1123b818e9761f475bd0ab443efa545a67bf0cf5451475e2eaee789006d",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/qie-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/qie-live-v1.1",
+    "mirror": "https://ddmonitor.top/dl/qie_live-1.1.zip"
   },
   {
     "id": "m3u_live",
     "name": "IPTV Play",
     "description": "将电视预设、M3U 频道和 HLS 直播加入关注，使用原有画面墙播放",
-    "version": "1.0",
+    "version": "1.2",
     "category": "功能扩展",
     "platforms": [],
     "icons": [],
@@ -367,16 +379,17 @@
       "将电视预设、M3U 频道和 HLS 直播加入关注，使用原有画面墙播放"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/m3u-live-v1.0/m3u_live-1.0.zip",
-    "sha256": "3a974893b5ec032cf34bd31e182721361b2018ebbeba49b5b6588eaef2892381",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/m3u-live-v1.2/m3u_live-1.2.zip",
+    "sha256": "f54c3a775a633abbcd3cdf3142921b3ae8870b011d60cbe8abdff83f39f79dba",
     "minAppVersion": "0.8",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/m3u-live-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/m3u-live-v1.2",
+    "mirror": "https://ddmonitor.top/dl/m3u_live-1.2.zip"
   },
   {
     "id": "live_translate",
     "name": "实时翻译",
     "description": "从选定直播间提取音轨，本地识别并显示双语字幕，支持本地或在线兼容翻译接口。",
-    "version": "1.0",
+    "version": "1.1",
     "category": "功能扩展",
     "platforms": [],
     "icons": [],
@@ -387,9 +400,66 @@
       "从选定直播间提取音轨，本地识别并显示双语字幕，支持本地或在线兼容翻译接口。"
     ],
     "autoCatalog": true,
-    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/live-translate-v1.0/live_translate-1.0.zip",
-    "sha256": "1b8bf3d5d976bae00d9d3d20a25f4d958e5d5da5bf8be984ead4b93be1ef8dab",
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/live-translate-v1.1/live_translate-1.1.zip",
+    "sha256": "feeb622640a7ac7949c9be5130cd875d2d035cbd8c00026de85b6dc64b682e5c",
     "minAppVersion": "0.7.3",
-    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/live-translate-v1.0"
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/live-translate-v1.1",
+    "mirror": "https://ddmonitor.top/dl/live_translate-1.1.zip"
+  },
+  {
+    "id": "ddtracker",
+    "name": "DD轨迹",
+    "description": "在本机统计 B 站观看时长、互动与消费，生成个人报告。",
+    "version": "1.0.2",
+    "category": "功能扩展",
+    "platforms": [
+      "B 站"
+    ],
+    "icons": [
+      "ddtracker.png"
+    ],
+    "features": [
+      "本机观看与互动记录",
+      "可选关注或画面墙范围",
+      "日报、周报、月报与年度报告"
+    ],
+    "featureDetails": [
+      "仅记录本机 B 站可见播放时长、互动与消费。可选全部、仅关注或仅画面墙，支持补录、北京时间日报、周报、月报、年报与生涯报告。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/ddtracker-v1.0.2/ddtracker-1.0.2.zip",
+    "sha256": "7d76d8d9f4e33c4cffc00401c5eec151aa8ca0b2b14698335fb288b761a4d302",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/ddtracker-v1.0.2",
+    "communityAuthor": "laplace-dragon"
+  },
+  {
+    "id": "tencent_video_live",
+    "name": "腾讯视频直播",
+    "description": "赛前导入腾讯视频单场直播间，观看允许访客播放的赛事。",
+    "version": "1.1",
+    "category": "国内直播",
+    "platforms": [
+      "腾讯视频直播"
+    ],
+    "icons": [
+      "tencent_video_live.png"
+    ],
+    "features": [
+      "赛前导入单场直播间",
+      "公开赛事播放",
+      "选择可用画质"
+    ],
+    "featureDetails": [
+      "赛前导入单场直播间",
+      "公开赛事播放",
+      "选择可用画质"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/tencent-video-live-v1.1/tencent_video_live-1.1.zip",
+    "sha256": "76d2c1ee5909460cef5e94063ee8ef7e7391a835c324a48417f356ae11e5bd65",
+    "minAppVersion": "0.8",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/tencent-video-live-v1.1",
+    "mirror": "https://ddmonitor.top/dl/tencent_video_live-1.1.zip"
   }
 ]

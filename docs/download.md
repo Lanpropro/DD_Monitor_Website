@@ -6,8 +6,17 @@ pageClass: download-page
 <script setup>
 import release from './data/software-release.json'
 import plugins from './data/plugins.json'
+import { platformGroups } from './data/plugin-display.mjs'
 import { withBase } from 'vitepress'
 import './.vitepress/theme/download.css'
+
+const requirements = {
+  bili_watchlater: '0.8 热修复 1，需共享拖影与实时弹幕来源接口',
+  proxy_control: '自备订阅或节点，首次内核准备需联网',
+  match_sync: '比赛同步接口、PyAV、NumPy、FFmpeg',
+  m3u_live: '需通用频道接口，支持 M3U 和 HLS',
+  ddtracker: '需本机互动接口，登录 B 站后使用'
+}
 </script>
 
 # 下载 DD 监控室 CE
@@ -52,7 +61,8 @@ import './.vitepress/theme/download.css'
       <td><a :href="withBase('/plugins/' + plugin.id)">{{ plugin.name }}</a></td>
       <td data-label="下载版本">{{ plugin.version }}</td>
       <td data-label="最低软件版本">{{ plugin.minAppVersion }}</td>
-      <td>{{ plugin.id === 'bili_watchlater' ? '0.8 热修复 1，需共享拖影与实时弹幕来源接口' : plugin.id === 'proxy_control' ? '自备订阅或节点，首次内核准备需联网' : plugin.minAppVersion === '0.8' ? '先升级至 0.8 热修复 1，按平台安装' : plugin.id === 'match_sync' ? '比赛同步接口、PyAV、NumPy、FFmpeg' : '查看插件发布说明中的接口与使用要求' }}</td>
+      <td v-if="platformGroups[plugin.id]">旧组合包已停止维护，请按平台选择独立插件</td>
+      <td v-else>{{ requirements[plugin.id] || (plugin.minAppVersion === '0.8' ? '先升级至 0.8 热修复 1，按平台安装' : '查看插件发布说明中的接口与使用要求') }}</td>
     </tr>
   </tbody>
 </table>

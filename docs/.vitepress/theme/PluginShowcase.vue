@@ -9,12 +9,11 @@ import { pluginIcons as icons } from './plugin-icons.mjs'
 
 const labels = { domestic_live: '国内直播', global_live: '海外直播', bili_watchlater: '稍后再看' }
 const highlights = {
-  qie_live: ['公开体育直播间', '720p 原生播放', '只读弹幕'],
   m3u_live: ['电视预设', 'M3U 频道', 'HLS 直播'],
   live_translate: ['选择直播间音轨', '本地语音识别', '双语字幕显示']
 }
 // 首页先展示带录屏的插件，目录和下载页继续使用原顺序。
-const order = ['match_sync', 'domestic_live', 'global_live', 'bili_watchlater', 'live_translate', 'qie_live', 'm3u_live', 'proxy_control']
+const order = ['match_sync', 'domestic_live', 'global_live', 'bili_watchlater', 'live_translate', 'ddtracker', 'm3u_live', 'proxy_control']
 const rank = plugin => order.includes(plugin.id) ? order.indexOf(plugin.id) : order.length
 const plugins = [...displayPlugins].sort((a, b) => rank(a) - rank(b))
 const active = ref(0)
@@ -53,7 +52,7 @@ function closePreview() {
       @click="active = i" @keydown="move($event, i)">
       <span class="plugin-mark" :class="{ stack: plugin.platformPlugins }" aria-hidden="true">
         <svg v-if="icons[plugin.id]" viewBox="0 0 24 24"><path :d="icons[plugin.id]" /></svg>
-        <i v-else v-for="image in plugin.icons" :key="image"><img :src="withBase('/platforms/' + image)" alt="" /></i>
+        <i v-else v-for="image in plugin.icons.slice(0, 3)" :key="image"><img :src="withBase('/platforms/' + image)" alt="" /></i>
       </span>
       {{ labels[plugin.id] || plugin.name }}
     </button>

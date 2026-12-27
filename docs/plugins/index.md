@@ -1,10 +1,14 @@
 ---
 title: 插件列表
-description: 按平台安装虎牙、斗鱼、抖音、Twitch、YouTube 与 CHZZK，扩展比赛二路、稍后再看、实时翻译等功能。
+description: 按平台选择国内、海外直播插件，下载比赛二路、稍后再看、实时翻译和社区收录的 DD 轨迹等插件。
 layout: page
 sidebar: false
 aside: false
 ---
+
+<script setup>
+import PluginContributors from '../.vitepress/theme/PluginContributors.vue'
+</script>
 
 <main class="catalog-page">
   <div class="catalog-page-head">
@@ -31,6 +35,8 @@ aside: false
 
 </details>
 </div>
+
+<PluginContributors />
 
 <PluginSubmission />
 </main>

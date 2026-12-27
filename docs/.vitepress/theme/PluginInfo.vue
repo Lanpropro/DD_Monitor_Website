@@ -15,7 +15,8 @@ const plugin = computed(() => plugins.find(p => p.id === props.id))
         <svg v-if="!plugin.icons.length && pluginIcons[plugin.id]" viewBox="0 0 24 24" aria-hidden="true">
           <path :d="pluginIcons[plugin.id]" />
         </svg>
-        <strong v-if="plugin.autoCatalog">{{ plugin.name }}</strong>
+        <strong v-if="plugin.communityAuthor">社区插件</strong>
+        <strong v-else-if="plugin.autoCatalog">{{ plugin.name }}</strong>
       </div>
       <span class="version">v{{ plugin.version }}</span>
     </div>

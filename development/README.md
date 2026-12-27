@@ -23,8 +23,8 @@
 | --- | --- | --- |
 | 公开页面 | `docs/*.md`、`docs/plugins/*.md` | 会被 VitePress 构建；面向用户 |
 | 软件与文档 | `docs/.vitepress/theme/SoftwareIntro.vue`、`documents.css` | 软件页开头由 `ThemeLayout.vue` 的文档插槽渲染。功能入口和帮助页快捷链接指向 Markdown 章节，改标题时同步检查锚点和站内搜索 |
-| 下载与插件目录 | `docs/download.md`、`docs/.vitepress/theme/PluginCatalog.vue` | 安装器和兼容表使用 `download.css`。目录按分类和关键词联合筛选，平台组跳到下载选择区，详情与首页共用 `plugin-icons.mjs` 中的线框图标 |
-| 主题与组件 | `docs/.vitepress/theme/` | 首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，主题变量在 `style.css`。顶栏当前页与选中标记由 `DockNav.vue` 管理，标记移动和窄屏双行布局在 `dock.css` |
+| 下载与插件目录 | `docs/download.md`、`docs/.vitepress/theme/PluginCatalog.vue` | 安装器和兼容表使用 `download.css`。`plugin-display.mjs` 管理平台分组、展开、搜索及独立插件计数。目录可就地展开平台，无脚本时链接至各组的下载选择区。`communityAuthor` 标注社区作者，`PluginContributors.vue` 展示贡献者主页和本地头像 |
+| 主题与组件 | `docs/.vitepress/theme/` | 首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，主题变量在 `style.css`。顶栏当前页与选中标记由 `DockNav.vue` 管理，全站顶栏渐变、滚动磨砂和窄屏双行布局在 `dock.css` |
 | 首页交互 | `docs/.vitepress/theme/HomePage.vue` | 首屏热点调用 `ScreenshotShowcase.vue` 与 `FeatureDemo.vue` 的切换方法。画廊的选项、说明、截图和放大预览共用选中项。观看演示按 `viewing-tour.mjs` 的时间轴同步步骤、光标和画面，手动操作时停止自动演示 |
 | 插件展示 | `docs/.vitepress/theme/PluginShowcase.vue` | 选项、介绍、下载与演示共用选中项。比赛录屏由 `MatchSyncDemo.vue` 标注，国内外平台截图由 `PlatformPreview.vue` 标注。首页与目录共用 `PluginSubmission.vue` 的[贡献指南](../docs/guide.md#贡献插件)、首次收录申请和仓库入口 |
 | 构建数据 | `docs/data/software-release.json`、`docs/data/plugins.json` | 来自已发布 Release，由同步工具生成 |

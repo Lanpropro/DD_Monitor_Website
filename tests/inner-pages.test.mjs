@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { displayPlugins, platformGroups } from '../docs/data/plugin-display.mjs'
+import { catalogEntries, countPlugins, displayPlugins, platformGroups } from '../docs/data/plugin-display.mjs'
 import release from '../docs/data/software-release.json' with { type: 'json' }
 import plugins from '../docs/data/plugins.json' with { type: 'json' }
 
@@ -54,6 +54,61 @@ test('the catalog offers every category, one download path per entry and an icon
     if (platformGroups[plugin.id]) assert.ok(detail.includes('id="下载选择"'))
     else assert.ok(detail.includes(`href="${base}guide#安装插件"`))
   }
+})
+
+test('platform groups expand into independent releases without counting legacy bundles twice', () => {
+  const all = catalogEntries('全部', '')
+  const total = plugins.filter(p => !platformGroups[p.id]).length
+  assert.deepEqual(all, displayPlugins)
+  assert.equal(countPlugins(all), total)
+  assert.ok(read('index').includes(total + ' 款插件'))
+  const catalog = read('plugins/index')
+  assert.ok(catalog.includes(total + ' 个插件'))
+  for (const [category, group, ids] of [
+    ['国内直播', 'domestic_live', ['huya_live', 'douyu_live', 'douyin_live', 'qie_live', 'tencent_video_live']],
+    ['海外直播', 'global_live', ['twitch_live', 'youtube_live', 'chzzk_live']]
+  ]) {
+    const entries = catalogEntries(category, '')
+    assert.deepEqual(entries.map(p => p.id), ids)
+    assert.equal(countPlugins(entries), ids.length)
+    const groupLink = base + 'plugins/' + group + '#下载选择'
+    const controls = catalog.match(/<a\b[^>]+>/g).filter(tag => tag.includes('href="' + groupLink + '"'))
+    assert.equal(controls.length, 2)
+    for (const tag of controls) assert.ok(tag.includes('target="_self"'), 'avoid capture by the VitePress router')
+    const detail = read('plugins/' + group)
+    for (const p of entries) {
+      assert.ok(detail.includes('href="' + base + 'plugins/' + p.id + '"'))
+      assert.ok(detail.includes('href="' + (p.mirror || p.download) + '"'))
+      assert.ok(!p.platformPlugins && p.icons.length)
+    }
+  }
+  assert.deepEqual(catalogEntries('国内直播', 'YouTube'), [])
+  for (const [term, id] of [['YouTube', 'youtube_live'], ['企鹅', 'qie_live'], ['腾讯视频', 'tencent_video_live'],
+    ['DD 轨迹', 'ddtracker'], ['LAPLACE-dragon', 'ddtracker'], ['ddtracker', 'ddtracker']]) {
+    assert.deepEqual(catalogEntries('全部', term).map(p => p.id), [id])
+  }
+})
+
+test('community credits link local portraits to the correct profiles and point to the author’s repository', () => {
+  const catalog = read('plugins/index')
+  const credits = within(catalog, /<section id="contributors"[\s\S]*?<\/section>/)
+  const profiles = credits.match(/<a\b[^>]*>[\s\S]*?<\/a>/g)
+  const logins = ['Lanpropro', 'laplace-dragon', 'Mrhaimian', 'reon-nynes', 'Soraray', 'Sarff11']
+  assert.equal(profiles.length, logins.length)
+  for (const login of logins) {
+    const link = profiles.find(tag => tag.includes('href="https://github.com/' + login + '"'))
+    assert.ok(link?.includes('rel="noopener noreferrer"'), login)
+    const [, image] = link.match(/<img[^>]*src="([^"]+)"/)
+    assert.ok(image.startsWith(base + 'contributors/' + login + '.'))
+    assert.ok(readFileSync(new URL('../docs/.vitepress/dist/' + image.slice(base.length), import.meta.url)).length > 0)
+  }
+  const tracker = plugins.find(p => p.id === 'ddtracker')
+  assert.equal(tracker.communityAuthor, 'laplace-dragon')
+  assert.ok(catalog.includes('社区插件 · @' + tracker.communityAuthor))
+  const page = read('plugins/ddtracker')
+  assert.ok(page.includes('https://github.com/laplace-dragon/DDTracker-CE/issues'))
+  assert.ok(page.includes('最低软件版本 v' + tracker.minAppVersion))
+  assert.ok(read('download').includes('旧组合包已停止维护'))
 })
 
 test('installer keeps mirror precedence, verification and mobile compatibility labels', () => {
