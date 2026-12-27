@@ -431,7 +431,8 @@
     "sha256": "7d76d8d9f4e33c4cffc00401c5eec151aa8ca0b2b14698335fb288b761a4d302",
     "minAppVersion": "1.1.5",
     "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/ddtracker-v1.0.2",
-    "communityAuthor": "laplace-dragon"
+    "communityAuthor": "laplace-dragon",
+    "communityAvatar": "laplace-dragon.png"
   },
   {
     "id": "tencent_video_live",
@@ -461,5 +462,115 @@
     "minAppVersion": "0.8",
     "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/tencent-video-live-v1.1",
     "mirror": "https://ddmonitor.top/dl/tencent_video_live-1.1.zip"
+  },
+  {
+    "id": "wall_spatial_audio",
+    "name": "画面墙空间音频",
+    "description": "让声音跟随直播格的位置，听出哪位主播在说话。耳机支持上下左右定位，音箱支持左右定位，单格全屏时声音自动居中。",
+    "version": "1.0.11",
+    "category": "功能扩展",
+    "platforms": [],
+    "icons": [],
+    "features": [
+      "让声音跟随直播格的位置，听出哪位主播在说话。耳机支持上下左右定位，音箱支持左右定位，单格全屏时声音自动居中。"
+    ],
+    "featureDetails": [
+      "让声音跟随直播格的位置，听出哪位主播在说话。耳机支持上下左右定位，音箱支持左右定位，单格全屏时声音自动居中。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/wall-spatial-audio-v1.0.11/wall_spatial_audio-1.0.11.zip",
+    "sha256": "a883ac6065e91a3ba5219df4fead5c3ffedabc5115abbc85f535100f409a8695",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/wall-spatial-audio-v1.0.11",
+    "communityAuthor": "NieR4ever",
+    "communityAvatar": "NieR4ever.png"
+  },
+  {
+    "id": "vup_radar",
+    "name": "VUP 雷达 · 虚拟主播开播监控",
+    "description": "追踪虚拟主播的开播状态，按人气、粉丝数或同时观看人数排序。选中多个直播间批量上墙，也可让雷达自动填补画面墙空位。",
+    "version": "1.5.8",
+    "category": "功能扩展",
+    "platforms": [],
+    "icons": [],
+    "features": [
+      "追踪虚拟主播的开播状态，按人气、粉丝数或同时观看人数排序。选中多个直播间批量上墙，也可让雷达自动填补画面墙空位。"
+    ],
+    "featureDetails": [
+      "追踪虚拟主播的开播状态，按人气、粉丝数或同时观看人数排序。选中多个直播间批量上墙，也可让雷达自动填补画面墙空位。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/vup-radar-v1.5.8/vup_radar-1.5.8.zip",
+    "sha256": "d96629e40a4704c94da91e9e3d5b19ffff6835c8d88c56a8430a8d00804201aa",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/vup-radar-v1.5.8",
+    "communityAuthor": "NieR4ever",
+    "communityAvatar": "NieR4ever.png"
+  },
+  {
+    "id": "local_audio_replay",
+    "name": "声音预录",
+    "description": "需搭配 VUP 雷达 1.5.0 或更高版本。自动预录最多 32 个墙外直播间的声音。上墙后，拖动即时回放进度条就能回听上墙前的内容。",
+    "version": "1.6.4",
+    "category": "功能扩展",
+    "platforms": [],
+    "icons": [],
+    "features": [
+      "需搭配 VUP 雷达 1.5.0 或更高版本。自动预录最多 32 个墙外直播间的声音。上墙后，拖动即时回放进度条就能回听上墙前的内容。"
+    ],
+    "featureDetails": [
+      "需搭配 VUP 雷达 1.5.0 或更高版本。自动预录最多 32 个墙外直播间的声音。上墙后，拖动即时回放进度条就能回听上墙前的内容。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/local-audio-replay-v1.6.4/local_audio_replay-1.6.4.zip",
+    "sha256": "f4d4e52ee01020e16609dad77eb7bb8f3a723b0b2e2e39c964ad5d6b49a842f3",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/local-audio-replay-v1.6.4",
+    "communityAuthor": "NieR4ever",
+    "communityAvatar": "NieR4ever.png"
+  },
+  {
+    "id": "high_energy_radar",
+    "name": "高能雷达 · 弹幕爆点",
+    "description": "发现弹幕突然增多的直播间，高亮对应画面，汇总观众反应和疑似话题。已有即时回放缓存时，可一键回到爆点前。",
+    "version": "1.3.9",
+    "category": "功能扩展",
+    "platforms": [],
+    "icons": [],
+    "features": [
+      "发现弹幕突然增多的直播间，高亮对应画面，汇总观众反应和疑似话题。已有即时回放缓存时，可一键回到爆点前。"
+    ],
+    "featureDetails": [
+      "发现弹幕突然增多的直播间，高亮对应画面，汇总观众反应和疑似话题。已有即时回放缓存时，可一键回到爆点前。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/high-energy-radar-v1.3.9/high_energy_radar-1.3.9.zip",
+    "sha256": "380affd908243d2803278c88e4967a26b31445030b6187356da8640bc9227a38",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/high-energy-radar-v1.3.9",
+    "communityAuthor": "NieR4ever",
+    "communityAvatar": "NieR4ever.png"
+  },
+  {
+    "id": "danmaku_history",
+    "name": "弹幕浮窗历史",
+    "description": "打开弹幕浮窗时，自动补入该直播间最近 3 分钟内的文字弹幕，最多显示 30 条，沿用 DD 的弹幕屏蔽规则。",
+    "version": "1.3.5",
+    "category": "功能扩展",
+    "platforms": [],
+    "icons": [],
+    "features": [
+      "打开弹幕浮窗时，自动补入该直播间最近 3 分钟内的文字弹幕，最多显示 30 条，沿用 DD 的弹幕屏蔽规则。"
+    ],
+    "featureDetails": [
+      "打开弹幕浮窗时，自动补入该直播间最近 3 分钟内的文字弹幕，最多显示 30 条，沿用 DD 的弹幕屏蔽规则。"
+    ],
+    "autoCatalog": true,
+    "download": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/danmaku-history-v1.3.5/danmaku_history-1.3.5.zip",
+    "sha256": "8dafec5c0ea35224b3d01b65b2924054ee135092c59d80e20104676952645d45",
+    "minAppVersion": "1.1.5",
+    "release": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/tag/danmaku-history-v1.3.5",
+    "communityAuthor": "NieR4ever",
+    "communityAvatar": "NieR4ever.png"
   }
 ]

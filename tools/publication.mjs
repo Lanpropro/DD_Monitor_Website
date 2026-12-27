@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
 import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
+import { fetchCommunityIndex } from './community-authors.mjs'
 
 const pages = 'https://lanpropro.github.io/DD_Monitor_Website/sync/current.json'
 
-export function fingerprint(commit, software, plugins, catalogs, historySha) {
+export function fingerprint(commit, software, plugins, catalogs, historySha, community) {
   const releases = [software, ...plugins.filter(r => !r.draft && !r.prerelease)]
     .map(r => [r.tag_name, r.published_at, r.assets.map(a => [a.name, a.state, a.digest, a.id]).sort()])
-  return createHash('sha256').update(JSON.stringify([commit, releases, catalogs, historySha])).digest('hex')
+  return createHash('sha256').update(JSON.stringify([commit, releases, catalogs, historySha, community])).digest('hex')
 }
 
 async function api(path) {
@@ -19,10 +20,11 @@ async function api(path) {
 }
 
 async function check() {
-  const [software, history, files] = await Promise.all([
+  const [software, history, files, community] = await Promise.all([
     api('DD_Monitor_CE/releases/latest'),
     api('DD_Monitor_CE/contents/ddm/assets/release-history.json?ref=main'),
-    api('DD_Monitor_Plugins/contents/catalog?ref=store-catalog')
+    api('DD_Monitor_Plugins/contents/catalog?ref=store-catalog'),
+    fetchCommunityIndex()
   ])
   if (!history?.sha) throw new Error('Missing software release history SHA')
   const catalogs = {}
@@ -38,7 +40,7 @@ async function check() {
     if (batch.length < 100) break
   }
   const commit = process.env.GITHUB_SHA
-  const key = fingerprint(commit, software, plugins, catalogs, history.sha)
+  const key = fingerprint(commit, software, plugins, catalogs, history.sha, community)
   let publish = true
   if (process.env.GITHUB_EVENT_NAME === 'schedule') {
     try {

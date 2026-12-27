@@ -31,3 +31,20 @@ export function catalogEntries(category, query) {
 }
 
 export const countPlugins = entries => entries.reduce((count, p) => count + (p.platformPlugins?.length || 1), 0)
+
+export function pluginContributors(entries = plugins) {
+  // Maintenance, bundled features and historical contributions have no independent registration.
+  const people = new Map([
+    ['Lanpropro', 'Lanpropro.jpg', '插件开发与维护'],
+    ['Mrhaimian', 'Mrhaimian.png', 'B 站稍后再看'],
+    ['reon-nynes', 'reon-nynes.png', 'B 站直播互动'],
+    ['Soraray', 'Soraray.jpg', '实时翻译预览版']
+  ].map(([login, avatar, work]) => [login.toLowerCase(), { login, avatar, works: [work] }]))
+  for (const { communityAuthor: login, communityAvatar: avatar, name } of entries) {
+    if (!login || login.toLowerCase() === 'sarff11') continue
+    const key = login.toLowerCase()
+    if (!people.has(key)) people.set(key, { login, avatar, works: [] })
+    people.get(key).works.push(name)
+  }
+  return [...people.values()]
+}
