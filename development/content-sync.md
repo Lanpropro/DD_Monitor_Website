@@ -1,6 +1,6 @@
 # 内容与数据同步
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-18 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-27 ｜ 读者：网站维护者
 
 网站的下载版本、插件目录和校验值来自软件与插件仓库的**正式 Release**。本页说明哪些内容自动同步、
 哪些必须人工维护，以及失败时如何处理。
@@ -10,6 +10,7 @@
 | 数据 | 来源 | 本地文件 | 同步工具 |
 | --- | --- | --- | --- |
 | 软件版本、安装器地址、SHA-256、发布日期 | DD_Monitor_CE 最新正式 Release | `docs/data/software-release.json` | `tools/sync-software-release.mjs` |
+| 更新日志、版本日期、发布说明链接 | DD_Monitor_CE 各版本正式 Release | `docs/data/software-history.json` | `tools/sync-software-release.mjs` |
 | 插件版本、最低软件版本、下载地址、SHA-256、发布页 | DD_Monitor_Plugins 正式 Releases | `docs/data/plugins.json` | `tools/sync-plugin-releases.mjs` |
 
 只接受官方仓库地址：
@@ -33,6 +34,15 @@ node tools/sync-software-release.mjs
 ```
 
 本地运行会读取 GitHub API；频繁调用时设置只读的 `GITHUB_TOKEN`，不要使用带写权限的令牌。
+
+### 维护更新日志
+
+当最新正式版标签与更新日志首条记录不一致时，同步脚本会补齐新增的正式版本，保留已有摘要。
+每个新版本最多摘取发布说明中五条符合条件的列表项作为初稿。没有可用条目时，页面会引导读者查看完整发布说明。
+只有当前正式版提供安装器入口，历史版本链接到各自的 GitHub 发布页。
+
+发布前请核对 `docs/data/software-history.json` 中的新摘要。上游修订旧版发布说明后，需手动校对该版本的记录。
+Pages 构建只更新当次构建的数据。要保留整理好的摘要，请将本地修改提交到网站仓库。
 
 ## 3. 插件同步
 

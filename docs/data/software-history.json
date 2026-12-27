@@ -1,0 +1,239 @@
+[
+  {
+    "tag": "v1.1.6",
+    "publishedOn": "2026-12-27",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.6",
+    "changes": [
+      "在关注页按平台、文件夹和最近开播时间筛选主播，移除前可预览名单，本次运行内还能撤销。",
+      "点击画面中的 REC 可分别控制录制和即时回放，录制时也能多次保存最近的片段。",
+      "B 站弹幕新增「特看」，可按用户或身份筛选，集中查看最近 200 条匹配消息。",
+      "直播快照可自动复制到剪贴板，截图后直接粘贴到聊天窗口。",
+      "使用指南支持全文、拼音和快捷键搜索，开启「自由探索」可悬停查看控件说明。",
+      "修复虎牙登录后无法读取关注、拖入直播间链接经过网格留白时失效等问题。"
+    ]
+  },
+  {
+    "tag": "v1.1.5",
+    "publishedOn": "2026-12-22",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.5",
+    "changes": [
+      "直播回放与即时回放共用内存缓存，同一房间断流重连后仍可回看已缓存的片段。",
+      "把浏览器里的直播间链接拖到指定格子，即可在原位换台。",
+      "重新启动后，关注栏会保留上次选择的直播状态筛选。"
+    ]
+  },
+  {
+    "tag": "v1.1.4",
+    "publishedOn": "2026-12-17",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.4",
+    "changes": [
+      "收起关注栏后仍能按 Ctrl+F，用主播名、房间号、标题或拼音搜索。",
+      "在未开播或已下播的格子里，可以从关注列表换台，也能直接输入房间号或链接。",
+      "设置窗口和常用面板增加开合动画，可以在外观设置里关闭。"
+    ]
+  },
+  {
+    "tag": "v1.1.3",
+    "publishedOn": "2026-12-16",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.3",
+    "changes": [
+      "首次启动可通过七章导览练习添加主播、调整画面和查看弹幕。",
+      "新增等比十六格布局，画面间距与直播墙外侧留白可分开调整。",
+      "弹幕浮窗支持发送消息，独立弹幕栏可在画面换位时跟随主播。"
+    ]
+  },
+  {
+    "tag": "v1.1.2",
+    "publishedOn": "2026-12-12",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.2",
+    "changes": [
+      "「视频适应」可在格子里完整显示 16∶9 画面，主画面和副画面也能分别设置起播画质。",
+      "自由布局支持在原位把画面格改成弹幕格，合并后的弹幕格也能整体拖动。",
+      "调整音量时，画面中央会显示当前音量百分比。"
+    ]
+  },
+  {
+    "tag": "v1.1.1",
+    "publishedOn": "2026-12-02",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.1",
+    "changes": [
+      "同一弹幕栏或浮窗可以接收多个画面的消息，发送时可单独选择目标直播间。",
+      "修复自由布局画笔无响应、缩放时相邻格子被拉伸的问题。",
+      "修复部分坏帧或下播触发意外重连，以及副屏滚动设置页闪烁的问题。"
+    ]
+  },
+  {
+    "tag": "v1.1",
+    "publishedOn": "2026-12-02",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1",
+    "changes": [
+      "自由布局支持直接绘制、组合和缩放画面格与弹幕格，横屏、竖屏可分别保存。",
+      "新增直播快照和弹幕预览，可在设置时查看显示效果。",
+      "软件支持增量更新，符合条件时可减少下载量。"
+    ]
+  },
+  {
+    "tag": "v1.0.1",
+    "publishedOn": "2026-11-29",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.0.1",
+    "changes": [
+      "在弹幕栏打开醒目留言（SC）抽屉，查看展示中和已过期的留言。",
+      "可在礼物面板发送 B 站醒目留言，拖动头像可批量设置弹幕来源。",
+      "支持导入原版 DD 监控室的关注配置。"
+    ]
+  },
+  {
+    "tag": "v1.0",
+    "publishedOn": "2026-11-28",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.0",
+    "changes": [
+      "单个直播格可以回看最近的画面，B 站直播支持自动追帧。",
+      "可按主播安排自动录制计划，并从直播周表图片中识别开播时间。",
+      "组合画中画支持拖动换位，托盘菜单也能查看当前布局和主播。"
+    ]
+  },
+  {
+    "tag": "v0.9.1",
+    "publishedOn": "2026-11-24",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.9.1",
+    "changes": [
+      "Windows 开播通知会显示主播头像和直播标题，自动录制开始时会更新原通知。",
+      "修复关注栏收起后新增头像重叠，以及打开独立工具后中央页面被切换的问题。"
+    ]
+  },
+  {
+    "tag": "v0.9",
+    "publishedOn": "2026-11-22",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.9",
+    "changes": [
+      "「主播监控」集中管理监控任务和手动录制，自动录制断流后会先检查房间状态。",
+      "新增自定义九格和十六格布局，未开播的画面可直接换台。"
+    ]
+  },
+  {
+    "tag": "v0.8",
+    "publishedOn": "2026-11-19",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.8",
+    "changes": [
+      "国内和海外直播平台改为独立插件，可按需安装。",
+      "导入关注时可以切换平台，关注文件夹支持一键展开和收起。",
+      "画中画可与主窗口同时播放，画面墙提供统一的音量和画质设置。"
+    ]
+  },
+  {
+    "tag": "v0.7.3",
+    "publishedOn": "2026-11-13",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.7.3",
+    "changes": [
+      "重新整理设置页，快捷键按使用场景分组，支持调整背景和字号。",
+      "优化弹幕管理、画面墙交互和软件更新流程。"
+    ]
+  },
+  {
+    "tag": "v0.7.2-hotfix.2",
+    "publishedOn": "2026-11-08",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.7.2-hotfix.2",
+    "changes": [
+      "修复带弹幕的布局在主画面为空时可能意外退出的问题。",
+      "修复安装插件后的提示异常，以及保留个人数据后无法重新安装的问题。"
+    ]
+  },
+  {
+    "tag": "v0.7.2",
+    "publishedOn": "2026-11-07",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.7.2",
+    "changes": [
+      "改进多画面画中画、弹幕格布局和醒目留言显示。",
+      "修复切换全屏时画面短暂消失、后台播放滚动弹幕时软件可能无响应的问题。"
+    ]
+  },
+  {
+    "tag": "v0.7.1",
+    "publishedOn": "2026-11-03",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.7.1",
+    "changes": [
+      "增加头像与封面缓存管理，弹幕支持独立格子和自定义颜色。",
+      "修复全屏控制栏无法唤回、格子交换与启动布局异常。"
+    ]
+  },
+  {
+    "tag": "v0.7",
+    "publishedOn": "2026-11-02",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.7",
+    "changes": [
+      "新增音量均衡选项，减小切换直播间时的音量差异。",
+      "托盘设置集中管理关闭窗口后的行为和后台播放。"
+    ]
+  },
+  {
+    "tag": "v0.6",
+    "publishedOn": "2026-10-29",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.6",
+    "changes": [
+      "鼠标悬停可暂停滚动弹幕，点击消息可复制或快速发送相同内容。",
+      "完善 Windows 10 兼容性。"
+    ]
+  },
+  {
+    "tag": "v0.5.2",
+    "publishedOn": "2026-10-25",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.5.2",
+    "changes": [
+      "导入新主播时，原有关注会留在各自的文件夹。",
+      "修复增删插件并重启后设置窗口无响应的问题。"
+    ]
+  },
+  {
+    "tag": "v0.5.1",
+    "publishedOn": "2026-10-25",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.5.1",
+    "changes": [
+      "修复格子移动后弹幕错位，以及弹幕遮挡通知和对话框的问题。",
+      "适配 B 站提供的 4K 画质，具体选项取决于直播间和账号权限。"
+    ]
+  },
+  {
+    "tag": "v0.5",
+    "publishedOn": "2026-10-23",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.5",
+    "changes": [
+      "播放内核从 VLC 切换到 libmpv，可分别配置全局与单窗口的编解码选项。",
+      "录制转码增加硬件编码选项，减少窗口缩放时的重复布局。"
+    ]
+  },
+  {
+    "tag": "v0.4",
+    "publishedOn": "2026-10-16",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.4",
+    "changes": [
+      "新增深色、浅色和跟随系统三种外观模式。",
+      "可用本地图片或静音视频做背景，在设置中直接预览效果。"
+    ]
+  },
+  {
+    "tag": "v0.3.1",
+    "publishedOn": "2026-10-07",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.3.1",
+    "changes": [
+      "本体或插件下载中断后可自动重试，重新获取下载地址并清理未完成的文件。"
+    ]
+  },
+  {
+    "tag": "v0.2",
+    "publishedOn": "2026-09-25",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.2",
+    "changes": [
+      "支持单格全屏、多窗口同时录制和即时重放。",
+      "此版便携包缺少部分运行模块，建议使用当前正式版。"
+    ]
+  },
+  {
+    "tag": "v0.1",
+    "publishedOn": "2026-09-18",
+    "release": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v0.1",
+    "changes": [
+      "首个公开版本，可在同一面画面墙观看多个 B 站直播间。",
+      "提供横屏和竖屏预设，可分别管理弹幕与声音。"
+    ]
+  }
+]

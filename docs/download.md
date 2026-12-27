@@ -38,6 +38,7 @@ const requirements = {
       下载 {{ release.tag }} 安装器
     </a>
     <a v-if="release.mirror" class="action secondary" :href="release.download">GitHub 备用下载</a>
+    <a class="detail-link" :href="withBase('/changelog')">更新日志</a>
     <a class="detail-link" :href="release.release">查看发布说明 ↗</a>
   </div>
   <details>

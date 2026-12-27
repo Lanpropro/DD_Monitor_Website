@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { readingInfo, sidebar } from './handbook.mjs'
+import versions from '../data/software-history.json' with { type: 'json' }
 
 const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
 const hostname = 'https://ddmonitor.top'
@@ -32,7 +33,18 @@ export default defineConfig({
   themeConfig: {
     logo: '/app-icon.png',
     sidebar,
-    search: { provider: 'local', options: { locales: { root: { translations: {
+    search: { provider: 'local', options: {
+      // 本地搜索只处理 Markdown，给 Vue 时间线补上每个版本的独立搜索锚点。
+      _render(source, env, md) {
+        if (env.relativePath === 'changelog.md') {
+          for (const { tag, changes } of versions) {
+            source += `\n\n## 版本 ${tag} {#${tag}}\n\n<p>${md.utils.escapeHtml(changes.join(' '))}</p>\n`
+          }
+        }
+        const html = md.render(source, env)
+        return env.frontmatter?.search === false ? '' : html
+      },
+      locales: { root: { translations: {
       button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
       modal: { noResultsText: '没有找到相关内容', resetButtonTitle: '清空搜索', footer: {
         selectText: '选择', navigateText: '切换', closeText: '关闭'

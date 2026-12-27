@@ -8,7 +8,8 @@ const items = [
   { label: '软件', link: '/software', file: 'software.md' },
   { label: '插件', link: '/plugins/', file: 'plugins/' },
   { label: '下载', link: '/download', file: 'download.md', download: true },
-  { label: '帮助', link: '/guide', file: 'guide.md' }
+  { label: '帮助', link: '/guide', file: 'guide.md' },
+  { label: '更新日志', link: '/changelog', file: 'changelog.md' }
 ]
 const current = computed(() => {
   const path = page.value.relativePath

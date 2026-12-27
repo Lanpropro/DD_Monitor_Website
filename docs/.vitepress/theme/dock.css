@@ -65,7 +65,7 @@
   .dock-item:first-child { margin-left: clamp(28px, 4.1vw, 76px); }
 }
 
-/* 让下载链接排到工具按钮右侧。窄屏下五个入口一起回到第二行。 */
+/* 让下载链接排到工具按钮右侧。窄屏下所有入口一起回到第二行。 */
 .dock-nav { display: contents; }
 .dock-item {
   display: flex;
@@ -169,7 +169,7 @@
     width: min(95vw, 480px);
     height: 48px;
   }
-  .VPNav .dock-nav .dock-item { margin: 0; font-size: 14px; }
+  .VPNav .dock-nav .dock-item { margin: 0; font-size: 14px; white-space: nowrap; }
   .dock-item:not([data-download])[aria-current="page"]::before, .dock-item svg { display: none; }
   .VPNav .dock-nav .dock-marker {
     top: auto;
@@ -186,5 +186,7 @@
 }
 @media (max-width: 400px) {
   .VPNav .VPNavBarTitle .title { font-size: 14px; }
+  .dock-item:not([data-download]) { padding-inline: 5px; }
+  .dock-item[data-download] { padding-inline: 10px; }
 }
 @media print { .dock-nav { display: none; } }

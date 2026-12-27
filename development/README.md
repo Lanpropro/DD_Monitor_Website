@@ -22,6 +22,7 @@
 | 内容 | 位置 | 说明 |
 | --- | --- | --- |
 | 公开页面 | `docs/*.md`、`docs/plugins/*.md` | 会被 VitePress 构建；面向用户 |
+| 更新日志 | `docs/changelog.md`、`docs/.vitepress/theme/ReleaseTimeline.vue` | `/changelog` 按版本展示正式发布记录。`docs/data/software-history.json` 同时提供时间线和站内搜索的内容，版本号用作直达锚点 |
 | 软件与文档 | `docs/.vitepress/handbook.mjs`、`theme/ThemeLayout.vue`、`theme/documents.css` | 帮助、软件、下载、插件详情共用三栏。入门保留在 `docs/guide.md`，其余帮助主题在 `docs/guide/` 分页，旧书签由 `guide-redirect.mjs` 转到对应文章。左侧分组复用插件数据。桌面端由 `ThemeLayout.vue` 管理左栏收起状态，切换文章时保留，手机沿用 VitePress 抽屉。右侧目录取二、三级标题。软件页保留 `SoftwareIntro.vue`。修改文档标题时检查锚点与搜索 |
 | 阅读信息 | `docs/.vitepress/theme/DocMeta.vue` | 统计 Markdown 正文中的汉字和外文单词，按每分钟 350 字估算。更新日期按源文件最近一次提交的北京时间显示，Pages 构建需保留 Git 历史 |
 | 下载与插件目录 | `docs/download.md`、`docs/.vitepress/theme/PluginCatalog.vue` | 安装器和兼容表使用 `download.css`。`plugin-display.mjs` 管理平台分组、展开、搜索及独立插件计数。目录可就地展开平台，无脚本时链接至各组的下载选择区。`communityAuthor` 标注社区作者，`PluginContributors.vue` 展示贡献者主页和本地头像 |

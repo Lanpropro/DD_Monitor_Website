@@ -295,6 +295,10 @@ test('built pages preserve compatibility boundaries and real downloads', () => {
   const release = JSON.parse(read('docs/data/software-release.json'))
   assert.ok(download.includes(release.download))
   assert.ok(download.includes(release.release))
+  const installer = download.match(/<section class="installer"[\s\S]*?<\/section>/)?.[0]
+  assert.ok(installer?.includes(`href="${base}changelog">更新日志</a>`))
+  const sidebar = download.match(/<nav[^>]*id="VPSidebarNav"[\s\S]*?<\/nav>/)?.[0]
+  assert.ok(sidebar?.includes(`href="${base}changelog"`))
   assert.match(release.tag, /^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/)
   assert.equal(release.packageName, 'DDMonitorSetup.exe')
   assert.ok(release.download.endsWith('/DDMonitorSetup.exe'))
@@ -350,14 +354,16 @@ test('homepage exposes software and every plugin download before JavaScript runs
 })
 
 test('Dock navigation renders all destinations and exactly one current page on every route', () => {
-  const routes = ['index', 'software', 'download', 'guide', 'plugins/index', 'plugins/domestic_live', 'plugins/global_live', 'plugins/match_sync']
+  const routes = ['index', 'software', 'download', 'guide', 'changelog', 'plugins/index', 'plugins/domestic_live', 'plugins/global_live', 'plugins/match_sync']
+  const targets = ['', 'software', 'plugins/', 'download', 'guide', 'changelog']
   for (const route of routes) {
     const html = readFileSync(resolve(dist, route + '.html'), 'utf8')
     const dock = html.match(/<nav\b[^>]*class="dock-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0]
     assert.ok(dock, `missing Dock: ${route}`)
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0]
     assert.ok(header?.includes(dock), `Dock must be inside the top header: ${route}`)
-    assert.equal((dock.match(/class="dock-label"/g) || []).length, 5, 'all destinations have text labels')
+    assert.equal((dock.match(/class="dock-label"/g) || []).length, targets.length, 'all destinations have text labels')
+    assert.ok(dock.includes('<span class="dock-label">更新日志</span>'))
     assert.equal((dock.match(/<svg\b/g) || []).length, 1, 'only the download action keeps an icon')
     const downloads = (dock.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || []).filter(link => link.includes('data-download'))
     assert.equal(downloads.length, 1, route)
@@ -365,9 +371,9 @@ test('Dock navigation renders all destinations and exactly one current page on e
     assert.match(downloads[0], /<svg\b[^>]*aria-hidden="true"[\s\S]*?<span class="dock-label">下载<\/span>/)
     for (const control of ['VPNavBarSearch', 'VPNavBarAppearance', 'VPNavBarSocialLinks']) assert.ok(header.includes(control), control)
     const links = dock.match(/<a\b[^>]*class="dock-item"[^>]*>/g) || []
-    assert.equal(links.length, 5, `every destination needs its own link: ${route}`)
+    assert.equal(links.length, targets.length, `every destination needs its own link: ${route}`)
     for (const link of links) assert.match(link, /aria-label="[^"]+"/, `dock link needs an accessible name: ${route}`)
-    for (const target of ['', 'software', 'plugins/', 'download', 'guide']) assert.ok(dock.includes(`href="${base}${target}"`))
+    for (const target of targets) assert.ok(dock.includes(`href="${base}${target}"`))
     assert.equal((dock.match(/aria-current="page"/g) || []).length, 1, route)
     const expected = route.startsWith('plugins/') ? 'plugins/' : route === 'index' ? '' : route
     assert.match(dock, new RegExp(`href="${base}${expected}"[^>]*aria-current="page"`), route)

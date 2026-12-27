@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseData } from '../tools/sync-software-release.mjs'
+import { releaseData, releaseHistory } from '../tools/sync-software-release.mjs'
 import { readFileSync } from 'node:fs'
 
 test('software introduction describes monitoring and recording with a synchronized current release', () => {
@@ -20,6 +20,52 @@ test('software introduction describes monitoring and recording with a synchroniz
 })
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_CE'
+
+test('the timeline renders official versions newest first with one current download', () => {
+  const history = JSON.parse(readFileSync(new URL('../docs/data/software-history.json', import.meta.url)))
+  const latest = JSON.parse(readFileSync(new URL('../docs/data/software-release.json', import.meta.url)))
+  const html = readFileSync(new URL('../docs/.vitepress/dist/changelog.html', import.meta.url), 'utf8')
+  const cards = html.match(/<article\b[^>]*class="release-entry"[^>]*>[\s\S]*?<\/article>/g)
+  assert.equal(cards.length, history.length)
+  assert.equal(new Set(history.map(entry => entry.tag)).size, history.length)
+  assert.equal(history[0].tag, latest.tag)
+  assert.equal(history[0].publishedOn, latest.publishedOn)
+  assert.equal(history.at(-1).tag, 'v0.1')
+  assert.ok(history.some(entry => entry.tag === 'v0.7.2-hotfix.2'))
+  assert.match(html, /<select aria-label="跳转到版本"/)
+  for (const [i, entry] of history.entries()) {
+    assert.match(entry.tag, /^v\d+\.\d+(?:\.\d+)?(?:-hotfix\.\d+)?$/)
+    assert.equal(entry.release, repository + '/releases/tag/' + entry.tag)
+    assert.ok(i === 0 || entry.publishedOn <= history[i - 1].publishedOn)
+    assert.ok(entry.changes.length > 0 && entry.changes.every(text => text.trim()))
+    assert.equal(cards[i].match(/<li\b/g)?.length, entry.changes.length)
+    for (const item of [`id="${entry.tag}"`, `href="#${entry.tag}"`, `datetime="${entry.publishedOn}"`, `href="${entry.release}"`]) {
+      assert.ok(cards[i].includes(item), item)
+    }
+    assert.ok(html.includes(`value="${entry.tag}"`))
+    assert.equal(cards[i].includes('class="action primary"'), i === 0)
+  }
+  assert.ok(cards[0].includes(`href="${latest.mirror || latest.download}"`))
+})
+
+test('release history fills gaps without duplicating edited notes or importing unrelated tools', () => {
+  const make = (tag, date, body) => ({
+    ...fixture(), tag_name: tag, html_url: repository + '/releases/tag/' + tag, published_at: date, body
+  })
+  const previous = [{ tag: 'v1.0', publishedOn: '2026-10-01', changes: ['人工摘要'] }]
+  const latest = make('v1.2', '2026-10-03', '## 功能\n- **新增**回放\n- https://example.org\n- SHA256: ...\n- <img>\n- 修复声音')
+  const history = releaseHistory(latest, [
+    latest, make('v1.0', '2026-10-01', '- 旧版'), make('v1.1', '2026-10-02', ''),
+    make('mcp-v1.0', '2026-10-03'), make('diagnostics-v1.4', '2026-10-03'),
+    { ...make('v1.3', '2026-10-04'), draft: true }, { ...make('v1.4', '2026-10-05'), prerelease: true }
+  ], previous)
+  assert.deepEqual(history.map(r => r.tag), ['v1.2', 'v1.1', 'v1.0'])
+  assert.deepEqual(history[0].changes, ['新增回放', '修复声音'])
+  assert.ok(history[1].changes.length)
+  assert.deepEqual(history[2].changes, ['人工摘要'])
+  assert.throws(() => releaseHistory(latest, [{ ...make('v1.1', '2026-10-02'), html_url: 'https://example.org' }], []))
+})
+
 function fixture() {
   const tag = 'v0.6'
   return {

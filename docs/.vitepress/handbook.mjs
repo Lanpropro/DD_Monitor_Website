@@ -9,6 +9,7 @@ export const sidebar = [
     { text: '从下载到第一面直播墙', link: '/guide' },
     { text: '软件功能介绍', link: '/software' },
     { text: '下载与兼容性', link: '/download' },
+    { text: '更新日志', link: '/changelog' },
     { text: '安装与升级插件', link: '/guide/plugins' }
   ] },
   { text: '直播平台', collapsed: false, items: [
