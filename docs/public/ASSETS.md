@@ -9,6 +9,9 @@
 - [`contributors/Mrhaimian.png`](https://avatars.githubusercontent.com/u/57253133?s=96&v=4)
 - [`contributors/reon-nynes.png`](https://avatars.githubusercontent.com/u/269856396?s=96&v=4)
 - [`contributors/Soraray.jpg`](https://avatars.githubusercontent.com/u/109157702?s=96&v=4)
+- [`contributors/NieR4ever.png`](https://avatars.githubusercontent.com/NieR4ever?s=96&v=4)
+
+同步时，新收录的社区作者按登记仓库所有者从 GitHub 获取 96 像素的公开头像并保存至 `contributors/`。已有本地头像会直接复用。
 
 ## 网站与软件界面
 

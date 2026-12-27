@@ -1,8 +1,9 @@
 import { readFile, writeFile, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { unzipSync } from 'fflate'
 import { EMPTY_MIRRORS, loadMirrors, mirrorUrl } from './ctfile-mirrors.mjs'
+import { fetchCommunityIndex, syncCommunityAuthors } from './community-authors.mjs'
 
 const repository = 'https://github.com/Lanpropro/DD_Monitor_Plugins'
 const versionPattern = /^\d+\.\d+(?:\.\d+)?$/
@@ -144,6 +145,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const file = new URL('../docs/data/plugins.json', import.meta.url)
   const mirrors = await loadMirrors()
   const result = pluginData(catalog, JSON.parse(await readFile(file, 'utf8')), mirrors)
+  await syncCommunityAuthors(result, await fetchCommunityIndex(), fileURLToPath(new URL('../docs/public/contributors/', import.meta.url)))
   await ensurePluginPages(result)
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
   console.log(`Plugin releases synchronized: ${result.map(plugin => `${plugin.id} ${plugin.version}`).join(', ')}`)

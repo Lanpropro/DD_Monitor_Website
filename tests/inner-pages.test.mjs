@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { movedGuideSection } from '../docs/.vitepress/theme/guide-redirect.mjs'
-import { catalogEntries, countPlugins, displayPlugins, platformGroups } from '../docs/data/plugin-display.mjs'
+import { catalogEntries, countPlugins, displayPlugins, platformGroups, pluginContributors } from '../docs/data/plugin-display.mjs'
 import release from '../docs/data/software-release.json' with { type: 'json' }
 import plugins from '../docs/data/plugins.json' with { type: 'json' }
 
@@ -157,15 +157,28 @@ test('community credits link local portraits to the correct profiles and point t
   const catalog = read('plugins/index')
   const credits = within(catalog, /<section id="contributors"[\s\S]*?<\/section>/)
   const profiles = credits.match(/<a\b[^>]*>[\s\S]*?<\/a>/g)
-  const logins = ['Lanpropro', 'laplace-dragon', 'Mrhaimian', 'reon-nynes', 'Soraray']
-  assert.equal(profiles.length, logins.length)
-  for (const login of logins) {
+  const logins = new Set(['Lanpropro', 'Mrhaimian', 'reon-nynes', 'Soraray',
+    ...plugins.map(p => p.communityAuthor).filter(Boolean)].map(login => login.toLowerCase()))
+  logins.delete('sarff11')
+  assert.equal(profiles.length, logins.size)
+  assert.ok(!credits.toLowerCase().includes('sarff11'))
+  assert.ok(plugins.filter(p => p.communityAuthor?.toLowerCase() === 'nier4ever').length >= 5)
+  for (const { login, avatar, works } of pluginContributors()) {
+    assert.ok(logins.delete(login.toLowerCase()), login)
     const link = profiles.find(tag => tag.includes('href="https://github.com/' + login + '"'))
     assert.ok(link?.includes('rel="noopener noreferrer"'), login)
-    const [, image] = link.match(/<img[^>]*src="([^"]+)"/)
-    assert.ok(image.startsWith(base + 'contributors/' + login + '.'))
-    assert.ok(readFileSync(new URL('../docs/.vitepress/dist/' + image.slice(base.length), import.meta.url)).length > 0)
+    if (avatar) {
+      const [, image] = link.match(/<img[^>]*src="([^"]+)"/)
+      assert.equal(image, base + 'contributors/' + avatar)
+      assert.ok(readFileSync(new URL('../docs/.vitepress/dist/' + image.slice(base.length), import.meta.url)).length > 0)
+    } else assert.ok(link.includes('class="initial"'))
+    if (works.length > 1) {
+      assert.ok(credits.includes(works.length + ' 款插件'))
+      const tooltip = credits.split('id="works-' + login + '"')[1].split('</ul>')[0]
+      assert.equal((tooltip.match(/<li\b/g) || []).length, works.length)
+    }
   }
+  assert.equal(logins.size, 0)
   const tracker = plugins.find(p => p.id === 'ddtracker')
   assert.equal(tracker.communityAuthor, 'laplace-dragon')
   assert.ok(catalog.includes('社区插件 · @' + tracker.communityAuthor))
