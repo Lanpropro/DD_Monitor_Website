@@ -1,6 +1,6 @@
 # 内容与数据同步
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-18 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-27 ｜ 读者：网站维护者
 
 网站的下载版本、插件目录和校验值来自软件与插件仓库的**正式 Release**。本页说明哪些内容自动同步、
 哪些必须人工维护，以及失败时如何处理。
@@ -10,6 +10,7 @@
 | 数据 | 来源 | 本地文件 | 同步工具 |
 | --- | --- | --- | --- |
 | 软件版本、安装器地址、SHA-256、发布日期 | DD_Monitor_CE 最新正式 Release | `docs/data/software-release.json` | `tools/sync-software-release.mjs` |
+| 更新日志、版本日期、发布说明链接 | 本体 [历史记录](https://github.com/Lanpropro/DD_Monitor_CE/blob/main/ddm/assets/release-history.json) 和正式 Release | `docs/data/software-history.json` | `tools/sync-software-release.mjs` |
 | 插件版本、最低软件版本、下载地址、SHA-256、发布页 | DD_Monitor_Plugins 正式 Releases | `docs/data/plugins.json` | `tools/sync-plugin-releases.mjs` |
 
 只接受官方仓库地址：
@@ -33,6 +34,16 @@ node tools/sync-software-release.mjs
 ```
 
 本地运行会读取 GitHub API；频繁调用时设置只读的 `GITHUB_TOKEN`，不要使用带写权限的令牌。
+
+### 维护更新日志
+
+每次同步都读取本体 `main` 的 `ddm/assets/release-history.json`，以正式 Release 标签核对公开范围。
+时间线沿用软件的顺序、全部 `points` 和北京时间 `published_on`。每个版本链接到 GitHub 原文，当前版本另有安装器入口。
+如果安装器先于历史要点发布，当前版本先显示发布日期和两个入口，待本体补齐要点后再同步。
+
+请在本体历史记录中维护要点。相同标签下的热修复并入原记录，独立标签保留独立条目。
+Pages 定时检查会比较历史文件的 SHA，单独修订要点也能触发构建。构建不会回写网站分支。
+本地更新快照时，运行上方的同步命令，核对生成的 `docs/data/software-history.json` 后再提交。
 
 ## 3. 插件同步
 
@@ -96,7 +107,7 @@ git diff --check
 
 检查点：
 
-1. `docs/data/software-release.json` 的标签、发布日期和 SHA-256 与 GitHub Release 一致；
+1. 核对正式版标签、北京时间和安装器 SHA-256，再逐版比对软件历史记录中的日期与更新要点。
 2. `docs/data/plugins.json` 的每个下载地址属于官方 Release，版本没有回退；
 3. 新增插件有详情页，最低软件版本展示正确；
 4. 首页、下载页、插件目录和侧栏引用的版本一致；

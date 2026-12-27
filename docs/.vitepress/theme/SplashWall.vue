@@ -33,7 +33,7 @@ const wall = ref(null)
 const offset = reactive({ x: 0, y: 0 })
 const columns = ref(14)
 const imageTiles = ref(buildImageTiles(14))
-// 首屏中心5×5直接输出图片地址，让浏览器在JS执行前就开始加载。
+// 画面墙中心5×5直接输出图片地址，让浏览器在JS执行前就开始加载。
 const FIRST_IMAGES = new Set(IMAGE_ORDER.slice(0,25))
 const requestedImages = ref(new Set(FIRST_IMAGES)), fullImages = ref(new Set())
 let imageObserver
@@ -69,20 +69,17 @@ function observeImages() {
 }
 let period = { x: 0, y: 0 }
 let centerShift = { x: 0, y: 0 }
-let scrollProgress = 0
+let visibilityObserver
 let reduced = false
 let dragging = false
 let dragStart = { x: 0, y: 0, ox: 0, oy: 0 }
 // 触摸按下的起点；超过横向阈值才转为拖动，纵向手势继续滚页面。
 let pendingDrag = null
-let scrollFrame = 0
-let scrollPending = false
 let pointerFrame = 0
 let pointerAt = null
 let driftFrame = 0
 let driftX = 0
 let driftY = 0
-let navRevealed = false
 
 const MAGNIFY_SCALE = 0.45
 
@@ -128,19 +125,16 @@ function tileImage(n) {
 function applyTransform() {
   const element = wall.value
   if (!element) return
-  const sink = reduced ? 0 : scrollProgress * 26
-  const scale = reduced ? 1 : 1 - scrollProgress * 0.16
+  // 漂移和居中偏移也参与折返，避免拖动至边缘时露出空白。
+  const x = wrap(offset.x + driftX + centerShift.x, period.x)
+  const y = wrap(offset.y + driftY + centerShift.y, period.y)
   element.style.transform =
-    `translate3d(calc(-50% + ${(offset.x + driftX + centerShift.x).toFixed(1)}px), ` +
-    `calc(-50% + ${(offset.y + driftY + centerShift.y).toFixed(1)}px + ${sink.toFixed(2)}vh), 0) scale(${scale.toFixed(3)})`
-  element.style.opacity = (1 - scrollProgress * 0.72).toFixed(3)
+    `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0)`
 }
 
 // 没人操作时整面墙自己缓缓游动，双频叠加让轨迹不重复。
 function drift(now) {
-  // 开屏墙在手机上铺满第一屏，若继续游动会一直重绘，滚动后停手。
-  const active = !dragging && !reduced && !navRevealed && (window.scrollY || 0) < (window.innerHeight || 1) * 0.6
-  if (active) {
+  if (!dragging) {
     driftX = Math.sin(now / 2600) * 62 + Math.sin(now / 7100) * 22
     driftY = Math.cos(now / 3300) * 44 + Math.cos(now / 8300) * 16
     applyTransform()
@@ -150,8 +144,7 @@ function drift(now) {
 
 function magnify(clientX, clientY) {
   const element = wall.value
-  // 内容已经压上来时，这面墙只是背景，不再跟着鼠标放大。
-  if (navRevealed || !element || !tileNodes.length) return
+  if (reduced || !element || !tileNodes.length) return
   const rect = element.getBoundingClientRect()
   const px = clientX - rect.left
   const py = clientY - rect.top
@@ -203,40 +196,12 @@ function measure() {
     x: (element.offsetWidth + gap) / 2,
     y: (element.offsetHeight + gap) / 2
   }
-  // 偶数列的中心落在两格之间，补半格让第 5 格真正对齐屏幕中心。
+  // 偶数列的中心落在两格之间，补半格让第 5 格真正对齐墙面中心。
   centerShift = {
     x: (element.offsetWidth + gap) / (columns.value * 2),
     y: (element.offsetHeight + gap) / (rows * 2)
   }
-  offset.x = wrap(offset.x, period.x)
-  offset.y = wrap(offset.y, period.y)
   applyTransform()
-}
-
-function updateScroll() {
-  const viewport = window.innerHeight || 1
-  scrollProgress = reduced ? 0 : Math.min(1, Math.max(0, (window.scrollY || 0) / (viewport * 0.85)))
-  applyTransform()
-  // 手机上首屏就是整面墙，顶栏若一直藏着就没有导航入口，所以一滑动就放出来。
-  const threshold = viewport <= 700 ? 4 : Math.min(140, viewport * 0.14)
-  const reveal = (window.scrollY || 0) > threshold
-  if (reveal !== navRevealed) {
-    navRevealed = reveal
-    document.documentElement.classList.toggle('splash-revealed', reveal)
-    // 一进入内容层就把残留的放大收回去，滚回顶部再恢复。
-    if (reveal) resetMagnify()
-  }
-  // 滚动量很小时只改墙的深浅，不移动、不淡出，避免手机首屏墙被压没。
-  document.documentElement.classList.toggle('splash-scrolled', (window.scrollY || 0) > 4)
-}
-
-function onScroll() {
-  if (scrollPending) return
-  scrollPending = true
-  scrollFrame = requestAnimationFrame(() => {
-    scrollPending = false
-    updateScroll()
-  })
 }
 
 function onPointerDown(event) {
@@ -263,7 +228,6 @@ function onPointerMove(event) {
     section.value?.classList.add('is-dragging')
     wall.value?.setPointerCapture?.(event.pointerId)
   }
-  if (!dragging && navRevealed) return
   pointerAt = { x: event.clientX, y: event.clientY }
   if (!pointerFrame) {
     pointerFrame = requestAnimationFrame(() => {
@@ -272,8 +236,8 @@ function onPointerMove(event) {
     })
   }
   if (!dragging) return
-  offset.x = wrap(dragStart.ox + (event.clientX - dragStart.x), period.x)
-  offset.y = wrap(dragStart.oy + (event.clientY - dragStart.y), period.y)
+  offset.x = dragStart.ox + event.clientX - dragStart.x
+  offset.y = dragStart.oy + event.clientY - dragStart.y
   applyTransform()
 }
 
@@ -294,23 +258,22 @@ onMounted(() => {
   tileNodes = wall.value ? [...wall.value.children] : []
   measure()
   observeImages()
-  updateScroll()
-  const root = document.documentElement
-  root.classList.add('splash-mode', 'splash-boot')
-  requestAnimationFrame(() => root.classList.remove('splash-boot'))
-  window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', measure, { passive: true })
-  if (!reduced) driftFrame = requestAnimationFrame(drift)
+  if (!reduced && typeof IntersectionObserver === 'function') {
+    visibilityObserver = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(driftFrame)
+      if (entry.isIntersecting) driftFrame = requestAnimationFrame(drift)
+    })
+    visibilityObserver.observe(section.value)
+  }
 })
 
 onUnmounted(() => {
   imageObserver?.disconnect()
-  cancelAnimationFrame(scrollFrame)
+  visibilityObserver?.disconnect()
   cancelAnimationFrame(pointerFrame)
   cancelAnimationFrame(driftFrame)
-  window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', measure)
-  document.documentElement.classList.remove('splash-mode', 'splash-boot', 'splash-revealed')
 })
 </script>
 
@@ -321,40 +284,39 @@ onUnmounted(() => {
     <div ref="wall" class="splash-wall">
       <span v-for="n in TILE_COUNT * REPEATS" :key="n" class="splash-tile" :data-image="tileImage(n)" :style="{ '--i':(n - 1) % 14 }">
         <img v-if="tileImage(n)" :data-source="`${base}wall/${String(tileImage(n)).padStart(2, '0')}.webp`"
-          :src="imageSource(n)" :srcset="imageSourceSet(n)" sizes="(max-width: 700px) 304px, (max-width: 730px) 170px, 24vw"
+          :src="imageSource(n)" :srcset="imageSourceSet(n)" sizes="(max-width: 840px) max(152px, 44vw), max(19vw, 23svh)"
           :fetchpriority="IMAGE_ORDER.slice(0,9).includes(tileImage(n)) ? 'high' : 'auto'"
           alt="" width="1280" height="720" decoding="async" draggable="false" />
       </span>
     </div>
-    <p class="splash-hint"><span class="hint-copy"><span>拖动查看</span><span class="splash-dot">·</span><span>向下滚动进入主页</span></span></p>
+    <p class="splash-hint">拖动查看直播墙</p>
   </section>
 </template>
 
 <style scoped>
 .splash {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+  position: relative;
+  min-width: 0;
   overflow: hidden;
   cursor: grab;
   user-select: none;
-  /* 手机上纵向手势交给页面滚动，否则整屏墙会吃掉进入主页的滑动；横向仍可拖动墙。 */
+  /* 手机上纵向手势交给页面滚动，否则整屏墙会吃掉页面滚动；横向仍可拖动墙。 */
   touch-action: pan-y;
-  background: radial-gradient(120% 85% at 50% 0%, color-mix(in srgb, var(--vp-c-brand-1) 15%, transparent), transparent 68%);
 }
 .splash.is-dragging { cursor: grabbing; }
 .splash-wall {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(340vw, 2480px);
+  /* 两份重复区域各自都要盖住可见高度，横竖屏拖到边缘时才不会露底。 */
+  width: max(270vw, 320svh);
   display: grid;
   /* 2 份相同内容并排、上下也各 2 份，拖到周期处折回去就是无缝的。 */
   grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: clamp(8px, 0.9vw, 16px);
+  gap: clamp(8px, 0.8vw, 16px);
   transform: translate3d(-50%, -50%, 0);
   transform-origin: 50% 50%;
-  will-change: transform, opacity;
+  will-change: transform;
 }
 .splash-tile {
   aspect-ratio: 16 / 9;
@@ -383,34 +345,23 @@ onUnmounted(() => {
 }
 .splash-hint {
   position: absolute;
-  left: 50%;
-  bottom: 6vh;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  max-width: calc(100% - 32px);
-  padding: 12px 18px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
-  background: var(--vp-c-bg-soft);
+  bottom: max(28px, min(12svh, 144px));
+  right: 32px;
   margin: 0;
+  padding: 5px 14px;
+  border-radius: 18px;
+  background: #fffffff2;
   color: var(--vp-c-text-1);
   font-size: 13px;
-  letter-spacing: .1em;
+  letter-spacing: .06em;
   pointer-events: none;
-  animation: hint-in 250ms 900ms var(--ease-out) both;
 }
-.hint-copy { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; animation: letter-reveal 350ms 1150ms var(--ease-out) both; }
-.splash-dot { opacity: .5; }
-@keyframes letter-reveal { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes hint-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 700px) {
-  .splash-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .splash-hint { padding: 11px 12px; font-size: 11px; letter-spacing: .04em; }
-  .hint-copy { gap: 5px; }
+.dark .splash-hint { background: #0a142dbc; color: white; }
+@media (max-width: 840px) {
+  .splash-wall { width: max(1240px, 356vw); grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .splash-hint { top: 14px; bottom: auto; right: 14px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .splash-tile { animation: none; transition: none; }
-  .splash-hint, .hint-copy { animation: none; }
 }
 </style>

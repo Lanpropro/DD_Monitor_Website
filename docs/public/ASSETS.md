@@ -1,8 +1,21 @@
 # 网站素材来源
 
+## 插件贡献者头像
+
+插件目录使用以下 GitHub 公开头像的本地副本，统一按 48 × 48 显示，点击头像进入相应个人主页。插件图标另见 [平台图标记录](platforms/README.md)。
+
+- [`contributors/Lanpropro.jpg`](https://avatars.githubusercontent.com/u/49327912?s=96&v=4)
+- [`contributors/laplace-dragon.png`](https://avatars.githubusercontent.com/u/334279481?s=96&v=4)
+- [`contributors/Mrhaimian.png`](https://avatars.githubusercontent.com/u/57253133?s=96&v=4)
+- [`contributors/reon-nynes.png`](https://avatars.githubusercontent.com/u/269856396?s=96&v=4)
+- [`contributors/Soraray.jpg`](https://avatars.githubusercontent.com/u/109157702?s=96&v=4)
+
+## 网站与软件界面
+
 - `gongan.png`：全国互联网安全管理服务平台「网站详情」下载的备案编号图标原件（36×40 PNG），用于 ddmonitor.top 公安联网备案链接。
 
 - `app-icon.png`：从软件仓库 `v1.0:assets/favicon.ico` 原样提取默认应用图标的 64×64 PNG，用于浏览器标签页、网站页头和软件演示。
+- `app-badge.png` 用于首页封面的版本标签旁，原样提取自软件仓库 `v1.0:assets/app-icons/badge.ico` 中的 256×256 PNG。
 - `logo.svg`：旧站标，来自软件仓库 `assets/logo.svg`。
 - `screenshots/landscape.webp`：用户于2026-10-21替换的实际软件横屏截图，保留本地原图并转为1920×1064 WebP，裁去顶部16像素原生标题栏。
 - `screenshots/danmaku.webp`：软件 `docs/overview5_Landscape_mode.png` 转为1920×1064 WebP，裁去顶部16像素原生标题栏。
@@ -24,7 +37,7 @@
 - `videos/domestic-live-recording.mp4`：复用宣传片2工程 `assets/domestic-apex-v7.mp4`，源录屏为 `Video_reference/国内apex1+5 重置.mp4` 的8.9–25.3秒。连续16.4秒，1＋5六窗，不替换格子、不变速。沿用该工程已去除原生标题栏的画面。
 - `videos/global-live-recording.mp4`：复用宣传片2工程 `assets/global-stitched.mp4`，6.066667秒。九格分别来自 `海外平台九格增补.mp4` 和 `海外平台重录.mp4` 的独立时间段，详见原工程 `cell-selections.json`；这是宣传片剪辑，不代表同一时刻九路同时播放的性能。没有再拼接或改速。
 - 两份网页视频均为 H.264 / 1920×1080 / 30fps / 无音轨 / faststart，封面 `*-poster.webp` 为对应视频首帧。
-- 保留原始软件内容，仅为网页压缩；原素材、宣传片工程未修改。视频保留为历史源素材，当前插件预览不再加载视频。
+- 首页选择国内或海外直播后在原位播放对应录屏。切换到画面标注时，暂停录屏并展示下方列出的截图。
 
 ## 截图标注与二路交互（2026-10-22）
 
@@ -38,7 +51,7 @@
 
 - 二路自动演示更新：固定截图、真实弹幕及框选/局部放大共用34秒分段时间轴，虚拟光标、偏移和音量变化只为讲解操作；不提供手动控制。离屏及后台暂停，减少动态效果时显示静态说明。
 
-- 二路预览最终使用 `videos/match-sync-recording.mp4` 原有连续28秒录屏，框选与引线直接叠加于正在播放的视频上，由媒体 `currentTime` 驱动。章节为0–6、6–16、16–23、23–28秒；保留原录屏的操作和真实弹幕，不再使用截图代替视频，不添加模拟偏移或音量变化。静音循环、离屏及后台暂停；减少动态效果时暂停视频。
+- 首页二路预览使用 `videos/match-sync-recording.mp4` 原有连续 28 秒录屏。可跳到 0、6、16、23 秒的章节。开启同步标注后，框选与说明跟随媒体 `currentTime` 更新。三个录屏均在可见时静音循环，离屏或切到后台时暂停。启用减少动态效果后可手动播放。
 
 ## 画面墙位置调整（2026-10-22）
 

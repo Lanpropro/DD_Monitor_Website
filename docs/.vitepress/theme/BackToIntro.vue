@@ -7,8 +7,7 @@ function introTop() {
   const anchor = document.getElementById('home-intro')
   if (!anchor) return null
   const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vp-nav-height')) || 64
-  // Leave the introduction below the navigation, with the opening wall behind it.
-  return Math.max(nav + 1, window.scrollY + anchor.getBoundingClientRect().top - Math.max(nav + 24, window.innerHeight * .28))
+  return Math.max(0, window.scrollY + anchor.getBoundingClientRect().top - nav)
 }
 function update() {
   frame = 0

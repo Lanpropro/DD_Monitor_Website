@@ -1,83 +1,192 @@
-/* The capsule belongs to the header; page content keeps its full width. */
-.dock-nav {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 4px;
-  padding: 5px;
-  margin: 0 auto 0 24px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 28px;
-  background: var(--vp-c-bg-elv);
-  background: color-mix(in srgb, var(--vp-c-bg-elv) 88%, transparent);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 4px 18px #0001, inset 0 1px 0 #ffffff12;
-  pointer-events: auto;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+/* 默认保留不透明底色，系统允许透明效果时按滚动位置切换。 */
+:root { --vp-nav-height: 66px; }
+.VPNav .VPNavBar {
+  --vp-nav-bg-color: transparent;
+  --dock-bg: #fff;
+  --dock-fade: linear-gradient(#fffffffa, #ffffffeb 38%, #ffffff00);
+  --dock-accent: var(--vp-c-brand-1);
+  --dock-ink: var(--vp-c-text-1);
+  --dock-marker: var(--accent-dot);
+  --dock-glow: #f4539166;
+  --dock-ring: #a9d1ff;
 }
-.dock-nav::-webkit-scrollbar { display: none; }
-.dock-item { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 22px; color: var(--vp-c-text-2); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color 160ms ease, color 160ms ease; }
-.dock-icon { display: grid; place-items: center; transition: transform 160ms var(--ease-out); }
-.dock-icon svg { width: 19px; height: 19px; }
-.dock-label { font-size: 13px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
-.dock-item[aria-current="page"] { color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
-.dock-item:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
-.dock-item:active .dock-icon { transform: scale(.97); }
-.VPNavBarSearch { flex-grow: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .dock-item:hover { color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
-  .dock-item:hover .dock-icon { transform: translateY(-1px); }
-  .dock-item:active .dock-icon { transform: scale(.97); }
+.dark .VPNav .VPNavBar {
+  --dock-bg: #0d192b;
+  --dock-fade: linear-gradient(#061327eb, #091831ba 38%, #0b1a3100);
+  --dock-accent: #65dcff;
+  --dock-ink: #ebf3ff;
+  --dock-marker: var(--dock-accent);
+  --dock-glow: #44e5ffa6;
+  --dock-ring: white;
+  --primary-text: #06263d;
+  --button-primary-bg: #69d9ff;
+  --button-primary-hover: #9deaff;
 }
-/* Keep every destination visible on a second header row when space is tight. */
-@media (max-width: 1199px) {
-  :root { --vp-nav-height: 128px; }
-  .VPNavBar > .wrapper > .container, .VPNavBar .content-body, .VPNavBarTitle .title,
-  .VPNavBar .VPNavBarHamburger, .VPNavBar.has-sidebar .title { height: 64px; }
-  .dock-nav { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); margin: 0; max-width: calc(100vw - 24px); }
-  .VPNavBarSearch { flex-grow: 1; }
-}
-/* Narrower than a tablet the five labels no longer fit; icons keep every destination visible. */
-@media (max-width: 520px) {
-  .dock-item { padding: 0 13px; }
-  .dock-label { display: none; }
-}
-@media (max-width: 400px) {
-  .dock-nav { gap: 2px; padding: 4px; }
-  .dock-item { padding: 0 9px; gap: 3px; }
-  .dock-icon svg { width: 17px; height: 17px; }
-  .dock-label { font-size: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dock-icon { transition: none; }
-  .dock-nav .dock-item .dock-icon { transform: none; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .dock-nav { background: var(--vp-c-bg-elv); backdrop-filter: none; }
-}
-@media print { .dock-nav { display: none; } }
-/* 首页开屏期间收起整条顶栏，用户往下滚之后才滑下来。 */
-html.splash-mode .VPNavBar {
-  transition: transform 460ms var(--ease-out), opacity 380ms ease;
-  will-change: transform;
-}
-/* 用位移收起而不是只改透明度：顶栏留在文档流里会盖住首屏，也会随页面滚走。 */
-html.splash-mode:not(.splash-revealed) .VPNavBar {
-  transform: translateY(-100%);
-  opacity: 0;
+.VPNavBar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--dock-bg);
   pointer-events: none;
 }
-html.splash-mode.splash-boot .VPNavBar { transition: none; }
-/* 手机上开屏墙不再拦截纵向滑动，但墙仍铺满第一屏，所以一滑动就把顶栏交给用户。 */
-@media (max-width: 700px) {
-  /* 默认主题在 960px 以下把顶栏设成 relative，会随页面滚走；开屏页必须固定，
-     否则首屏藏着、滚动后又滚出视口，手机上等于没有任何导航入口。 */
-  html.splash-mode .VPNav { position: fixed; top: 0; }
-  html.splash-mode.splash-scrolled .VPNavBar {
-    transform: none;
-    opacity: 1;
-    pointer-events: auto;
+@media not (prefers-reduced-transparency: reduce) {
+  .VPNavBar.top::before {
+    height: var(--dock-fade-height, calc(var(--vp-nav-height) + 30px));
+    background: var(--dock-fade);
+  }
+  .VPNavBar:not(.top)::before {
+    background: color-mix(in srgb, var(--dock-bg) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(145%);
+  }
+  /* 窄屏滚动时，VitePress 将主导航换成目录和返回顶部工具栏。 */
+  .Layout .VPLocalNav {
+    background: color-mix(in srgb, var(--vp-c-bg) 76%, transparent);
+    backdrop-filter: blur(18px) saturate(145%);
   }
 }
+@media (min-width: 960px) {
+  .Layout:has(#home-intro) .VPNavBar { --dock-fade-height: 146px; }
+}
+.VPNav .VPNavBar .divider, .VPNav .appearance + .social-links::before { display: none; }
+.VPNav .VPNavBarTitle .title { color: var(--vp-c-text-1); border: 0; }
+.dark .VPNav .VPNavBarTitle .title { color: white; }
+.VPNav .VPNavBarTitle .logo { width: 30px; height: 30px; margin-right: 10px; }
+.VPNav .VPNavBar .content-body { gap: 4px; }
+.VPNav .VPSocialLink .vpi-social-github { mask-image: url('./github.svg'); }
+.VPNav .VPNavBar :is(a, button):focus-visible { outline: 2px solid var(--dock-accent); outline-offset: 2px; }
+@media (min-width: 960px) {
+  /* 侧栏从顶栏下方开始，站名、导航和工具在各页共用同一排版。 */
+  .Layout .VPSidebar { top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height)); padding-top: 0; }
+  .Layout .VPSidebar > .curtain { display: none; }
+  .VPNav .VPNavBar .wrapper > .container { max-width: min(1520px, 89vw); }
+  .VPNav .VPNavBar.has-sidebar .container > .title { position: static; padding: 0; width: auto; }
+  .VPNav .VPNavBar.has-sidebar .container > .content { padding: 0; }
+  .dock-item:first-child { margin-left: clamp(28px, 4.1vw, 76px); }
+}
+
+/* 让下载链接排到工具按钮右侧。窄屏下所有入口一起回到第二行。 */
+.dock-nav { display: contents; }
+.dock-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 42px;
+  padding-inline: 8px;
+  margin-inline: clamp(6px, 1vw, 16px);
+  color: var(--dock-ink);
+  font-size: 15px;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+.dock-item[aria-current="page"] { color: var(--dock-accent); font-weight: 700; }
+/* 首屏静态标记由当前链接定位，挂载后由一个共用标记跟随切页。 */
+.dock-nav:not([data-tracked]) .dock-item:not([data-download])[aria-current="page"]::before,
+.VPNav .dock-nav .dock-marker {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  left: -6px;
+  pointer-events: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dock-marker);
+  box-shadow: 0 0 12px var(--dock-glow);
+}
+.dock-marker { transform: translateX(var(--link-left)); }
+.dock-item[data-download] {
+  order: 1;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0 0 0 16px;
+  padding-inline: 18px;
+  border-radius: 9px;
+  background: var(--button-primary-bg);
+  color: var(--primary-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.dock-item[data-download][aria-current="page"] { box-shadow: 0 0 0 2px var(--dock-ring); }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-marker { transition: transform 340ms var(--ease-out); }
+  .dock-item { transition: color 160ms ease, background-color 160ms ease, box-shadow 220ms ease; }
+  .dock-label, .dock-item svg { transition: transform 160ms var(--ease-out); }
+  .dock-item:focus-visible .dock-label { transform: translateY(-1px); }
+  @media (hover: hover) {
+    .dock-item:not([data-download]):hover .dock-label { transform: translateY(-1px); }
+    .dock-item[data-download]:hover svg { transform: translateY(2px); }
+  }
+  .dock-nav .dock-item:active .dock-label { transform: scale(.94); }
+}
+
+/* 直接显示搜索、外观和 GitHub，隐藏只包含这些操作的折叠菜单。 */
+.VPNav .VPNavBar .VPNavBarExtra, .VPNav .VPNavBar .VPNavBarHamburger { display: none; }
+.VPNav .VPNavBar :is(.VPNavBarAppearance, .VPNavBarSocialLinks) { display: flex; align-items: center; margin: 0; }
+.VPNav .VPNavBarSearch { flex-grow: 0; margin-left: auto; padding-left: 0; }
+.VPNav .VPNavBar :is(.DocSearch-Button, .VPSwitchAppearance) {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.VPNav .DocSearch-Button :is(.DocSearch-Button-Placeholder, .DocSearch-Button-Keys) { display: none; }
+.VPNav .DocSearch-Button .DocSearch-Search-Icon { top: 0; margin: 0; width: 19px; height: 19px; }
+.VPNav .VPNavBar .VPSwitchAppearance :is(.check, .icon) {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.VPNav .VPNavBar .VPSwitchAppearance .icon > span { grid-area: 1 / 1; position: static; width: 20px; height: 20px; }
+.VPNav .VPNavBar :is(.VPSocialLink, .DocSearch-Search-Icon, .VPSwitchAppearance .icon > span) { color: var(--dock-ink); }
+@media (hover: hover) {
+  .dock-item:hover, .VPNav .VPNavBar :is(.VPSocialLink:hover, .DocSearch-Button:hover .DocSearch-Search-Icon, .VPSwitchAppearance:hover .icon > span) { color: var(--dock-accent); }
+  .dock-item[data-download]:hover { background: var(--button-primary-hover); color: var(--primary-text); }
+}
+@media (max-width: 959px) {
+  :root { --vp-nav-height: 104px; }
+  .VPNav .VPNavBar > .wrapper { padding-inline: clamp(10px, 3.5vw, 24px); }
+  .VPNav .VPNavBar .wrapper > .container { max-width: 100%; }
+  .VPNav .VPNavBar :is(.wrapper > .container, .title, .content-body) { height: 56px; }
+  .VPNav .VPNavBar .content-body { position: static; gap: 3px; }
+  .VPNav .VPNavBarTitle .logo { width: 26px; height: 26px; margin-right: 6px; }
+  .dock-nav {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: min(95vw, 480px);
+    height: 48px;
+  }
+  .VPNav .dock-nav .dock-item { margin: 0; font-size: 14px; white-space: nowrap; }
+  .dock-item:not([data-download])[aria-current="page"]::before, .dock-item svg { display: none; }
+  .VPNav .dock-nav .dock-marker {
+    top: auto;
+    bottom: 2px;
+    left: -9px;
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--dock-accent);
+    box-shadow: none;
+    transform: translateX(calc(var(--link-left) + var(--link-width) / 2));
+  }
+  .dock-item[data-download] { order: 0; padding-inline: 13px; border-radius: 7px; }
+}
+@media (max-width: 400px) {
+  .VPNav .VPNavBarTitle .title { font-size: 14px; }
+  .dock-item:not([data-download]) { padding-inline: 5px; }
+  .dock-item[data-download] { padding-inline: 10px; }
+}
+@media print { .dock-nav { display: none; } }

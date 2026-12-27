@@ -13,3 +13,11 @@ test('publish only on official input changes, ignoring counters and prereleases'
   assert.notEqual(hash(), hash(plugin, 'abc', 'v2'))
   assert.notEqual(hash(), hash(plugin, 'abc', 'v1', 'new'))
 })
+
+test('rebuild on a same-tag correction to the software history, ignoring installer download counts', () => {
+  const hash = (historySha, downloads) => fingerprint('abc', {
+    tag_name: 'v1.1.6', assets: [{ name: 'DDMonitorSetup.exe', digest: 'A', download_count: downloads }]
+  }, [], {}, historySha)
+  assert.equal(hash('original', 1), hash('original', 2))
+  assert.notEqual(hash('original', 1), hash('corrected', 1))
+})

@@ -277,7 +277,7 @@ test('current platform split and host requirements are visible across the websit
   const plugins = JSON.parse(readFileSync(new URL('../docs/data/plugins.json', import.meta.url)))
   for (const id of ['huya_live', 'douyu_live', 'douyin_live', 'twitch_live', 'youtube_live', 'chzzk_live', 'bili_watchlater', 'proxy_control']) assert.ok(plugins.some(p => p.id === id), id)
   const read = page => readFileSync(new URL(`../docs/.vitepress/dist/${page}.html`, import.meta.url), 'utf8')
-  assert.ok(read('guide').includes('数据与存储'))
+  assert.ok(read('guide/plugins').includes('数据与存储'))
   assert.ok(read('plugins/bili_watchlater').includes('原始 0.8'))
   assert.ok(read('plugins/bili_watchlater').includes('热修复 1'))
   assert.ok(read('software').includes('即时回放'))
