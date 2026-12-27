@@ -1,7 +1,7 @@
 {
   "domestic_live": {
     "image": "domestic-live.webp",
-    "note": "点击画面或右侧标注，查看平台对应关系。",
+    "note": "点击画面或标注，查看平台对应关系。",
     "cells": [
       {
         "name": "APEX-QQ",

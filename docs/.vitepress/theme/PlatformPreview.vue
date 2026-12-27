@@ -36,7 +36,7 @@ const rectStyle = rect => ({ left:rect[0] + '%', top:rect[1] + '%', width:rect[2
 </template>
 
 <style scoped>
-.platform-preview { margin:0; min-width:0; }
+.platform-preview { margin:0; min-width:0; container-type:inline-size; }
 .platform-diagram { position:relative; aspect-ratio:1400/780; }
 .diagram-capture { position:absolute; left:0; top:12%; width:74%; aspect-ratio:16/9; border:1px solid var(--vp-c-divider); border-radius:10px; overflow:hidden; background:var(--vp-c-bg-alt); }
 .diagram-capture > img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -62,7 +62,7 @@ const rectStyle = rect => ({ left:rect[0] + '%', top:rect[1] + '%', width:rect[2
   .platform-leaders polyline { stroke-dasharray: 1; animation: draw-line 350ms var(--ease-out); }
   @keyframes draw-line { from { stroke-dashoffset: 1; } }
 }
-@media (max-width:700px) {
+@container (max-width:740px) {
   .platform-diagram { aspect-ratio:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
   .diagram-capture { position:relative; top:auto; width:100%; grid-column:1/-1; margin-bottom:14px; }
   .platform-leaders { display:none; }

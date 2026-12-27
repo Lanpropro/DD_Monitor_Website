@@ -165,10 +165,10 @@ test('shared theme and scroll entrances cover the page beyond the facts row', ()
   const css = read('docs/.vitepress/theme/style.css')
   for (const token of ['--vp-c-bg: #f8fbff', '--vp-c-bg: #101217', '--vp-c-brand-1: #095fbb', '--vp-c-brand-1: #62ccff', '--button-primary-bg: #51c9ff', '--button-radius: 999px']) assert.ok(css.includes(token), token)
   const home = readFileSync(resolve(dist, 'index.html'), 'utf8')
-  for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-heading', 'plugin-tabs', 'plugin-deck', 'match-capture', 'match-step-tabs', 'bottom-actions']) {
+  for (const className of ['hero-copy', 'hero-intro', 'demo-selector', 'demo-preview', 'plugin-heading', 'plugin-tabs', 'plugin-deck', 'bottom-actions']) {
     assert.ok(home.match(/<[^>]+>/g).some(tag => tag.includes('data-reveal') && new RegExp('class="' + className + '(?: [^"]*)?"').test(tag)), className + ' has its own scroll entrance')
   }
-  const timeline = read('docs/.vitepress/theme/MatchSyncDemo.vue')
+  const timeline = read('docs/.vitepress/theme/PluginRecording.vue')
   assert.ok(timeline.includes('var(--vp-c-brand-1)'))
   assert.ok(!timeline.includes('#9881ff'))
 })
@@ -243,7 +243,7 @@ test('dark surfaces separate content from the page and software imagery stays at
   assert.ok(page < .01, 'the page keeps a near-black background')
   assert.ok((panel + .05) / (page + .05) > 1.15, 'panels remain distinct from the page')
   assert.equal(token('vp-c-divider'), 'rgba(255, 255, 255, .14)')
-  const imageRule = read('docs/.vitepress/theme/MatchSyncDemo.vue').match(/\.sync-software \{([^}]+)\}/)[1]
+  const imageRule = read('docs/.vitepress/theme/PluginRecording.vue').match(/\.recording-capture video \{([^}]+)\}/)[1]
   assert.ok(!/opacity\s*:|filter\s*:/.test(imageRule), 'the real software screenshot is not dimmed or desaturated')
 })
 
@@ -1010,7 +1010,7 @@ test('preset secondary page opens inside the preview and returns focus on close 
 
 function mountPluginShowcase() {
   const script = read('docs/.vitepress/theme/PluginShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
-  const state = runInNewContext(script + '\n;({ plugins, active, selected, move, dialog, openPreview, closePreview, showMap })', {
+  const state = runInNewContext(script + '\n;({ plugins, active, selected, move })', {
     displayPlugins, computed: fn => ({ get value() { return fn() } }), ref: value => ({ value })
   })
   return state
@@ -1046,7 +1046,9 @@ test('plugin selection never separates a description from its per-platform or ZI
     const primary = plugin.platformPlugins ? info + '#下载选择' : plugin.mirror || plugin.download
     assert.ok(panel.includes('href="' + primary + '"'))
     if (plugin.mirror && !plugin.platformPlugins) assert.ok(panel.includes('href="' + plugin.download + '"'))
-    assert.equal(panel.includes('aria-haspopup="dialog"'), ['domestic_live', 'global_live', 'match_sync'].includes(plugin.id))
+    assert.ok(!panel.includes('aria-haspopup="dialog"'))
+    assert.equal(panel.includes('<video'), plugin.id === 'match_sync', plugin.id)
+    assert.equal(panel.includes('preview-points'), !['domestic_live', 'global_live', 'match_sync'].includes(plugin.id))
   }
   assert.ok(html.includes('href="' + base + 'download#插件兼容性"'))
 })
@@ -1069,18 +1071,17 @@ test('the plugin selector wraps keyboard focus and leaves the catalog order unto
   assert.equal(s.active.value, 1)
 })
 
-test('the preview stops playback on close and returns to the recording after annotations', () => {
-  const s = mountPluginShowcase()
-  let open = false, paused = true
-  const player = { play() { paused = false; return Promise.resolve() }, pause() { paused = true } }
-  s.dialog.value = { showModal() { open = true }, querySelector: () => player }
-  s.openPreview()
-  assert.ok(open && !paused)
-  s.showMap.value = true
-  s.closePreview()
-  assert.ok(paused && !s.showMap.value)
-  for (const item of Object.values(platformPreviews)) {
-    assert.ok(existsSync(resolve(root, 'docs/public/videos', item.image.replace('.webp', '-recording.mp4'))))
+test('the active panel alone mounts its recording and the three demos have local posters and video', () => {
+  const src = read('docs/.vitepress/theme/PluginShowcase.vue')
+  assert.match(src, /<PluginRecording v-if="plugin === selected" :plugin="plugin"/)
+  assert.doesNotMatch(src, /<dialog|showModal|查看演示/)
+  for (const id of ['match_sync', ...Object.keys(platformPreviews)]) {
+    const p = mountRecording({ id })
+    assert.equal(p.state.recording, base + 'videos/' + id.replaceAll('_', '-'))
+    for (const ext of ['-recording.mp4', '-poster.webp']) {
+      assert.ok(existsSync(resolve(root, 'docs/public', p.state.recording.slice(base.length) + ext)))
+    }
+    p.unmount()
   }
 })
 
@@ -1137,8 +1138,10 @@ test('platform previews preserve unconfirmed identities and load screenshots ins
   assert.match(source, /<polyline :key="active" pathLength="1"/)
   assert.match(source, /@media \(prefers-reduced-motion: no-preference\)[\s\S]*?animation: draw-line/)
   assert.ok(!source.includes('<video')); assert.ok(!source.includes('requestAnimationFrame'))
-  assert.ok(home.includes('<PlatformPreview v-else-if="showMap && previews[selected.id]" :plugin="selected"'))
-  assert.ok(!home.includes('PluginRecording'))
+  assert.ok(home.includes('<PluginRecording'))
+  const recording = read('docs/.vitepress/theme/PluginRecording.vue')
+  assert.ok(recording.includes('<PlatformPreview v-if="showMap" :plugin="plugin"'))
+  assert.ok(source.includes('@container (max-width:'))
   assert.ok(source.includes('grid-template-columns:repeat(2,minmax(0,1fr))'))
 })
 
@@ -1175,23 +1178,23 @@ test('return button aligns the introduction below the navigation', () => {
 })
 
 
-const { MATCH_DURATION, matchTourFrame } = await import('../docs/.vitepress/theme/match-tour.mjs')
-function mountMatchDemo({ reduced = false, observerSupported = true, rejectPlay = false } = {}) {
-  const script = read('docs/.vitepress/theme/MatchSyncDemo.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm,'')
+const { MATCH_DURATION, MATCH_CHAPTERS, matchTourFrame } = await import('../docs/.vitepress/theme/match-tour.mjs')
+function mountRecording({ id = 'match_sync', reduced = false, observerSupported = true, rejectPlay = false } = {}) {
+  const script = read('docs/.vitepress/theme/PluginRecording.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm,'')
   let mount, unmount, observe, motionChange
   const listeners = new Map()
   const motion = { matches:reduced, addEventListener:(_,fn) => { motionChange = fn }, removeEventListener:() => { motionChange = null } }
   const doc = { hidden:false, addEventListener:(name,fn) => listeners.set(name,fn), removeEventListener:name => listeners.delete(name) }
   const player = { currentTime:0, paused:true, muted:false, plays:0, pauses:0,
-    play() { this.plays++; this.paused = false; return rejectPlay ? Promise.reject(new Error('autoplay blocked')) : Promise.resolve() },
+    play() { this.plays++; this.paused = rejectPlay; return rejectPlay ? Promise.reject(new Error('autoplay blocked')) : Promise.resolve() },
     pause() { this.pauses++; this.paused = true } }
-  const context = { MATCH_DURATION, matchTourFrame, computed:fn => ({ get value() { return fn() } }), ref:value => ({ value }),
-    onMounted:fn => { mount = fn }, onUnmounted:fn => { unmount = fn }, document:doc, window:{ matchMedia:() => motion } }
+  const context = { MATCH_CHAPTERS, matchTourFrame, defineProps: () => ({ plugin: { id } }), withBase: path => base + path.slice(1), computed:fn => ({ get value() { return fn() } }), ref:value => ({ value }),
+    onMounted:fn => { mount = fn }, onBeforeUnmount:fn => { unmount = fn }, document:doc, window:{ matchMedia:() => motion } }
   if (observerSupported) context.IntersectionObserver = class { constructor(fn) { observe = fn } observe() {} disconnect() { observe = null } }
-  const state = runInNewContext(script + '\n;({ steps, active, video, time, frame, focusedStep, reduced, blocked, readTime, sync })', context)
+  const state = runInNewContext(script + '\n;({ steps, active, video, time, frame, focusedStep, recording, blocked, readTime, sync, seek, annotated, toggleAnnotations, showMap, onPause, onPlay })', context)
   state.video.value = player; mount()
   return { state, player, doc, listeners, unmount,
-    visibility(value) { observe([{ isIntersecting:value }]) },
+    visibility(value) { observe([{ intersectionRatio:value ? 1 : 0 }]) },
     motion(value) { motion.matches = value; motionChange() } }
 }
 
@@ -1205,20 +1208,28 @@ test('video annotation chapters follow the existing 28-second recording boundari
 })
 
 test('annotations use media time for playback, seeking and looping instead of a separate clock', () => {
-  const p = mountMatchDemo(), s = p.state
+  const p = mountRecording(), s = p.state
   for (const [seconds,active] of [[0,0],[7,1],[17,2],[24,3],[0,0]]) {
-    p.player.currentTime = seconds; s.readTime()
+    p.player.currentTime = seconds; s.readTime({ currentTarget: p.player })
     assert.equal(s.time.value,seconds * 1000); assert.equal(s.active.value,active)
     assert.equal(s.focusedStep.value,s.steps[active])
   }
-  const source = read('docs/.vitepress/theme/MatchSyncDemo.vue')
+  const source = read('docs/.vitepress/theme/PluginRecording.vue')
   assert.ok(source.includes('@timeupdate="readTime"')); assert.ok(source.includes('@seeking="readTime"'))
   assert.ok(!source.includes('requestAnimationFrame')); assert.ok(!source.includes('setInterval'))
+  s.seek(2)
+  assert.equal(p.player.currentTime, 16)
+  s.toggleAnnotations()
+  assert.ok(s.annotated.value && !s.showMap.value)
   p.unmount()
+  s.video.value = null
+  p.player.currentTime = 4
+  s.readTime({ currentTarget: p.player })
+  assert.equal(s.time.value, 0, 'late media events cannot update a removed recording')
 })
 
 test('recording pauses offscreen, in background and for reduced motion and guards pending playback', async () => {
-  const p = mountMatchDemo()
+  const p = mountRecording()
   assert.equal(p.player.plays,0)
   p.visibility(true); await Promise.resolve(); assert.equal(p.player.paused,false); assert.equal(p.player.muted,true)
   p.visibility(false); assert.equal(p.player.paused,true)
@@ -1227,20 +1238,53 @@ test('recording pauses offscreen, in background and for reduced motion and guard
   p.doc.hidden = false; p.listeners.get('visibilitychange')(); await Promise.resolve(); assert.equal(p.player.paused,false)
   p.motion(true); assert.equal(p.player.paused,true)
   p.motion(false); p.unmount(); await Promise.resolve(); assert.equal(p.player.paused,true); assert.equal(p.listeners.size,0)
-  const reduced = mountMatchDemo({ reduced:true }); reduced.visibility(true); assert.equal(reduced.player.plays,0); reduced.unmount()
-  const fallback = mountMatchDemo({ observerSupported:false }); await Promise.resolve(); assert.equal(fallback.player.paused,false); fallback.unmount()
-  const blocked = mountMatchDemo({ rejectPlay:true }); blocked.visibility(true); await Promise.resolve(); await Promise.resolve(); assert.equal(blocked.state.blocked.value,true); blocked.unmount()
+  const reduced = mountRecording({ reduced:true }); reduced.visibility(true); assert.equal(reduced.player.plays,0); reduced.unmount()
+  const fallback = mountRecording({ observerSupported:false }); await Promise.resolve(); assert.equal(fallback.player.paused,false); fallback.unmount()
+  const blocked = mountRecording({ rejectPlay: true })
+  blocked.visibility(true)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.ok(blocked.player.paused && blocked.state.blocked.value)
+  blocked.state.onPlay()
+  assert.equal(blocked.state.blocked.value, false)
+  blocked.unmount()
 })
 
-test('passive match preview combines real recording and overlay without simulated controls or screenshot stand-ins', () => {
+test('the inline recording has native controls, keyboard access and optional overlay annotations', () => {
   const home = readFileSync(resolve(dist,'index.html'),'utf8')
-  const panel = home.split('class="match-sync-demo"')[1].split('</section>')[0]
-  for (const item of ['<video','videos/match-sync-recording.mp4','class="match-spotlight"','二路演示进度']) assert.ok(panel.includes(item),item)
-  for (const removed of ['<button','<input','<select','previews/match-sync.webp','match-detail','match-cursor','match-comments']) assert.ok(!panel.includes(removed),removed)
-  const source = read('docs/.vitepress/theme/MatchSyncDemo.vue')
-  assert.ok(!source.includes('@click')); assert.ok(!source.includes('@input'))
-  assert.ok(source.includes('muted loop playsinline')); assert.ok(!source.includes(' controls'))
-  assert.ok(source.includes('prefers-reduced-motion')); assert.ok(source.includes('aria-current='))
+  const panel = home.split('id="panel-match_sync"')[1].split('</article>')[0]
+  for (const item of ['<video', 'videos/match-sync-recording.mp4', 'videos/match-sync-poster.webp', '二路演示进度', '同步标注']) assert.ok(panel.includes(item), item)
+  const tag = panel.match(/<video[^>]*>/)[0]
+  for (const attr of [' controls', ' muted', ' loop', ' playsinline', 'preload="none"']) assert.ok(tag.includes(attr), attr)
+  assert.doesNotMatch(tag, /tabindex="-1"|autoplay/)
+  assert.doesNotMatch(panel, /match-spotlight|match-cursor|match-comments|<dialog/)
+  const source = read('docs/.vitepress/theme/PluginRecording.vue')
+  assert.ok(source.includes('prefers-reduced-motion') && source.includes('aria-current='))
+  assert.match(source, /v-if="match && annotated" class="match-spotlight"/)
+  assert.match(source, /@click="seek\(i\)"/)
+})
+
+test('platform annotations pause in place and returning respects a manual pause', async () => {
+  for (const id of Object.keys(platformPreviews)) {
+    const p = mountRecording({ id })
+    p.visibility(true)
+    await Promise.resolve()
+    assert.ok(!p.player.paused)
+    p.state.toggleAnnotations()
+    assert.ok(p.player.paused && p.state.showMap.value)
+    p.state.onPause()
+    p.state.toggleAnnotations()
+    await Promise.resolve()
+    assert.ok(!p.player.paused && !p.state.showMap.value)
+    p.player.pause()
+    p.state.onPause()
+    p.visibility(false)
+    p.visibility(true)
+    assert.ok(p.player.paused)
+    p.player.play()
+    p.state.onPlay()
+    p.unmount()
+    assert.ok(p.player.paused)
+  }
 })
 
 test('confirmed domestic identities include six local cached avatars and overseas cell two is corrected', () => {
@@ -1279,7 +1323,7 @@ test('final viewing copy retains the concise tip and removes the match footer no
   const viewing = read('docs/.vitepress/theme/FeatureDemo.vue')
   assert.ok(viewing.includes('看光标演示，也可以亲手试试。</p>'))
   assert.ok(!viewing.includes('预览只演示操作，不播放直播声音。'))
-  assert.ok(!read('docs/.vitepress/theme/MatchSyncDemo.vue').includes('match-demo-note'))
+  assert.ok(!read('docs/.vitepress/theme/PluginRecording.vue').includes('match-demo-note'))
 })
 
 function mountWallImages({ supported = true } = {}) {

@@ -3,8 +3,7 @@ import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { displayPlugins } from '../../data/plugin-display.mjs'
 import previews from '../../data/platform-previews.json'
-import MatchSyncDemo from './MatchSyncDemo.vue'
-import PlatformPreview from './PlatformPreview.vue'
+import PluginRecording from './PluginRecording.vue'
 import { pluginIcons as icons } from './plugin-icons.mjs'
 
 const labels = { domestic_live: '国内直播', global_live: '海外直播', bili_watchlater: '稍后再看' }
@@ -18,8 +17,6 @@ const rank = plugin => order.includes(plugin.id) ? order.indexOf(plugin.id) : or
 const plugins = [...displayPlugins].sort((a, b) => rank(a) - rank(b))
 const active = ref(0)
 const selected = computed(() => plugins[active.value])
-const dialog = ref(null)
-const showMap = ref(false)
 
 function move(event, index) {
   const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: plugins.length - 1 }
@@ -27,16 +24,6 @@ function move(event, index) {
   event.preventDefault()
   active.value = (keys[event.key] + plugins.length) % plugins.length
   event.currentTarget.parentElement.querySelectorAll('[role=tab]')[active.value].focus()
-}
-
-function openPreview() {
-  dialog.value.showModal()
-  const player = dialog.value.querySelector('video[controls]')
-  player?.play().catch(() => {})
-}
-function closePreview() {
-  dialog.value.querySelector('video')?.pause()
-  showMap.value = false
 }
 </script>
 
@@ -75,11 +62,9 @@ function closePreview() {
           <a v-if="!plugin.platformPlugins && plugin.mirror" class="detail-link" :href="plugin.download">GitHub 备用下载 ↗</a>
         </div>
       </div>
-      <button v-if="previews[plugin.id] || plugin.id === 'match_sync'" class="plugin-art preview-image"
-        aria-haspopup="dialog" :aria-label="'查看' + plugin.name + '演示'" @click="openPreview">
-        <img :src="withBase('/previews/' + (previews[plugin.id]?.image || 'match-sync.webp'))" alt="" width="1920" height="1080" loading="lazy" />
-        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg>查看演示</span>
-      </button>
+      <div v-if="previews[plugin.id] || plugin.id === 'match_sync'" class="plugin-art recording-slot">
+        <PluginRecording v-if="plugin === selected" :plugin="plugin" />
+      </div>
       <div v-else class="plugin-art preview-points">
         <span class="plugin-mark" aria-hidden="true">
           <svg v-if="icons[plugin.id]" viewBox="0 0 24 24"><path :d="icons[plugin.id]"/></svg>
@@ -91,19 +76,6 @@ function closePreview() {
       </div>
     </article>
   </div>
-  <dialog ref="dialog" class="plugin-viewer" :aria-label="selected.name + '演示'" @click.self="dialog.close()" @close="closePreview">
-    <div class="viewer-contents">
-      <div class="viewer-toolbar">
-        <strong>{{ selected.name }}</strong>
-        <button v-if="selected.platformPlugins" @click="showMap = !showMap">{{ showMap ? '查看录屏' : '查看画面标注' }}</button>
-        <button aria-label="关闭演示" class="viewer-close" @click="dialog.close()">×</button>
-      </div>
-      <MatchSyncDemo v-if="selected.id === 'match_sync'" />
-      <PlatformPreview v-else-if="showMap && previews[selected.id]" :plugin="selected" />
-      <video v-else-if="previews[selected.id]" :src="withBase('/videos/' + previews[selected.id].image.replace('.webp', '-recording.mp4'))"
-        :poster="withBase('/previews/' + previews[selected.id].image)" preload="none" controls muted playsinline />
-    </div>
-  </dialog>
   <p class="plugin-compatibility">插件可独立安装和启用　<a :href="withBase('/download#插件兼容性')">查看兼容要求 ↗</a></p>
 </template>
 
@@ -175,30 +147,21 @@ function closePreview() {
 .plugin-copy .version-note { font-size: 14px; font-weight: 550; color: var(--vp-c-brand-1); }
 .card-actions { align-items: center; gap: 12px 18px; margin-top: 28px; }
 .card-actions .primary { padding: 11px 20px; gap: 8px; border-radius: 13px; }
-.plugin-art { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 15px; overflow: hidden; }
-.preview-image { background: #151a21; box-shadow: 0 12px 32px #12376521; }
-.preview-image img { width: 100%; height: 100%; object-fit: contain; }
-.preview-image span { position: absolute; display: flex; align-items: center; gap: 7px; left: 18px; bottom: 18px; padding: 8px 16px; font-size: 14px; border-radius: 40px; background: #111c2ee6; color: white; border: 1px solid #ffffff47; }
-.preview-image svg { width: 14px; height: 14px; fill: currentColor; }
-.preview-points { display: flex; align-items: center; justify-content: center; background: var(--vp-c-brand-soft); padding: 18px; gap: 9%; }
+.plugin-art { position: relative; width: 100%; min-width: 0; }
+/* 未选中时只保留录屏和工具栏的高度，不加载其他视频。 */
+.recording-slot { --recording-tools-height: 34px; --recording-tools-gap: 12px; }
+.recording-slot:empty::before { content: ""; display: block; aspect-ratio: 16/9; margin-bottom: calc(var(--recording-tools-height) + var(--recording-tools-gap)); }
+.preview-points { aspect-ratio: 16/9; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--vp-c-brand-soft); padding: 18px; gap: 9%; }
 .preview-points .plugin-mark { flex: none; background: var(--vp-c-bg-elv); width: clamp(60px, 7vw, 120px); height: auto; box-shadow: var(--card-shadow); }
 .preview-points .plugin-mark img { width: 60%; height: 60%; }
 .preview-points li { display: flex; align-items: center; gap: 10px; font-size: clamp(14px, 1.1vw, 18px); padding-block: 8px; }
 .preview-points li svg { color: var(--vp-c-brand-1); }
 .plugin-compatibility { margin-top: 22px; text-align: center; color: var(--vp-c-text-2); line-height: 1.8; font-size: 14px; }
-.plugin-compatibility a, .viewer-toolbar button { color: var(--vp-c-brand-1); }
-.plugin-viewer { width: min(94vw, 1160px); max-height: 92svh; margin: auto; padding: 0; color: var(--vp-c-text-1); border: none; border-radius: 22px; background: var(--vp-c-bg-elv); }
-.plugin-viewer::backdrop { background: #071329a8; backdrop-filter: blur(10px); }
-:global(html:has(.plugin-viewer[open])) { overflow: hidden; }
-.viewer-contents { padding: 16px clamp(14px, 2vw, 30px) 24px; }
-.viewer-toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; }
-.viewer-toolbar strong { margin-right: auto; }
-.viewer-close { border-radius: 50%; width: 34px; height: 34px; font-size: 22px; background: var(--vp-c-brand-soft); }
-.viewer-contents > video { width: 100%; max-height: 70svh; border-radius: 12px; background: #10151a; }
+.plugin-compatibility a { color: var(--vp-c-brand-1); }
 
 @media (prefers-reduced-motion: no-preference) {
   .plugin-tabs::before { transition: transform 420ms var(--ease-out); }
-  .plugin-tabs button, .plugin-mark, .stack i, .preview-image img, .preview-image span, .card-actions svg, .viewer-close {
+  .plugin-tabs button, .plugin-mark, .stack i, .card-actions svg {
     transition: transform 260ms var(--ease-out), background-color 180ms, color 180ms;
   }
   .plugin-tabs [aria-selected=true] .plugin-mark { animation: mark-in 460ms var(--ease-out); }
@@ -214,28 +177,15 @@ function closePreview() {
   .plugin-panel[aria-hidden=false] .preview-points li { animation: point-in 380ms var(--ease-out) var(--delay, 140ms) backwards; }
   .preview-points li:nth-child(2) { --delay: 200ms; }
   .preview-points li:nth-child(3) { --delay: 260ms; }
-  .plugin-viewer, .plugin-viewer::backdrop {
-    opacity: 0;
-    transition: opacity 210ms, scale 270ms var(--ease-out), display 270ms allow-discrete, overlay 270ms allow-discrete;
-  }
-  .plugin-viewer { scale: .94; }
-  .plugin-viewer[open], .plugin-viewer[open]::backdrop { opacity: 1; }
-  .plugin-viewer[open] { scale: 1; }
-  @starting-style {
-    .plugin-viewer[open], .plugin-viewer[open]::backdrop { opacity: 0; }
-    .plugin-viewer[open] { scale: .94; }
-  }
-  .viewer-contents > video, .viewer-contents > .platform-preview { animation: point-in 300ms var(--ease-out); }
   @keyframes mark-in { 0% { transform: scale(.82); } 50% { transform: translateY(-5px) scale(1.09); } }
   @keyframes point-in { from { opacity: 0; transform: translateY(14px); } }
   @media (hover: hover) {
-    .plugin-tabs button:hover .plugin-mark, .preview-image:hover span { transform: translateY(-4px); }
+    .plugin-tabs button:hover .plugin-mark { transform: translateY(-4px); }
     .plugin-tabs button:hover i:first-child { transform: translateX(-3px) rotate(-16deg); }
     .plugin-tabs button:hover i:last-child { transform: translateX(3px) rotate(16deg); }
-    .preview-image:hover img { transform: scale(1.035); }
     .card-actions .primary:hover svg { transform: translateY(3px); }
   }
-  .plugin-tabs button:active, .viewer-close:active, .preview-image:active span { transform: scale(.94); }
+  .plugin-tabs button:active { transform: scale(.94); }
 }
 @media (max-width: 1100px) {
   .stack i { width: 31px; }
@@ -265,10 +215,9 @@ function closePreview() {
   .plugin-copy h3 { font-size: 24px; margin: 6px 0; }
   .plugin-copy p { font-size: 14px; line-height: 1.65; }
   .card-actions .primary { font-size: 14px; padding: 10px 14px; }
-  .preview-image span { left: 12px; bottom: 12px; font-size: 12px; padding: 5px 12px; }
   .preview-points { font-size: 13px; padding: 12px; }
   .preview-points li { font-size: 13px; gap: 5px; }
-  .plugin-compatibility, .viewer-toolbar { font-size: 12px; }
+  .plugin-compatibility { font-size: 12px; }
 }
 @media (max-width: 370px) {
   .plugin-tabs button { font-size: 11px; }
