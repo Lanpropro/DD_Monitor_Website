@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-27T11:05:49.013580+00:00",
+  "generated_at": "2026-12-27T11:16:33.632934+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -459,6 +459,12 @@
       "size": 119409,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/live-translate-v1.1/live_translate-1.1.zip"
     },
+    "local_audio_replay-1.6.4.zip": {
+      "fid": "f17569923992822",
+      "name": "local_audio_replay-1.6.4.zip",
+      "size": 30512,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/local-audio-replay-v1.6.4/local_audio_replay-1.6.4.zip"
+    },
     "m3u_live-1.2.zip": {
       "fid": "f17569922879856",
       "name": "m3u_live-1.2.zip",
@@ -518,6 +524,12 @@
       "name": "vup_radar-1.5.8.zip",
       "size": 45511,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/vup-radar-v1.5.8/vup_radar-1.5.8.zip"
+    },
+    "wall_spatial_audio-1.0.11.zip": {
+      "fid": "f17569923992891",
+      "name": "wall_spatial_audio-1.0.11.zip",
+      "size": 1138772,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/wall-spatial-audio-v1.0.11/wall_spatial_audio-1.0.11.zip"
     },
     "youtube_live-1.1.1.zip": {
       "fid": "f17569923805491",
