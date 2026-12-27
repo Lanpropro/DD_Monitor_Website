@@ -25,9 +25,11 @@
 @media (min-width: 960px) {
   .Layout .VPDoc { padding-top: 40px; }
   .Layout .VPDoc > .container > .content { padding-bottom: 64px; }
-  .Layout .VPFooter.has-sidebar { margin-left: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)); }
+  /* 两侧对称留出目录宽度，让页脚相对整个窗口居中。 */
+  .Layout .VPFooter.has-sidebar { padding-inline: calc((100vw - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width) + 16px); }
 }
 @media (min-width: 960px) and (max-width: 1279px) {
+  .Layout .VPFooter.has-sidebar :is(.message, .copyright) { font-size: 13px; }
   .Layout .VPDoc { padding: 30px 8px 0; }
   .Layout .VPDoc .content-container, .Layout .software-intro { max-width: 850px; }
   .Layout .software-intro { padding: 0 32px; }

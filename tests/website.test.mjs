@@ -15,7 +15,7 @@ const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
 
 test('the shared footer shows both filing links and the homepage can reach the QQ group', () => {
   assert.deepEqual(readFileSync(resolve(dist, 'gongan.png')), readFileSync(resolve(root, 'docs/public/gongan.png')))
-  for (const page of ['index.html', 'download.html', 'software.html', 'guide.html', 'plugins/index.html']) {
+  for (const page of ['index.html', 'download.html', 'software.html', 'guide.html', 'guide/plugins.html', 'plugins/index.html', 'plugins/match_sync.html']) {
     const html = readFileSync(resolve(dist, page), 'utf8')
     const footer = html.match(/<footer class="VPFooter[^"]*"[^>]*>[\s\S]*?<\/footer>/)?.[0]
     assert.ok(footer, `${page} should have a footer`)
@@ -32,6 +32,13 @@ test('the shared footer shows both filing links and the homepage can reach the Q
       assert.match(actions, /<button\b[^>]*type="button"[^>]*aria-controls="qq-feedback"[^>]*>QQ 群反馈 <span aria-hidden="true">↓<\/span><\/button>/)
     }
   }
+})
+
+test('desktop document footers reserve equal space on both sides for the fixed sidebar', () => {
+  const css = read('docs/.vitepress/theme/documents.css')
+  const desktop = css.split('@media (min-width: 960px) {')[1].split('@media')[0]
+  assert.match(desktop, /\.VPFooter\.has-sidebar\s*\{[^}]*padding-inline:\s*calc\([^;]*var\(--vp-sidebar-width\)[^;]*\);/)
+  assert.doesNotMatch(css, /\.VPFooter\.has-sidebar\s*\{[^}]*(?:margin|padding)-(?:left|right|inline-start|inline-end):/)
 })
 
 test('the full-width wall stays faint behind the hero copy and clear on the right', () => {
