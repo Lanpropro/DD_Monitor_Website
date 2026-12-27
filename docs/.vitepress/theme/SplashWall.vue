@@ -285,7 +285,7 @@ onUnmounted(() => {
       <span v-for="n in TILE_COUNT * REPEATS" :key="n" class="splash-tile" :data-image="tileImage(n)" :style="{ '--i':(n - 1) % 14 }">
         <img v-if="tileImage(n)" :data-source="`${base}wall/${String(tileImage(n)).padStart(2, '0')}.webp`"
           :src="imageSource(n)" :srcset="imageSourceSet(n)" sizes="(max-width: 840px) max(152px, 44vw), max(19vw, 23svh)"
-          :fetchpriority="IMAGE_ORDER.slice(0,9).includes(tileImage(n)) ? 'high' : 'auto'"
+          :fetchpriority="IMAGE_ORDER.slice(0,9).includes(tileImage(n)) ? 'high' : 'low'"
           alt="" width="1280" height="720" decoding="async" draggable="false" />
       </span>
     </div>

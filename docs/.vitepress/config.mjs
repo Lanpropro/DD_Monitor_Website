@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { readingInfo, sidebar } from './handbook.mjs'
 import versions from '../data/software-history.json' with { type: 'json' }
@@ -23,12 +25,22 @@ export default defineConfig({
     hostname,
     transformItems: items => items.filter(item => item.url !== '404' && !item.url.startsWith('public/'))
   },
-  transformHead({ pageData }) {
+  transformHead({ pageData, siteConfig }) {
     if (pageData.relativePath === '404.md' || pageData.relativePath.startsWith('public/')) {
       return [['meta', { name: 'robots', content: 'noindex' }]]
     }
     const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
-    return [['link', { rel: 'canonical', href: `${hostname}/${path}` }]]
+    const head = [['link', { rel: 'canonical', href: `${hostname}/${path}` }]]
+    if (pageData.relativePath === 'index.md') {
+      // 跨页导航使用完整模块。首屏图片发起请求前就加载它们，避免点击后等待低优先级预取。
+      const { outDir, assetsDir } = siteConfig
+      for (const file of readdirSync(join(outDir, assetsDir))) {
+        if (/^(software|plugins_index)\.md\.[^.]+\.js$/.test(file)) {
+          head.push(['link', { rel: 'modulepreload', href: `${base}${assetsDir}/${file}`, fetchpriority: 'high' }])
+        }
+      }
+    }
+    return head
   },
   themeConfig: {
     logo: '/app-icon.png',

@@ -6,6 +6,21 @@ import { runInNewContext } from 'node:vm'
 const theme = file => readFileSync(new URL('../docs/.vitepress/theme/' + file, import.meta.url), 'utf8')
 const component = theme('DockNav.vue')
 
+test('the homepage requests the full software and plugin route modules before the live wall', () => {
+  const read = file => readFileSync(new URL('../docs/.vitepress/dist/' + file, import.meta.url), 'utf8')
+  const home = read('index.html')
+  const head = home.split('</head>')[0]
+  const hashes = JSON.parse(read('hashmap.json'))
+  const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
+  for (const page of ['software.md', 'plugins_index.md']) {
+    const script = 'assets/' + page + '.' + hashes[page] + '.js'
+    assert.ok(read(script).length > 0)
+    assert.ok(head.includes(`rel="modulepreload" href="${base}${script}" fetchpriority="high"`), script)
+  }
+  assert.match(home, /<a [^>]*class="dock-item"[^>]*target="_self"/)
+  assert.match(home, /<img class="software-shot"[^>]*loading="lazy"/)
+})
+
 test('navigation tracks the rendered route and snaps to resized links without replaying the slide', () => {
   const script = component.split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
   const events = new Map()
