@@ -70,6 +70,16 @@ test('documentation sidebars keep the same site header and compact search as the
   assert.match(css, /@media \(max-width: 959px\)[^@]*\.wrapper > \.container\s*\{ max-width: 100%;/)
 })
 
+test('desktop sidebar collapse leaves the toggle available and releases space only on desktop', () => {
+  const css = theme('documents.css')
+  const desktop = css.split('@media screen and (min-width: 960px) {')[1].split('@media')[0]
+  assert.match(css, /\.doc-sidebar-tools\s*\{ display: none;/)
+  assert.match(desktop, /\.doc-sidebar-tools\s*\{[^}]*position: fixed;/)
+  assert.match(desktop, /\.sidebar-collapsed \.VPSidebar\s*\{[^}]*visibility: hidden;/)
+  assert.match(desktop, /\.sidebar-collapsed \.VPContent\.has-sidebar\s*\{[^}]*padding-left:[^;]+vp-layout-max-width/)
+  assert.match(css, /@media screen and \(min-width: 960px\) and \(prefers-reduced-motion: no-preference\)[^@]+transition: padding-left/)
+})
+
 test('one decorative marker slides only when motion is allowed', () => {
   const css = theme('dock.css')
   assert.match(component, /<\/a>\s*<span v-if="marker" class="dock-marker"[^>]*aria-hidden="true"/)

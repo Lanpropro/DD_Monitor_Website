@@ -22,6 +22,51 @@
 }
 .Layout .VPDoc .aside-curtain, .VPDocFooter .last-updated { display: none; }
 .Layout .VPFooter.has-sidebar { display: block; }
+
+/* 控件固定在目录滚动区外，收起后仍能用同一个按钮展开。 */
+.doc-sidebar-tools { display: none; }
+@media screen and (min-width: 960px) {
+  .Layout .VPSidebar { bottom: 52px; padding-bottom: 8px; transition: none; }
+  .doc-sidebar-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    position: fixed;
+    z-index: var(--vp-z-index-sidebar);
+    bottom: 0;
+    left: 0;
+    width: var(--vp-sidebar-width);
+    height: 52px;
+    padding-right: 8px;
+    background: var(--vp-sidebar-bg-color);
+  }
+  .doc-sidebar-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    color: var(--vp-c-text-2);
+  }
+  .doc-sidebar-toggle svg {
+    width: 22px; height: 22px; fill: none;
+    stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .doc-sidebar-toggle:is(:hover, :focus-visible) { color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+  .doc-sidebar-toggle:focus-visible { outline: 2px solid var(--vp-c-brand-1); }
+  .Layout.sidebar-collapsed .VPSidebar { transform: translateX(-100%); visibility: hidden; }
+  .sidebar-collapsed .doc-sidebar-tools { transform: translateX(calc(52px - 100%)); border-top-right-radius: 14px; }
+  .Layout.sidebar-collapsed .VPContent.has-sidebar { padding-left: calc((100vw - var(--vp-layout-max-width)) / 2); }
+}
+@media screen and (min-width: 1440px) {
+  .doc-sidebar-tools { width: calc((100% - var(--vp-layout-max-width)) / 2 + var(--vp-sidebar-width)); }
+}
+@media screen and (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  .Layout .VPSidebar, .doc-sidebar-tools { transition: transform 240ms var(--ease-out), visibility 240ms; }
+  .Layout .VPContent.has-sidebar, .Layout .VPLocalNav.has-sidebar { transition: padding-left 240ms var(--ease-out); }
+  .doc-sidebar-toggle { transition: background-color .2s, color .2s; }
+}
+
 @media (min-width: 960px) {
   .Layout .VPDoc { padding-top: 40px; }
   .Layout .VPDoc > .container > .content { padding-bottom: 64px; }
@@ -31,6 +76,8 @@
 @media (min-width: 960px) and (max-width: 1279px) {
   .Layout .VPFooter.has-sidebar :is(.message, .copyright) { font-size: 13px; }
   .Layout .VPDoc { padding: 30px 8px 0; }
+  .Layout.sidebar-collapsed .VPDoc { padding-inline: 24px; }
+  .Layout.sidebar-collapsed .VPLocalNav.has-sidebar { --vp-sidebar-width: 24px; }
   .Layout .VPDoc .content-container, .Layout .software-intro { max-width: 850px; }
   .Layout .software-intro { padding: 0 32px; }
 }

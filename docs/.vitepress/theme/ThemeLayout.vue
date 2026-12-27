@@ -1,21 +1,47 @@
 <script setup>
 import DefaultTheme from 'vitepress/theme'
 import { useData, withBase } from 'vitepress'
-import { nextTick, provide } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import DockNav from './DockNav.vue'
 import SoftwareIntro from './SoftwareIntro.vue'
 import { createAppearanceToggle } from './appearance.mjs'
 
 const Layout = DefaultTheme.Layout
-const { isDark, page } = useData()
+const { isDark, page, frontmatter } = useData()
+const sidebarCollapsed = ref(false)
+const sidebarAction = computed(() => sidebarCollapsed.value ? '展开左侧目录' : '收起左侧目录')
 const printDocument = () => window.print()
 provide('toggle-appearance', createAppearanceToggle(isDark, nextTick))
+
+// 从手机抽屉切到桌面目录时，让 VitePress 同时解除页面滚动锁。
+let desktop
+function closeMobileSidebar(event) {
+  if (event.matches) document.querySelector('.Layout > .VPBackdrop.backdrop')?.click()
+}
+onMounted(() => {
+  desktop = window.matchMedia('(min-width: 960px)')
+  desktop.addEventListener('change', closeMobileSidebar)
+})
+onBeforeUnmount(() => desktop.removeEventListener('change', closeMobileSidebar))
 </script>
 
 <template>
-  <Layout>
+  <Layout :class="{ 'sidebar-collapsed': sidebarCollapsed }">
     <template #nav-bar-content-before><DockNav /></template>
-    <template #doc-top><SoftwareIntro v-if="page.relativePath === 'software.md'" /></template>
+    <template #doc-top>
+      <div v-if="frontmatter.sidebar !== false" class="doc-sidebar-tools">
+        <button type="button" class="doc-sidebar-toggle" aria-controls="VPSidebarNav"
+          :aria-expanded="!sidebarCollapsed" :aria-label="sidebarAction" :title="sidebarAction"
+          @click="sidebarCollapsed = !sidebarCollapsed">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+            <path d="M9 4v16"/>
+            <path :d="sidebarCollapsed ? 'm14 9 3 3-3 3' : 'm16 9-3 3 3 3'"/>
+          </svg>
+        </button>
+      </div>
+      <SoftwareIntro v-if="page.relativePath === 'software.md'" />
+    </template>
     <template #doc-before>
       <nav class="doc-trail" aria-label="文档路径">
         <a :href="withBase('/')">首页</a>

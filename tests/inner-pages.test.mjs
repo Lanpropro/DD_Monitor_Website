@@ -82,6 +82,9 @@ test('all articles share navigation, reading metadata, an outline and related li
     assert.match(html, /约 \d+ 字 · 阅读 \d+ 分钟/)
     assert.match(html, /class="doc-trail"[\s\S]*?aria-current="page"/)
     assert.ok(html.includes('class="VPSidebar"'), name)
+    const toggle = within(html, /<button[^>]*class="doc-sidebar-toggle"[^>]*>/)
+    assert.ok(html.includes('id="VPSidebarNav"') && toggle.includes('aria-controls="VPSidebarNav"'), name)
+    assert.ok(toggle.includes('aria-expanded="true"') && toggle.includes('aria-label="收起左侧目录"'), name)
     assert.ok(html.includes('class="VPDocAsideOutline'), name)
     assert.ok(html.includes('aria-label="打印本页"'), name)
     const related = within(html, /<nav class="doc-related"[\s\S]*?<\/nav>/)
@@ -90,7 +93,7 @@ test('all articles share navigation, reading metadata, an outline and related li
     assert.ok(html.includes('id="qq-feedback"'), name)
   }
   for (const name of ['index', 'plugins/index']) {
-    assert.doesNotMatch(read(name), /class="(?:doc-trail|doc-meta|VPSidebar)"/)
+    assert.doesNotMatch(read(name), /class="(?:doc-trail|doc-meta|VPSidebar|doc-sidebar-toggle)"/)
   }
   const nav = within(read('guide'), /<aside[^>]*class="VPSidebar"[^>]*>[\s\S]*?<\/aside>/)
   for (const p of plugins) assert.ok(nav.includes(`href="${base}plugins/${p.id}"`), p.id)
