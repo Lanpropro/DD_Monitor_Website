@@ -25,14 +25,44 @@ test('software overview uses the release, full-size screenshot and site-relative
   assert.ok(!read('index').includes('class="software-intro"'))
 })
 
-test('each software and help shortcut leads to an indexed document heading', () => {
-  for (const [name, className, count] of [['software', 'feature-links', 3], ['guide', 'guide-shortcuts', 4]]) {
-    const page = read(name)
-    const nav = within(page, new RegExp(`<nav class="${className}"[^>]*>.*?</nav>`, 's'))
-    const ids = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => decodeURIComponent(m[1]))
-    assert.equal(new Set(ids).size, count)
-    for (const id of ids) assert.ok(page.includes(`<h2 id="${id}"`), name + '#' + id)
+test('software features and guide shortcuts link to the corresponding article headings', () => {
+  const software = read('software')
+  const features = within(software, /<nav class="feature-links"[\s\S]*?<\/nav>/)
+  const ids = [...features.matchAll(/href="#([^"]+)"/g)].map(m => decodeURIComponent(m[1]))
+  assert.equal(new Set(ids).size, 3)
+  for (const id of ids) assert.ok(software.includes(`<h2 id="${id}"`), id)
+
+  const guide = decodeURI(read('guide'))
+  const sidebar = within(guide, /<aside[^>]*class="VPSidebar"[^>]*>[\s\S]*?<\/aside>/)
+  assert.ok(guide.includes('href="#启动软件"'))
+  for (const heading of ['安装插件', '常见问题', '反馈问题', '贡献插件']) {
+    assert.ok(sidebar.includes(`href="${base}guide#${heading}"`), heading)
+    assert.ok(guide.includes(`<h2 id="${heading}"`))
   }
+  assert.ok(guide.includes(`href="${base}download#windows-安装器"`))
+  assert.ok(read('download').includes('id="windows-安装器"'))
+  assert.ok(guide.includes(`src="${base}screenshots/landscape.webp"`))
+  assert.ok(guide.includes('id="启动软件"'))
+})
+
+test('all articles share navigation, reading metadata, an outline and related links', () => {
+  for (const name of ['guide', 'software', 'download', 'plugins/bili_live', ...plugins.map(p => 'plugins/' + p.id)]) {
+    const html = read(name)
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, name)
+    assert.equal((html.match(/class="doc-meta"/g) || []).length, 1, name)
+    assert.match(html, /约 \d+ 字 · 阅读 \d+ 分钟/)
+    assert.match(html, /class="doc-trail"[\s\S]*?aria-current="page"/)
+    assert.ok(html.includes('class="VPSidebar"'), name)
+    assert.ok(html.includes('class="VPDocAsideOutline'), name)
+    assert.ok(html.includes('aria-label="打印本页"'), name)
+    assert.ok(html.includes(`href="${base}plugins/#contributors"`))
+    assert.ok(html.includes('id="qq-feedback"'), name)
+  }
+  for (const name of ['index', 'plugins/index']) {
+    assert.doesNotMatch(read(name), /class="(?:doc-trail|doc-meta|VPSidebar)"/)
+  }
+  const nav = within(read('guide'), /<aside[^>]*class="VPSidebar"[^>]*>[\s\S]*?<\/aside>/)
+  for (const p of plugins) assert.ok(nav.includes(`href="${base}plugins/${p.id}"`), p.id)
 })
 
 test('the catalog offers every category, one download path per entry and an icon for each plugin', () => {

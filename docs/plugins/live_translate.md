@@ -2,7 +2,7 @@
 title: "实时翻译"
 ---
 
-# 插件详情
+# 实时翻译
 
 <PluginInfo id="live_translate" />
 

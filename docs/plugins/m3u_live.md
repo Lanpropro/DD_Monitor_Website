@@ -2,7 +2,7 @@
 title: "IPTV Play"
 ---
 
-# 插件详情
+# IPTV Play
 
 <PluginInfo id="m3u_live" />
 

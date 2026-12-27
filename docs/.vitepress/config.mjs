@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { displayPlugins as plugins } from '../data/plugin-display.mjs'
+import { readingInfo, sidebar } from './handbook.mjs'
 
 const base = process.env.SITE_BASE || '/DD_Monitor_Website/'
 const hostname = 'https://ddmonitor.top'
@@ -10,6 +10,8 @@ export default defineConfig({
   description: 'DD 监控室 CE 是免费的 Windows 多平台直播同屏观看工具，支持多画面布局、独立音量控制、弹幕与平台插件扩展。提供软件下载、功能介绍和使用帮助。',
   base,
   cleanUrls: true,
+  lastUpdated: true,
+  markdown: { config: readingInfo },
   appearance: 'dark',
   head: [
     ['link', { rel: 'icon', type: 'image/png', href: `${base}app-icon.png` }],
@@ -29,20 +31,14 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/app-icon.png',
-    sidebar: {
-      '/plugins/': [{ text: '插件', items: [
-        { text: '所有插件', link: '/plugins/' },
-        ...plugins.map(plugin => ({ text: plugin.name, link: '/plugins/' + plugin.id })),
-        { text: '安装与升级', link: '/guide' }
-      ] }]
-    },
+    sidebar,
     search: { provider: 'local', options: { locales: { root: { translations: {
       button: { buttonText: '搜索文档', buttonAriaLabel: '搜索文档' },
       modal: { noResultsText: '没有找到相关内容', resetButtonTitle: '清空搜索', footer: {
         selectText: '选择', navigateText: '切换', closeText: '关闭'
       } }
     } } } } },
-    outline: { label: '本页内容' },
+    outline: { label: '此页内容', level: [2, 3] },
     docFooter: { prev: '上一页', next: '下一页' },
     darkModeSwitchLabel: '外观',
     sidebarMenuLabel: '目录',

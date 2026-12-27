@@ -3,21 +3,34 @@ title: 安装与使用帮助
 pageClass: guide-page
 ---
 
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
 # 从下载到第一面直播墙
 
-<nav class="guide-shortcuts" aria-label="常用帮助">
-  <a href="#启动软件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H4zM8 21h8m-4-4v4M10 8l4 2.5-4 2.5Z"/></svg>启动软件</a>
-  <a href="#安装插件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6a3 3 0 0 1 6 0h5v6a3 3 0 0 1 0 6v5h-6a3 3 0 0 0-6 0H3v-6a3 3 0 0 0 0-6Z"/></svg>安装插件</a>
-  <a href="#常见问题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>常见问题</a>
-  <a href="#反馈问题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14h-9l-6 4v-4H3zM8 9h8m-8 4h5"/></svg>反馈问题</a>
-</nav>
+::: info 运行环境
+
+DD 监控室 CE 支持 **Windows 10 和 Windows 11**。观看 B 站直播无需安装插件，其他平台可在插件商店单独安装。
+
+<a class="guide-download" :href="withBase('/download#windows-安装器')">
+  <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>下载 DD 监控室 CE</strong>
+  <span>获取 Windows 安装器，查看兼容要求。</span>
+</a>
+
+**第一次使用？** 准备好 B 站直播间号或直播链接，然后[启动软件并添加直播间](#启动软件)。
+:::
+
+<a class="guide-shot" :href="withBase('/screenshots/landscape.webp')" target="_blank" rel="noopener noreferrer" aria-label="在新标签页查看直播墙原图">
+  <img :src="withBase('/screenshots/landscape.webp')" width="1920" height="1064" alt="DD 监控室 CE 的关注列表和多画面直播墙" />
+</a>
 
 ## 启动软件
 
 1. 从[下载页](/download)获取 Windows 安装器 `DDMonitorSetup.exe`。
 2. 运行安装器，按提示选择安装位置并完成安装。
 3. 使用安装器创建的快捷方式启动 `DD监控室CE.exe`。
-4. 首次启动时添加 B 站直播间号或官方链接；需要导入 B 站关注时再扫码登录。
+4. 首次启动时添加 B 站直播间号或官方链接。需要导入 B 站关注时再扫码登录。
 5. 从关注列表拖入画面格子，选择布局，调整各路音量。
 
 源码启动方式、libmpv 运行库准备与完整依赖见[软件 README](https://github.com/Lanpropro/DD_Monitor_CE)。

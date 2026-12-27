@@ -26,13 +26,22 @@ function alignMarker(slide) {
     transitionDuration: slide ? undefined : '0ms'
   }
 }
-const resetMarker = () => alignMarker(false)
-watch(current, () => alignMarker(true), { flush: 'post' })
+// 文档与普通页面的搜索框位置不同，等侧栏布局就绪后再测量。
+let frame
+function scheduleMarker(slide) {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(() => alignMarker(slide))
+}
+const resetMarker = () => scheduleMarker(false)
+watch(() => page.value.relativePath, () => scheduleMarker(true), { flush: 'post' })
 onMounted(() => {
   resetMarker()
   window.addEventListener('resize', resetMarker)
 })
-onUnmounted(() => window.removeEventListener('resize', resetMarker))
+onUnmounted(() => {
+  cancelAnimationFrame(frame)
+  window.removeEventListener('resize', resetMarker)
+})
 </script>
 
 <template>
