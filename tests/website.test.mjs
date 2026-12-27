@@ -50,7 +50,10 @@ test('the full-width wall stays faint behind the hero copy and clear on the righ
   assert.ok(intro.includes('class="splash"') && intro.includes('id="hero-title"'))
   assert.ok(intro.includes('href="' + (release.mirror || release.download) + '"'))
   assert.ok(!home.includes('href="#qq-feedback"'))
-  for (const target of ['layouts', 'viewing', 'plugins']) {
+  assert.equal(/class="hotspots"|多画面布局|独立音量|实时弹幕|href="#viewing"/.test(intro), false)
+  assert.equal((intro.match(/href="#layouts"/g) || []).length, 1)
+  assert.ok(intro.includes('查看软件界面') && home.includes('id="viewing"'))
+  for (const target of ['layouts', 'plugins']) {
     assert.ok(intro.includes('href="#' + target + '"') && home.includes('id="' + target + '"'))
   }
   assert.ok(!intro.includes('href="#recordings"'))
@@ -570,7 +573,6 @@ function mountGallery({ reduced = false, intersection = true } = {}) {
   }
   const script = read('docs/.vitepress/theme/ScreenshotShowcase.vue').split('<script setup>')[1].split('</script>')[0].replace(/^import .*$/gm, '')
   const state = runInNewContext(script + '\n;({ shots, active, previous, selectShot, position, openShot, viewer, hover, focus, schedule })', {
-    defineExpose() {},
     ref: value => ({ value }),
     onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
     window: { matchMedia: () => media, ...(intersection ? { IntersectionObserver: Observer } : {}) },
@@ -753,7 +755,6 @@ function mountMiniature({ empty = true, reduced = false, observer = true } = {})
     computed: fn => ({ get value() { return fn() } }),
     nextTick: fn => fn(),
     ref: value => ({ value: value === null && nullRefs++ === 1 ? rootElement : value }),
-    defineExpose() {},
     TOUR_CHAPTERS, TOUR_DURATION, viewingTourFrame, withBase: value => value,
     onMounted: fn => { mount = fn }, onUnmounted: fn => { unmount = fn },
     requestAnimationFrame: fn => { frames.set(++next, fn); return next }, cancelAnimationFrame: id => frames.delete(id),
@@ -824,11 +825,9 @@ test('the tour crosses chapters without resetting unchanged tiles and replays fr
   page.unmount()
 })
 
-test('hero links choose the matching demo and motion leaves the actual miniature mounted', () => {
-  const home = read('docs/.vitepress/theme/HomePage.vue')
+test('demo controls switch scenes while motion leaves the actual miniature mounted', () => {
   const demo = read('docs/.vitepress/theme/FeatureDemo.vue')
-  assert.match(home, /href="#layouts" @click="gallery.selectShot\(1\)".*实时弹幕/)
-  assert.match(home, /href="#viewing" @click="viewing.selectScene\('sound'\)".*独立音量/)
+  assert.match(demo, /@click="selectScene\(item.id\)"/)
   assert.match(demo, /class="demo-scenes".*'--step': sceneIndex/)
   assert.match(demo, /class="demo-scene" :aria-pressed="scene === item.id"/)
   assert.match(demo, /@click.capture="takeControl" @input.capture="takeControl"/)

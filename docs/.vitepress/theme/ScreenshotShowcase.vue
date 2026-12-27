@@ -29,8 +29,6 @@ function selectShot(index) {
   schedule()
 }
 
-defineExpose({ selectShot })
-
 function position(index) {
   if (active.value === index) return 'center'
   return (active.value + 1) % shots.length === index ? 'right' : 'left'
