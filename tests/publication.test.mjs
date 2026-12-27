@@ -2,6 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fingerprint } from '../tools/publication.mjs'
 
+test('rebuild when community registration changes without a new release', () => {
+  const hash = community => fingerprint('abc', { tag_name: 'v1', assets: [] }, [], {}, 'history', community)
+  assert.notEqual(hash({ one: 'a' }), hash({ one: 'b' }))
+})
+
 test('publish only on official input changes, ignoring counters and prereleases', () => {
   const asset = { name: 'plugin.zip', state: 'uploaded', digest: 'A', id: 12 }
   const plugin = { tag_name: 'v2', assets: [asset] }
