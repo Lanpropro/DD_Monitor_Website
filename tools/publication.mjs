@@ -4,10 +4,10 @@ import { pathToFileURL } from 'node:url'
 
 const pages = 'https://lanpropro.github.io/DD_Monitor_Website/sync/current.json'
 
-export function fingerprint(commit, software, plugins, catalogs) {
+export function fingerprint(commit, software, plugins, catalogs, historySha) {
   const releases = [software, ...plugins.filter(r => !r.draft && !r.prerelease)]
     .map(r => [r.tag_name, r.published_at, r.assets.map(a => [a.name, a.state, a.digest, a.id]).sort()])
-  return createHash('sha256').update(JSON.stringify([commit, releases, catalogs])).digest('hex')
+  return createHash('sha256').update(JSON.stringify([commit, releases, catalogs, historySha])).digest('hex')
 }
 
 async function api(path) {
@@ -19,10 +19,12 @@ async function api(path) {
 }
 
 async function check() {
-  const [software, files] = await Promise.all([
+  const [software, history, files] = await Promise.all([
     api('DD_Monitor_CE/releases/latest'),
+    api('DD_Monitor_CE/contents/ddm/assets/release-history.json?ref=main'),
     api('DD_Monitor_Plugins/contents/catalog?ref=store-catalog')
   ])
+  if (!history?.sha) throw new Error('Missing software release history SHA')
   const catalogs = {}
   for (const name of ['stable.json', 'preview.json']) {
     const file = files.find(f => f.name === name)
@@ -36,7 +38,7 @@ async function check() {
     if (batch.length < 100) break
   }
   const commit = process.env.GITHUB_SHA
-  const key = fingerprint(commit, software, plugins, catalogs)
+  const key = fingerprint(commit, software, plugins, catalogs, history.sha)
   let publish = true
   if (process.env.GITHUB_EVENT_NAME === 'schedule') {
     try {
@@ -46,7 +48,7 @@ async function check() {
       console.warn('Cannot compare with Pages. Rebuild and verify both sites.')
     }
   }
-  console.log(publish ? 'Build both sites' : 'No release, catalog or source changes')
+  console.log(publish ? 'Build both sites' : 'No release, history, catalog or source changes')
   await mkdir('work', { recursive: true })
   await writeFile('work/inputs.json', JSON.stringify({ key, commit, catalogs, software: software.tag_name }))
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'publish=' + publish + '\n')

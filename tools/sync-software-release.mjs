@@ -9,28 +9,35 @@ function versionInfo(latest) {
   const tag = latest.tag_name
   if (latest.draft || latest.prerelease || !stableTag.test(tag)) throw new Error('Expected a stable software release')
   if (latest.html_url !== `${repository}/releases/tag/${tag}`) throw new Error('Unexpected release repository')
-  const publishedOn = latest.published_at?.slice(0, 10)
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)) throw new Error('Missing publication date')
+  const published = Date.parse(latest.published_at)
+  if (!/^\d{4}-\d{2}-\d{2}/.test(latest.published_at) || !Number.isFinite(published)) throw new Error('Missing publication date')
+  // 与本体的历史记录一致，按 UTC+8 显示发布日期。
+  const publishedOn = new Date(published + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
   return { tag, publishedOn, release: latest.html_url }
 }
 
-// 新版本先摘取发布说明中的要点。已经整理过的历史摘要保留原文。
+// 只展示有公开正式 Release 的本体记录，按软件的原顺序保留每条要点。
 export function releaseHistory(latest, releases, history) {
-  const saved = new Set(history.map(item => item.tag))
-  const additions = []
+  const published = new Map()
   for (const release of [latest, ...releases]) {
     if (release.draft || release.prerelease || !stableTag.test(release.tag_name)) continue
     const info = versionInfo(release)
-    if (saved.has(info.tag)) continue
-    const changes = (release.body || '').split(/\r?\n/)
-      .filter(line => /^[-*] /.test(line) && !/https?:|sha-?256|<[^>]+>/i.test(line))
-      .map(line => line.slice(2).replace(/\*\*|`/g, '').trim())
-      .filter(Boolean).slice(0, 5)
-    if (!changes.length) changes.push('本版的更新内容和升级说明请见完整发布说明。')
-    saved.add(info.tag)
-    additions.push({ ...info, changes })
+    published.set(info.tag, info)
   }
-  return [...additions, ...history].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn))
+  const entries = []
+  for (const { tag, published_on, points } of history) {
+    if (!published.has(tag)) continue
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(published_on) || !Array.isArray(points) || !points.length ||
+        !points.every(point => typeof point === 'string' && point.trim())) {
+      throw new Error(`Invalid software history entry: ${tag}`)
+    }
+    entries.push({ ...published.get(tag), publishedOn: published_on, changes: points })
+    published.delete(tag)
+  }
+  if (!entries.length) throw new Error('Missing published software history')
+  // 正式包可能先于软件的历史记录发布，此时只提供原文和下载入口。
+  if (published.has(latest.tag_name)) entries.unshift({ ...published.get(latest.tag_name), changes: [] })
+  return entries
 }
 
 export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
@@ -62,32 +69,29 @@ export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const headers = { Accept: 'application/vnd.github+json' }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  const response = await fetch('https://api.github.com/repos/Lanpropro/DD_Monitor_CE/releases/latest', {
-    headers, signal: AbortSignal.timeout(30000)
-  })
-  if (!response.ok) throw new Error(`Release lookup failed: HTTP ${response.status}`)
+  async function api(path) {
+    const response = await fetch('https://api.github.com/repos/Lanpropro/DD_Monitor_CE/' + path, {
+      headers, signal: AbortSignal.timeout(30000)
+    })
+    if (!response.ok) throw new Error(`Release lookup failed: ${path} HTTP ${response.status}`)
+    return response.json()
+  }
   const file = new URL('../docs/data/software-release.json', import.meta.url)
   const current = JSON.parse(await readFile(file, 'utf8'))
   const mirrors = await loadMirrors()
-  const latest = await response.json()
+  const latest = await api('releases/latest')
   const result = releaseData(latest, current, mirrors)
   const historyFile = new URL('../docs/data/software-history.json', import.meta.url)
-  const history = JSON.parse(await readFile(historyFile, 'utf8'))
-  if (history[0]?.tag !== result.tag) {
-    // Pages 构建不会回写源码，补齐上次整理至今的所有正式版。
-    const releases = []
-    for (let page = 1; ; page++) {
-      const res = await fetch(`https://api.github.com/repos/Lanpropro/DD_Monitor_CE/releases?per_page=100&page=${page}`, {
-        headers, signal: AbortSignal.timeout(30000)
-      })
-      if (!res.ok) throw new Error(`Release history lookup failed: HTTP ${res.status}`)
-      const batch = await res.json()
-      releases.push(...batch)
-      if (batch.length < 100 || batch.some(item => item.tag_name === history[0]?.tag)) break
-    }
-    const entries = releaseHistory(latest, releases, history)
-    await writeFile(historyFile, JSON.stringify(entries, null, 2) + '\n')
+  const archive = await api('contents/ddm/assets/release-history.json?ref=main')
+  const history = JSON.parse(Buffer.from(archive.content, 'base64').toString('utf8'))
+  const releases = []
+  for (let page = 1; ; page++) {
+    const batch = await api(`releases?per_page=100&page=${page}`)
+    releases.push(...batch)
+    if (batch.length < 100) break
   }
+  const entries = releaseHistory(latest, releases, history)
+  await writeFile(historyFile, JSON.stringify(entries, null, 2) + '\n')
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
   console.log(`Software release synchronized: ${result.tag}`)
 }

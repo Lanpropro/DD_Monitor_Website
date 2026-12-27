@@ -5,6 +5,10 @@ import current from '../../data/software-release.json'
 
 const { hash } = useData()
 
+function versionLabel(tag) {
+  return tag.replace('-hotfix.', ' · Hotfix ')
+}
+
 function jumpToVersion(event) {
   const menu = event.target
   document.getElementById(menu.value)?.focus({ preventScroll: true })
@@ -22,7 +26,7 @@ function jumpToVersion(event) {
     <label class="version-jump">
       <select aria-label="跳转到版本" @change="jumpToVersion">
         <option value="" disabled selected>跳转版本</option>
-        <option v-for="item in versions" :key="item.tag" :value="item.tag">{{ item.tag }}</option>
+        <option v-for="item in versions" :key="item.tag" :value="item.tag">{{ versionLabel(item.tag) }}</option>
       </select>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </label>
@@ -32,17 +36,17 @@ function jumpToVersion(event) {
       :aria-labelledby="'title-' + item.tag" :aria-current="hash === '#' + item.tag ? 'location' : undefined">
       <header>
         <h2 :id="'title-' + item.tag">
-          <a :href="'#' + item.tag">版本 {{ item.tag }}</a>
+          <a :href="'#' + item.tag">{{ versionLabel(item.tag) }}</a>
           <span v-if="item.tag === current.tag" class="latest">当前正式版</span>
         </h2>
-        <time :datetime="item.publishedOn">{{ item.publishedOn }}</time>
+        <time :datetime="item.publishedOn">发布于 {{ item.publishedOn.split('-').map(Number).join('/') }}</time>
       </header>
-      <ul>
+      <ul v-if="item.changes.length">
         <li v-for="(change, i) in item.changes" :key="i">{{ change }}</li>
       </ul>
       <footer>
-        <a :href="item.release" target="_blank" rel="noopener noreferrer" :aria-label="item.tag + ' 完整发布说明'">
-          完整发布说明 ↗
+        <a :href="item.release" target="_blank" rel="noopener noreferrer" :aria-label="item.tag + ' GitHub 原文'">
+          GitHub 原文 ↗
         </a>
         <a v-if="item.tag === current.tag" class="action primary" :href="current.mirror || current.download">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
@@ -100,10 +104,11 @@ h2 a:hover { color: var(--vp-c-brand-1); }
 .latest { padding: 3px 8px; color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); border-radius: 6px; font-size: 12px; font-weight: 550; }
 time { color: var(--vp-c-text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
 ul { margin: 14px 0 20px; list-style: disc; padding-left: 18px; }
-li { font-size: 15px; line-height: 1.85; }
+li { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
 li + li { margin-top: 5px; }
 li::marker { color: var(--vp-c-text-3); font-size: .8em; }
 footer { border-top: 1px solid var(--vp-c-divider); justify-content: flex-end; padding-top: 14px; font-size: 14px; }
+header + footer { margin-top: 20px; }
 footer a:first-child { color: var(--vp-c-brand-1); }
 footer a:first-child:hover { text-decoration: underline; text-underline-offset: 4px; }
 footer .action { margin-left: auto; padding: 10px 15px; border-radius: 8px; font-size: 14px; gap: 7px; }
