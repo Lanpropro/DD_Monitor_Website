@@ -28,7 +28,7 @@
 | 阅读信息 | `docs/.vitepress/theme/DocMeta.vue` | 统计 Markdown 正文中的汉字和外文单词，按每分钟 350 字估算。更新日期按源文件最近一次提交的北京时间显示，Pages 构建需保留 Git 历史 |
 | 下载与插件目录 | `docs/download.md`、`docs/.vitepress/theme/PluginCatalog.vue` | 安装器和兼容表使用 `download.css`。`plugin-display.mjs` 管理平台分组、展开、搜索及独立插件计数。目录可就地展开平台，无脚本时链接至各组的下载选择区。`communityAuthor` 标注社区作者，`PluginContributors.vue` 展示贡献者主页和本地头像 |
 | 主题与组件 | `docs/.vitepress/theme/` | 首页布局和渐隐遮罩在 `opening.css`，拖动与图片加载在 `SplashWall.vue`，主题变量在 `style.css`。顶栏当前页与选中标记由 `DockNav.vue` 管理，全站顶栏渐变、滚动磨砂和窄屏双行布局在 `dock.css` |
-| 首页交互 | `docs/.vitepress/theme/HomePage.vue` | 首屏热点调用 `ScreenshotShowcase.vue` 与 `FeatureDemo.vue` 的切换方法。画廊的选项、说明、截图和放大预览共用选中项。观看演示按 `viewing-tour.mjs` 的时间轴同步步骤、光标和画面，手动操作时停止自动演示 |
+| 首页交互 | `docs/.vitepress/theme/HomePage.vue` | 首屏「查看软件界面」链接指向截图画廊。`ScreenshotShowcase.vue` 的选项、说明、截图和放大预览共用选中项。`FeatureDemo.vue` 按 `viewing-tour.mjs` 的时间轴同步步骤、光标和画面，手动操作时停止自动演示 |
 | 插件展示 | `docs/.vitepress/theme/PluginShowcase.vue` | 选项、介绍、下载与演示共用选中项。`PluginRecording.vue` 只挂载当前选项的录屏，进入视口后静音播放，切换插件或离开视口时暂停。比赛标注跟随视频进度，国内外平台可在原位切到 `PlatformPreview.vue` 查看标注。首页与目录共用 `PluginSubmission.vue` 的[贡献指南](../docs/guide/contribute.md)、首次收录申请和仓库入口 |
 | 构建数据 | `docs/data/software-release.json`、`docs/data/plugins.json` | 来自已发布 Release，由同步工具生成 |
 | 镜像清单 | `docs/data/ctfile-mirrors.json` | 人工维护的已验证城通镜像资产名；修改后需同步、构建和测试 |
