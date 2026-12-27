@@ -75,6 +75,10 @@ test('the cover pairs the badge icon with the release link and keeps the title t
   const image = readFileSync(resolve(root, 'docs/.vitepress/dist/app-badge.png'))
   assert.equal(image.readUInt32BE(16), 256)
   assert.equal(image.readUInt32BE(20), 256)
+  const css = read('docs/.vitepress/theme/opening.css')
+  assert.match(css, /\.hero-brand\s*\{[^}]*--logo-size: clamp\(85px, 8vw, 140px\)[^}]*margin-top: calc\(var\(--logo-size\) \* -\.2\)/)
+  assert.match(css, /\.hero-brand img\s*\{[^}]*width: var\(--logo-size\); height: auto/)
+  assert.match(css, /@media \(max-width: 840px\)[^@]*\.hero-brand\s*\{[^}]*--logo-size: 75px/)
 })
 
 test('the browser tab, header and software previews share the default app icon', () => {
