@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-27T06:04:45.128154+00:00",
+  "generated_at": "2026-12-27T08:13:09.987631+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -332,6 +332,12 @@
       "name": "DDMonitorCE-v1.1.6-exe.zip",
       "size": 507292477,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorCE-v1.1.6-exe.zip"
+    },
+    "DDMonitorCE-v1.1.6-r0-to-v1.1.6-r1-delta.zip": {
+      "fid": "f17569923968520",
+      "name": "DDMonitorCE-v1.1.6-r0-to-v1.1.6-r1-delta.zip",
+      "size": 57017639,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorCE-v1.1.6-r0-to-v1.1.6-r1-delta.zip"
     },
     "DDMonitorCE-v1.1.6-source.zip": {
       "fid": "f17569923959446",
