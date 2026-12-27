@@ -9,6 +9,7 @@ import FeatureDemo from './FeatureDemo.vue'
 import './style.css'
 import './dock.css'
 import './opening.css'
+import './documents.css'
 
 export default {
   extends: DefaultTheme,

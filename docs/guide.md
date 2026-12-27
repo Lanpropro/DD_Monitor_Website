@@ -1,8 +1,16 @@
 ---
 title: 安装与使用帮助
+pageClass: guide-page
 ---
 
 # 从下载到第一面直播墙
+
+<nav class="guide-shortcuts" aria-label="常用帮助">
+  <a href="#启动软件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H4zM8 21h8m-4-4v4M10 8l4 2.5-4 2.5Z"/></svg>启动软件</a>
+  <a href="#安装插件"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h6a3 3 0 0 1 6 0h5v6a3 3 0 0 1 0 6v5h-6a3 3 0 0 0-6 0H3v-6a3 3 0 0 0 0-6Z"/></svg>安装插件</a>
+  <a href="#常见问题"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/></svg>常见问题</a>
+  <a href="#反馈问题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v14h-9l-6 4v-4H3zM8 9h8m-8 4h5"/></svg>反馈问题</a>
+</nav>
 
 ## 启动软件
 
