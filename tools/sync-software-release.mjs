@@ -66,6 +66,33 @@ export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
   return result
 }
 
+// /dl/ checks the expected length before redirecting. Keep the old fid until
+// the archiver publishes a new, fully verified object for the same filename.
+export function guardSoftwareMirrors(latest, page, manifest) {
+  const { tag, release } = versionInfo(latest)
+  let changed = false
+  for (const name of ['DDMonitorSetup.exe', `DDMonitorCE-${tag}-exe.zip`]) {
+    const entry = manifest.files[name]
+    const asset = latest.assets.find(item => item.name === name)
+    if (!entry || !asset) continue
+    if (asset.state !== 'uploaded' || asset.browser_download_url !== `${repository}/releases/download/${tag}/${name}`
+      || !Number.isSafeInteger(asset.size) || asset.size <= 0 || !/^sha256:[a-f0-9]{64}$/.test(asset.digest)) {
+      throw new Error('Invalid official mirror reference: ' + name)
+    }
+    if (entry.size === asset.size && entry.fallback !== release) {
+      if (entry.sha256 && 'sha256:' + entry.sha256 !== asset.digest) {
+        throw new Error('Mirror checksum mismatch: ' + name)
+      }
+      continue
+    }
+    entry.size = asset.size
+    entry.fallback = release
+    if (name === page.packageName) page.mirror = release
+    changed = true
+  }
+  return changed
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const headers = { Accept: 'application/vnd.github+json' }
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
@@ -81,6 +108,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mirrors = await loadMirrors()
   const latest = await api('releases/latest')
   const result = releaseData(latest, current, mirrors)
+  const manifestFile = new URL('../docs/public/ctfile-manifest.json', import.meta.url)
+  const manifest = await readFile(manifestFile, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  if (manifest) {
+    const data = JSON.parse(manifest)
+    if (guardSoftwareMirrors(latest, result, data)) {
+      await writeFile(manifestFile, JSON.stringify(data, null, 2) + '\n')
+      console.warn('Using GitHub release for stale software mirrors')
+    }
+  }
   const historyFile = new URL('../docs/data/software-history.json', import.meta.url)
   const archive = await api('contents/ddm/assets/release-history.json?ref=main')
   const history = JSON.parse(Buffer.from(archive.content, 'base64').toString('utf8'))
