@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseData, releaseHistory } from '../tools/sync-software-release.mjs'
+import { releaseData, releaseHistory, guardSoftwareMirrors } from '../tools/sync-software-release.mjs'
 import { readFileSync } from 'node:fs'
 
 test('software introduction describes monitoring and recording with a synchronized current release', () => {
@@ -110,6 +110,40 @@ test('configured ctfile installer mirror keeps the GitHub download as fallback',
   assert.equal(result.mirror, 'https://ddmonitor.top/dl/DDMonitorSetup.exe')
   const stale = releaseData(fixture(), { mirror: 'https://ddmonitor.top/dl/old.exe' }, { base: 'https://ddmonitor.top/dl/', assets: [] })
   assert.equal('mirror' in stale, false)
+})
+
+test('replaced setup and portable downloads use the official release until the revised files are verified', () => {
+  const latest = fixture('v1.1.6')
+  const setup = 'DDMonitorSetup.exe', portable = 'DDMonitorCE-v1.1.6-exe.zip'
+  latest.assets[0].size = 373038101
+  latest.assets.push({ ...latest.assets[0], name: portable, size: 507304441,
+    browser_download_url: repository + '/releases/download/v1.1.6/' + portable, digest: 'sha256:' + 'b'.repeat(64) })
+  const mirrors = { base: 'https://ddmonitor.top/dl/', assets: [setup, 'plugin.zip'] }
+  const plugin = { name: 'plugin.zip', size: 10, fid: 'f3', fallback: 'https://github.com/example/plugin' }
+  const src = { files: {
+    [setup]: { fid: 'f1', name: setup, size: 373033696, fallback: latest.assets[0].browser_download_url },
+    [portable]: { fid: 'f2', name: portable, size: 507292477, fallback: latest.assets[1].browser_download_url },
+    'plugin.zip': { ...plugin }
+  } }
+  const page = releaseData(latest, {}, mirrors)
+  assert.ok(guardSoftwareMirrors(latest, page, src))
+  assert.equal(page.mirror, latest.html_url)
+  assert.equal(page.download, latest.assets[0].browser_download_url)
+  for (const asset of latest.assets) {
+    assert.equal(src.files[asset.name].size, asset.size)
+    assert.equal(src.files[asset.name].fallback, latest.html_url)
+  }
+  assert.deepEqual(src.files['plugin.zip'], plugin)
+  assert.ok(guardSoftwareMirrors(latest, releaseData(latest, {}, mirrors), src))
+  const verified = structuredClone(src)
+  for (const asset of latest.assets) {
+    Object.assign(verified.files[asset.name], { fid: 'f9', fallback: asset.browser_download_url, sha256: asset.digest.slice(7) })
+  }
+  const restored = releaseData(latest, page, mirrors)
+  assert.equal(guardSoftwareMirrors(latest, restored, verified), false)
+  assert.equal(restored.mirror, mirrors.base + setup)
+  verified.files[setup].sha256 = 'c'.repeat(64)
+  assert.throws(() => guardSoftwareMirrors(latest, restored, verified), /checksum/)
 })
 
 test('a published hotfix release synchronizes its exact installer URL', () => {

@@ -21,6 +21,6 @@
       ]
     }
   },
-  "sha256": "eaad91c5459a36a4d10f8288a84d13f644ba8cf454108a1f9c37f9d4b9bbac6b",
-  "mirror": "https://ddmonitor.top/dl/DDMonitorSetup.exe"
+  "sha256": "57e6f3b68840d036f90e6811322cfacac6a8df3ebff4dc832790a3fdcd248c91",
+  "mirror": "https://github.com/Lanpropro/DD_Monitor_CE/releases/tag/v1.1.6"
 }

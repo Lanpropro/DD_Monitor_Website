@@ -81,6 +81,10 @@ https://ddmonitor.top/dl/<资产文件名>
 
 ## 回退
 
+同名修订包的长度与 GitHub 正式附件不一致时，构建阶段对安装器和当前便携版写入官方预期长度与对应版本发布页。下载服务会拒绝旧文件的长度并回退，已有临时地址最多缓存 300 秒。首页、下载页和更新日志的安装器主按钮在此期间也指向发布页，GitHub 直达链接保留。插件映射不参与这项检查。
+
+恢复前应在独立目录上传修订包，从城通完整回读并核对 GitHub SHA-256，再发布新文件 ID、长度、摘要和官方直达备用链接。上线后核对最终来源、Range 总长度及完整 SHA-256。仅检查 307 状态无法确认文件内容。
+
 - 官网回退：从 `docs/data/ctfile-mirrors.json` 移除资产名或整份清单，重新同步构建后页面回到 GitHub 链接；紧急情况下可回退相关提交。GitHub Releases 仍保留。
 - 服务回退：停止并禁用 `ddmonitor-dl.service`，在 Nginx 中移除 `/dl/` 反代并 reload。删除 `/etc/ddmonitor-dl`、`/var/lib/ddmonitor-dl` 前确认不再需要登录态。
 - 凭据泄露或需要停用自动重登：删除 `/var/lib/ddmonitor-dl/ctfile-login.json` 并修改城通账号密码；服务将只依赖现有 Cookie，失效后回退 GitHub。
