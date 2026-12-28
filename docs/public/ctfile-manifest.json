@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-27T11:26:01.066938+00:00",
+  "generated_at": "2026-12-28T06:26:04.174431+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -328,10 +328,11 @@
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.5/DDMonitorCE-v1.1.5-source.zip"
     },
     "DDMonitorCE-v1.1.6-exe.zip": {
-      "fid": "f17569923959624",
+      "fid": "f17569924104479",
       "name": "DDMonitorCE-v1.1.6-exe.zip",
-      "size": 507292477,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorCE-v1.1.6-exe.zip"
+      "size": 507304441,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorCE-v1.1.6-exe.zip",
+      "sha256": "aa58f257f8bb31ccfe0ff51c9bac70d62935f19ac64747b0636bae565c757577"
     },
     "DDMonitorCE-v1.1.6-r0-to-v1.1.6-r1-delta.zip": {
       "fid": "f17569923968520",
@@ -346,10 +347,11 @@
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorCE-v1.1.6-source.zip"
     },
     "DDMonitorSetup.exe": {
-      "fid": "f17569923959532",
+      "fid": "f17569924104335",
       "name": "DDMonitorSetup.exe",
-      "size": 373033696,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorSetup.exe"
+      "size": 373038101,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.6/DDMonitorSetup.exe",
+      "sha256": "57e6f3b68840d036f90e6811322cfacac6a8df3ebff4dc832790a3fdcd248c91"
     },
     "SHA256SUMS.txt": {
       "fid": "f17569923959287",
