@@ -9,10 +9,13 @@ const plugins = JSON.parse(readFileSync(new URL('../docs/data/plugins.json', imp
 const guides = ['guide', 'guide/plugins', 'guide/platforms', 'guide/faq', 'guide/feedback', 'guide/contribute']
 const routes = ['', 'software', 'download', 'changelog', ...guides, 'plugins/', 'plugins/bili_live', ...plugins.map(p => `plugins/${p.id}`)]
 
-test('the header GitHub icon opens the software repository on all content pages', () => {
+test('all content pages show the software brand, link to its repository and end titles with the registered name', () => {
   for (const route of routes) {
     const file = route === '' ? 'index.html' : route.endsWith('/') ? `${route}index.html` : `${route}.html`
-    const header = read(file).match(/<header[\s\S]*?<\/header>/)?.[0]
+    const html = read(file)
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0]
+    assert.match(header, /<span[^>]*>DD 监控室 CE<\/span>/, file)
+    assert.match(html, /<title>[^<]+个人工具助手<\/title>/, file)
     assert.ok(header?.includes('href="https://github.com/Lanpropro/DD_Monitor_CE"'), file)
     assert.ok(!header.includes('href="https://github.com/Lanpropro/DD_Monitor_Website"'), file)
   }
@@ -20,9 +23,7 @@ test('the header GitHub icon opens the software repository on all content pages'
 
 test('the homepage title identifies the registered site and the software', () => {
   const home = read('index.html')
-  const header = home.match(/<header[\s\S]*?<\/header>/)?.[0]
-  assert.equal(home.match(/<title>(.*?)<\/title>/)?.[1], '个人工具助手｜DD 监控室 CE · 多平台直播同屏观看')
-  assert.match(header, /<span[^>]*>个人工具助手<\/span>/)
+  assert.equal(home.match(/<title>(.*?)<\/title>/)?.[1], 'DD 监控室 CE · 多平台直播同屏观看｜个人工具助手')
   assert.match(read('index.html'), /<meta name="description" content="[^"]*多平台直播同屏观看[^"]*"/)
 })
 
