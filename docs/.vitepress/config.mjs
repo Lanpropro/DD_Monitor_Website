@@ -44,6 +44,7 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/app-icon.png',
+    siteTitle: 'DD 监控室 CE',
     sidebar,
     search: { provider: 'local', options: {
       // 本地搜索只处理 Markdown，给 Vue 时间线补上每个版本的独立搜索锚点。
