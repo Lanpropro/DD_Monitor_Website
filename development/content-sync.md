@@ -1,6 +1,6 @@
 # 内容与数据同步
 
-> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-27 ｜ 读者：网站维护者
+> 类型：指南 ｜ 状态：维护中 ｜ 适用版本：全部版本 ｜ 更新：2026-12-29 ｜ 读者：网站维护者
 
 网站的下载版本、插件目录和校验值来自软件与插件仓库的**正式 Release**。本页说明哪些内容自动同步、
 哪些必须人工维护，以及失败时如何处理。
@@ -10,6 +10,7 @@
 | 数据 | 来源 | 本地文件 | 同步工具 |
 | --- | --- | --- | --- |
 | 软件版本、安装器地址、SHA-256、发布日期 | DD_Monitor_CE 最新正式 Release | `docs/data/software-release.json` | `tools/sync-software-release.mjs` |
+| 客户端更新清单 | 同一正式 Release 的 `app-update.json` 附件 | `docs/public/app-update.json`（构建时生成） | `tools/sync-software-release.mjs` |
 | 更新日志、版本日期、发布说明链接 | 本体 [历史记录](https://github.com/Lanpropro/DD_Monitor_CE/blob/main/ddm/assets/release-history.json) 和正式 Release | `docs/data/software-history.json` | `tools/sync-software-release.mjs` |
 | 插件版本、最低软件版本、下载地址、SHA-256、发布页 | DD_Monitor_Plugins 正式 Releases | `docs/data/plugins.json` | `tools/sync-plugin-releases.mjs` |
 
@@ -34,6 +35,17 @@ node tools/sync-software-release.mjs
 ```
 
 本地运行会读取 GitHub API；频繁调用时设置只读的 `GITHUB_TOKEN`，不要使用带写权限的令牌。
+
+### 本体更新清单备线
+
+同步脚本单独下载正式 Release 公开附件 `app-update.json`，不随下载请求发送 GitHub 令牌。
+清单上限为 1 MiB。脚本先按 GitHub 的大小和 SHA-256 核验原始字节，再核对版本、修订号及标签。
+清单、完整包和可选增量包均须在同一正式 Release 中有唯一的同名已上传附件，地址、大小和摘要必须一致。
+缺少附件或校验失败会停止本次构建，保留线上版本。请先检查本体正式发布的附件。
+
+脚本原样保存清单，包括可能存在的 UTF-8 BOM。生成文件无需提交。VitePress 构建及腾讯云同步将其发布到
+`https://ddmonitor.top/app-update.json`。上线时比对此地址与 Release 清单的字节和 SHA-256，
+并按[城通镜像](#城通镜像)核对完整包及增量包的下载映射。客户端通过官网清单发现新版后优先走城通。
 
 ### 维护更新日志
 
@@ -121,7 +133,7 @@ git diff --check
 
 ## 6. 顺序与失败处理
 
-1. 软件仓库发布正式 Release，上传安装器并提供 SHA-256；
+1. 软件仓库发布正式 Release，上传安装器、完整更新 ZIP、可选增量 ZIP 和 `app-update.json`，确认各附件已有 SHA-256；
 2. 插件仓库按插件发布正式 Release，上传 ZIP 并提供 SHA-256；
 3. 网站同步两个数据源，构建与测试；
 4. 合并到 `main` 后部署，检查线上页面和下载链接。
