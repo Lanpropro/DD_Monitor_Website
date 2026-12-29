@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { EMPTY_MIRRORS, loadMirrors, mirrorUrl } from './ctfile-mirrors.mjs'
@@ -40,16 +41,59 @@ export function releaseHistory(latest, releases, history) {
   return entries
 }
 
+function releaseAsset(latest, name) {
+  const matches = latest.assets.filter(item => item.name === name)
+  const value = matches[0]
+  if (matches.length !== 1 || value.state !== 'uploaded' ||
+      value.browser_download_url !== `${repository}/releases/download/${latest.tag_name}/${name}` ||
+      !/^sha256:[a-f0-9]{64}$/.test(value.digest)) {
+    throw new Error(`Missing or invalid release asset: ${name}`)
+  }
+  return { name, download: value.browser_download_url, sha256: value.digest.slice(7), size: value.size }
+}
+
+// Mirror the original bytes only after checking the manifest and its ZIPs against the same Release.
+export async function updateManifest(latest, request = fetch) {
+  const { tag, release } = versionInfo(latest)
+  const asset = releaseAsset(latest, 'app-update.json')
+  if (!Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > 1024 * 1024) {
+    throw new Error('Invalid update manifest size')
+  }
+  const response = await request(asset.download, { signal: AbortSignal.timeout(30000) })
+  if (response.status !== 200) throw new Error(`Update manifest lookup failed: HTTP ${response.status}`)
+  const bytes = Buffer.alloc(asset.size)
+  let size = 0
+  for await (const chunk of response.body) {
+    if (size + chunk.length > asset.size) throw new Error('Update manifest exceeds release size')
+    bytes.set(chunk, size)
+    size += chunk.length
+  }
+  if (size !== asset.size || createHash('sha256').update(bytes).digest('hex') !== asset.sha256) {
+    throw new Error('Update manifest size or checksum mismatch')
+  }
+  const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+  const [version, hotfix] = tag.slice(1).split('-hotfix.')
+  if (data.release_tag !== tag || data.version !== version || !Number.isSafeInteger(data.revision) ||
+      data.revision < 0 || (hotfix && data.revision !== Number(hotfix)) ||
+      ('release_url' in data && data.release_url !== release)) {
+    throw new Error('Update manifest does not match the official release')
+  }
+  function checkZip(entry, pattern) {
+    if (!pattern.test(entry?.asset_name)) throw new Error('Invalid update ZIP name')
+    const zip = releaseAsset(latest, entry.asset_name)
+    if (entry.url !== zip.download || entry.sha256 !== zip.sha256 || entry.size !== zip.size ||
+        !Number.isSafeInteger(zip.size) || zip.size <= 0 || zip.size > 1024 ** 3) {
+      throw new Error('Update ZIP does not match release asset: ' + zip.name)
+    }
+  }
+  checkZip(data, /^DDMonitorCE-[0-9A-Za-z.-]+-exe\.zip$/)
+  if ('delta' in data) checkZip(data.delta, /^DDMonitorCE-[0-9A-Za-z.-]+-delta\.zip$/)
+  return bytes
+}
+
 export function releaseData(latest, current, mirrors = EMPTY_MIRRORS) {
   const { tag, publishedOn } = versionInfo(latest)
-  function asset(name) {
-    const value = latest.assets.find(item => item.name === name)
-    if (!value || value.state !== 'uploaded' || value.browser_download_url !== `${repository}/releases/download/${tag}/${name}` || !/^sha256:[a-f0-9]{64}$/.test(value.digest)) {
-      throw new Error(`Missing or invalid release asset: ${name}`)
-    }
-    return { name, download: value.browser_download_url, sha256: value.digest.slice(7) }
-  }
-  const installer = asset('DDMonitorSetup.exe')
+  const installer = releaseAsset(latest, 'DDMonitorSetup.exe')
   const result = {
     ...current,
     verifiedOn: publishedOn,
@@ -108,6 +152,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const mirrors = await loadMirrors()
   const latest = await api('releases/latest')
   const result = releaseData(latest, current, mirrors)
+  const update = await updateManifest(latest)
   const manifestFile = new URL('../docs/public/ctfile-manifest.json', import.meta.url)
   const manifest = await readFile(manifestFile, 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -131,5 +176,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const entries = releaseHistory(latest, releases, history)
   await writeFile(historyFile, JSON.stringify(entries, null, 2) + '\n')
   await writeFile(file, JSON.stringify(result, null, 2) + '\n')
+  await writeFile(new URL('../docs/public/app-update.json', import.meta.url), update)
   console.log(`Software release synchronized: ${result.tag}`)
 }
