@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { releaseData, releaseHistory, guardSoftwareMirrors } from '../tools/sync-software-release.mjs'
+import { createHash } from 'node:crypto'
+import { releaseData, releaseHistory, guardSoftwareMirrors, updateManifest } from '../tools/sync-software-release.mjs'
 import { readFileSync } from 'node:fs'
 
 test('software introduction describes monitoring and recording with a synchronized current release', () => {
@@ -91,6 +92,77 @@ function fixture(tag = 'v0.6') {
     }))
   }
 }
+
+function updateFixture(change = () => {}, tag = 'v1.1.7') {
+  const latest = fixture(tag)
+  const prefix = `${repository}/releases/download/${tag}/`
+  function asset(name, size, sha256) {
+    latest.assets.push({ name, size, state: 'uploaded', browser_download_url: prefix + name, digest: 'sha256:' + sha256 })
+    return { asset_name: name, url: prefix + name, size, sha256 }
+  }
+  const manifest = { version: '1.1.7', revision: 1, release_tag: tag, notes: '更新说明',
+    ...asset('DDMonitorCE-v1.1.7-exe.zip', 200, 'b'.repeat(64)),
+    delta: asset('DDMonitorCE-v1.1.6-r0-to-v1.1.7-r1-delta.zip', 50, 'c'.repeat(64)) }
+  change(manifest)
+  const bytes = Buffer.from('\uFEFF' + JSON.stringify(manifest, null, 2) + '\r\n')
+  asset('app-update.json', bytes.length, createHash('sha256').update(bytes).digest('hex'))
+  return { latest, bytes }
+}
+
+test('software update mirror keeps the public Release bytes, including BOM, with or without a delta', async () => {
+  for (const { latest, bytes } of [updateFixture(), updateFixture(data => { delete data.delta }, 'v1.1.7-hotfix.1')]) {
+    const copy = await updateManifest(latest, (url, options) => {
+      assert.equal(url, repository + '/releases/download/' + latest.tag_name + '/app-update.json')
+      assert.equal(new Headers(options.headers).has('authorization'), false)
+      return new Response(bytes)
+    })
+    assert.deepEqual(copy, bytes)
+  }
+})
+
+test('software update mirror rejects missing, untrusted, truncated or modified manifests', async () => {
+  for (const change of [
+    entries => entries.pop(),
+    entries => entries.push(entries.at(-1)),
+    entries => { entries.at(-1).browser_download_url = 'https://example.com/app-update.json' },
+    entries => { entries.at(-1).state = 'new' },
+    entries => { entries.at(-1).size = 1024 * 1024 + 1 },
+    entries => { entries.at(-1).digest = null }
+  ]) {
+    const { latest } = updateFixture()
+    change(latest.assets)
+    await assert.rejects(updateManifest(latest, () => assert.fail('invalid metadata must stop before download')), /asset|size/)
+  }
+  const { latest, bytes } = updateFixture()
+  for (const response of [new Response('', { status: 404 }), new Response(bytes.subarray(1)),
+    new Response(Buffer.concat([bytes, bytes])), new Response(Buffer.alloc(bytes.length))]) {
+    await assert.rejects(updateManifest(latest, () => response), /HTTP|size|checksum/)
+  }
+})
+
+test('software update mirror requires a matching version and unique official full and delta ZIPs', async () => {
+  for (const change of [
+    data => { data.release_tag = 'v1.1.6' },
+    data => { data.version = '1.1.6' },
+    data => { data.revision = -1 },
+    data => { data.asset_name = 'DDMonitorSetup.exe' },
+    data => { data.url = 'https://example.com/file.zip' },
+    data => { data.size++ },
+    data => { data.sha256 = 'd'.repeat(64) },
+    data => { data.delta.asset_name = data.asset_name },
+    data => { data.delta.url = data.url },
+    data => { data.delta.sha256 = data.sha256 },
+    data => { data.delta.size++ }
+  ]) {
+    const { latest, bytes } = updateFixture(change)
+    await assert.rejects(updateManifest(latest, () => new Response(bytes)))
+  }
+  for (const index of [1, 2]) {
+    const { latest, bytes } = updateFixture()
+    latest.assets.push(latest.assets[index])
+    await assert.rejects(updateManifest(latest, () => new Response(bytes)), /asset/)
+  }
+})
 
 test('a new stable release needs only the installer and updates its date and checksum while preserving legacy records', () => {
   const legacyPackage = { tag: 'v0.2' }
