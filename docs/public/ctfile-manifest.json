@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-29T12:27:03.264496+00:00",
+  "generated_at": "2026-12-29T15:27:15.777183+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -533,10 +533,16 @@
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/tencent-video-live-v1.1/tencent_video_live-1.1.zip"
     },
     "twitch_live-1.0.1.zip": {
-      "fid": "f17569923804880",
-      "name": "twitch_live-1.0.1.zip",
-      "size": 24534,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0.1/twitch_live-1.0.1.zip"
+      "fid": "f17569924414090",
+      "name": "twitch_live-1.0.2.zip",
+      "size": 27175,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0.2/twitch_live-1.0.2.zip"
+    },
+    "twitch_live-1.0.2.zip": {
+      "fid": "f17569924414090",
+      "name": "twitch_live-1.0.2.zip",
+      "size": 27175,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/twitch-live-v1.0.2/twitch_live-1.0.2.zip"
     },
     "twitch_live-1.0.zip": {
       "fid": "f17569922879291",
