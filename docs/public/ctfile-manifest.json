@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-29T15:27:15.777183+00:00",
+  "generated_at": "2026-12-30T06:42:24.347453+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -20,6 +20,18 @@
       "name": "DDMonitorCE-MCP-v1.0-win64.zip.sha256",
       "size": 98,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/mcp-v1.0/DDMonitorCE-MCP-v1.0-win64.zip.sha256"
+    },
+    "DDMonitorCE-MCP-v1.1-win64.zip": {
+      "fid": "f17569924512277",
+      "name": "DDMonitorCE-MCP-v1.1-win64.zip",
+      "size": 17668446,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/mcp-v1.1/DDMonitorCE-MCP-v1.1-win64.zip"
+    },
+    "DDMonitorCE-MCP-v1.1-win64.zip.sha256": {
+      "fid": "f17569924511839",
+      "name": "DDMonitorCE-MCP-v1.1-win64.zip.sha256",
+      "size": 98,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/mcp-v1.1/DDMonitorCE-MCP-v1.1-win64.zip.sha256"
     },
     "DDMonitorCE-v0.1-exe.zip": {
       "fid": "f17569922881777",
