@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2026-12-30T06:42:24.347453+00:00",
+  "generated_at": "2026-12-31T17:09:47.501889+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -370,29 +370,47 @@
       "size": 508150140,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.7/DDMonitorCE-v1.1.7-exe.zip"
     },
+    "DDMonitorCE-v1.1.7-r0-to-v1.1.8-r0-delta.zip": {
+      "fid": "f17569924920295",
+      "name": "DDMonitorCE-v1.1.7-r0-to-v1.1.8-r0-delta.zip",
+      "size": 58545262,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/DDMonitorCE-v1.1.7-r0-to-v1.1.8-r0-delta.zip"
+    },
     "DDMonitorCE-v1.1.7-source.zip": {
       "fid": "f17569924365856",
       "name": "DDMonitorCE-v1.1.7-source.zip",
       "size": 192251731,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.7/DDMonitorCE-v1.1.7-source.zip"
     },
+    "DDMonitorCE-v1.1.8-exe.zip": {
+      "fid": "f17569924920920",
+      "name": "DDMonitorCE-v1.1.8-exe.zip",
+      "size": 508799566,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/DDMonitorCE-v1.1.8-exe.zip"
+    },
+    "DDMonitorCE-v1.1.8-source.zip": {
+      "fid": "f17569924920359",
+      "name": "DDMonitorCE-v1.1.8-source.zip",
+      "size": 203517749,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/DDMonitorCE-v1.1.8-source.zip"
+    },
     "DDMonitorSetup.exe": {
-      "fid": "f17569924366022",
+      "fid": "f17569924920628",
       "name": "DDMonitorSetup.exe",
-      "size": 373873392,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.7/DDMonitorSetup.exe"
+      "size": 374531598,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/DDMonitorSetup.exe"
     },
     "SHA256SUMS.txt": {
-      "fid": "f17569924321260",
+      "fid": "f17569924920121",
       "name": "SHA256SUMS.txt",
-      "size": 472,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.7/SHA256SUMS.txt"
+      "size": 467,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/SHA256SUMS.txt"
     },
     "app-update.json": {
-      "fid": "f17569924322588",
+      "fid": "f17569924920248",
       "name": "app-update.json",
-      "size": 5137,
-      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.7/app-update.json"
+      "size": 7954,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_CE/releases/download/v1.1.8/app-update.json"
     },
     "bili_watchlater-1.5.1.zip": {
       "fid": "f17569922918617",
