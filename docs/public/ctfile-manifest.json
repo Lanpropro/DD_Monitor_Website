@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "workspace_id": 3868646,
-  "generated_at": "2027-01-01T07:34:53.762716+00:00",
+  "generated_at": "2027-01-02T09:35:32.745808+00:00",
   "files": {
     "DDMointorCE-v0.7.3.zip": {
       "fid": "f17569922880793",
@@ -453,6 +453,12 @@
       "name": "danmaku_history-1.3.5.zip",
       "size": 21015,
       "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/danmaku-history-v1.3.5/danmaku_history-1.3.5.zip"
+    },
+    "danmaku_history-1.3.6.zip": {
+      "fid": "f17569925270256",
+      "name": "danmaku_history-1.3.6.zip",
+      "size": 22204,
+      "fallback": "https://github.com/Lanpropro/DD_Monitor_Plugins/releases/download/danmaku-history-v1.3.6/danmaku_history-1.3.6.zip"
     },
     "ddtracker-1.0.2.zip": {
       "fid": "f17569923152837",
